@@ -1,0 +1,3 @@
+Previous R implementation files changed: []
+Removed: []
+Added: ['vectorialcalculus/R/applications.R', 'vectorialcalculus/R/plot_applications.R']

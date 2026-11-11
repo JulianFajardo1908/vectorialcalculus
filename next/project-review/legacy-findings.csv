@@ -1,0 +1,9 @@
+"original","issue","observed_error"
+"line_integral3d_work","With an even sample count, the original drops the last path interval before Simpson integration. The reconstruction integrates the full parameter interval.",0.0303030303030307
+"curvature_torsion3d","Original third-difference stencil reverses signed torsion. The cubic (t, t^2/2, t^3/6) gives -1 in the original and +1 in the reconstruction, matching the analytical value.",1.99999999999353
+"osculating_ribbon3d","Original omits the curve point at an inflection along with its undefined ribbon section. The reconstruction retains the curve point and leaves only the ribbon section unavailable.",NA
+"plot_surface_with_tangents","Legacy expand.grid/matrix order transposes surface coordinates; the reconstructed mesh uses y rows and x columns.",9
+"newton_raphson2d","Original zero-contour matrices use x rows instead of y rows: asymmetric test component discrepancies 1 and 6; new view corrects orientation.",6
+"integrate_double_polar","Simpson coefficients have n+2 entries: recycled vectors; unit disk n=4 gives 49*pi/36 instead of pi",1.13446401379631
+"lagrange_check","Original leading-minor rule reports indeterminate for the known regular maximum of -(x^2+y^2) on x+y=1; reduced tangent test recovers a conditional maximum.",NA
+"lagrange_check","Original reports a minimum at (0,0) for x^2+y^2 constrained by x+y=1, despite constraint residual 1; new assessment rejects infeasible candidates.",1

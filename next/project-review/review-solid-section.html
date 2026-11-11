@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volumen por secciones | vectorialcalculus</title>
+<style>
+body{margin:2rem auto;padding:0 1rem;max-width:960px;color:#263849;font:16px system-ui,sans-serif}
+h1{margin-bottom:.4rem} p{max-width:72ch;line-height:1.5}
+.controls{display:flex;gap:1.2rem;flex-wrap:wrap;background:#f1f5f7;padding:1rem;border-radius:.4rem}
+label{display:flex;align-items:center;gap:.45rem} #solid{height:clamp(330px,55vh,560px)}
+</style>
+<script src="assets-1200786c2445/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<a href="index.html">Volver al menú</a>
+<h1>Volumen por secciones transversales</h1>
+<p>Mueve el corte perpendicular al eje x. Su altura es 1 y su ancho es 1 − x. Al sumar esas áreas desde x = 0 hasta x = 1 se obtiene el volumen, ½.</p>
+<div class="controls">
+  <label>Corte x <input id="cut" type="range" min="0" max="1" step=".01" value=".35"></label>
+  <label>Acercamiento <input id="zoom" type="range" min=".65" max="1.8" step=".05" value="1"></label>
+  <label>Escala de los ejes <select id="scale"><option value="data">Proporcional a los datos</option><option value="tall">Altura ampliada</option></select></label>
+</div>
+<p><output id="area" aria-live="polite"></output></p>
+<div id="solid"></div>
+<p>El sólido se muestra con caras neutras y el corte en azul. Puedes girar la figura con el ratón y volver a la vista inicial con el control de cámara de Plotly.</p>
+<p><a href="phase3-solid_wedge.html">Vista anterior del sólido</a></p>
+<script>
+const cut = document.querySelector('#cut');
+const zoom = document.querySelector('#zoom');
+const scale = document.querySelector('#scale');
+const area = document.querySelector('#area');
+const solid = document.querySelector('#solid');
+const format = new Intl.NumberFormat('es', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const cameraEye = {x: 1.65, y: 1.65, z: 1.15};
+const wedge = {
+  type: 'mesh3d', name: 'Sólido', color: '#9baab6', opacity: .25, hoverinfo: 'skip',
+  x: [0, 1, 0, 0, 1, 0], y: [0, 0, 1, 0, 0, 1], z: [0, 0, 0, 1, 1, 1],
+  i: [0, 3, 0, 0, 1, 1, 2, 2], j: [2, 4, 1, 4, 2, 5, 0, 3], k: [1, 5, 4, 3, 5, 4, 3, 5]
+};
+const outline = {type: 'scatter3d', mode: 'lines', name: 'Aristas', hoverinfo: 'skip',
+  line: {color: '#627788', width: 3},
+  x: [0,1,0,0,null,0,1,0,0,null,0,0,null,1,1,null,0,0],
+  y: [0,0,1,0,null,0,0,1,0,null,0,0,null,0,0,null,1,1],
+  z: [0,0,0,0,null,1,1,1,1,null,0,1,null,0,1,null,0,1]};
+function section(x) {
+  return {x:[x,x,x,x], y:[0,1-x,1-x,0], z:[0,0,1,1]};
+}
+function updateLabel(x) {
+  area.textContent = 'En x = ' + format.format(x) + ', el área del corte es ' + format.format(1-x) + '.';
+}
+const initial = Number(cut.value);
+updateLabel(initial);
+Plotly.newPlot(solid, [wedge, outline, {
+  ...section(initial), type:'mesh3d', i:[0,0], j:[1,2], k:[2,3],
+  name:'Sección transversal', color:'#28778b', opacity:.85, hoverinfo:'skip'
+}], {margin:{l:0,r:0,t:6,b:0}, showlegend:false, scene:{
+  aspectmode:'data', camera:{eye:cameraEye}, xaxis:{title:'x'}, yaxis:{title:'y'}, zaxis:{title:'z'}
+}}, {responsive:true, displaylogo:false}).then(() => {
+  cut.addEventListener('input', () => {
+    const x = Number(cut.value);
+    const points = section(x);
+    updateLabel(x);
+    Plotly.restyle(solid, {x:[points.x], y:[points.y]}, [2]);
+  });
+  zoom.addEventListener('input', () => {
+    const eye = solid.layout.scene.camera.eye;
+    const distance = Math.hypot(...Object.values(cameraEye)) / Number(zoom.value);
+    const factor = distance / Math.hypot(eye.x, eye.y, eye.z);
+    Plotly.relayout(solid, {'scene.camera.eye':{x:eye.x*factor,y:eye.y*factor,z:eye.z*factor}});
+  });
+  scale.addEventListener('change', () => Plotly.relayout(solid, {
+    'scene.aspectmode': scale.value === 'tall' ? 'manual' : 'data',
+    'scene.aspectratio': {x:1,y:1,z:1.65}
+  }));
+});
+</script>
+</html>
