@@ -1,5 +1,12 @@
-^vectorialcalculus\.Rproj$
+^AGENTS\.md$
+^development$
+^visual-review$
+^integral-review$
+^project-review$
+^legacy$
+^.*\.Rproj$
 ^\.Rproj\.user$
-^LICENSE\.md$
+^README\.md$
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
+^\.github$

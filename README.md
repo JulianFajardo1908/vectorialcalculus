@@ -13,7 +13,7 @@ examples. The [reference manual](project-review/manual.pdf) is also included.
 
 ## One project: continuity with vectorialcalculus 1.0.5
 
-Open next.Rproj and use this single entry point:
+Open vectorialcalculus.Rproj and use this single entry point:
 
 ```r
 source("inst/examples/project-review.R")
@@ -26,7 +26,7 @@ Riemann/secant/gradient examples and recovered decreasing-step secants.
 Seventy-one numerical comparisons load the
 unaltered original source in an isolated environment; a CSV maps all 47 old
 exports to their recovery status. It does not install, rename, alias or attach
-the old package over the new one. Original code stays one directory above next/.
+the old package over the new one. The original 1.0.5 source is kept in legacy/v1.0.5/.
 The new central secant is the true chord through both endpoints, correcting
 the old center-anchored display. Matching scalar slopes alone would not verify
 that geometry. Actual frames and endpoint equations are tested separately.
@@ -37,8 +37,8 @@ Original/new interfaces
 are linked by mathematical procedures rather than automatic name substitution.
 See development/CONTINUITY.md. Rendered human widget review is still pending.
 
-The independent next/ package is developed on rebuild-v2. The original root
-package (1.0.5, 47 exports) is preserved. Phase I is accepted for continued
+Version 2.0 now lives at the repository root. The original package
+(1.0.5, 47 exports) is preserved unaltered in legacy/v1.0.5/. Phase I is accepted for continued
 development. Phase II families A-D are implemented for academic evaluation;
 human visual review remains pending. The first Phase III block is implemented;
 the local-model, derivative-matrix and stationary-candidate blocks are also
@@ -146,7 +146,7 @@ is performed. The embedded original Hessian is compared without its optimizer.
 
 ## RStudio: calculations and interactive review
 
-Open next.Rproj. Calculations use only base/recommended R packages. Plotly is
+Open vectorialcalculus.Rproj. Calculations use only base/recommended R packages. Plotly is
 optional for graphics; install it if needed with install.packages("plotly").
 To use the source without installing over version 1.0.5:
 
@@ -283,7 +283,7 @@ print(integral_review$plot)
 integral_review$result$table
 ```
 
-Run from next.Rproj with plotly installed. The script shows x^2 on [0,2],
+Run from vectorialcalculus.Rproj with plotly installed. The script shows x^2 on [0,2],
 refining midpoint sums toward 8/3. Its comments include optional HTML export.
 vc_partition supports explicit breaks; vc_riemann returns signed per-cell
 contributions; vc_riemann_convergence records mesh and optional reference error.
@@ -312,7 +312,7 @@ export_integral_review()
 browseURL(normalizePath("integral-review/index.html"))
 ```
 
-Open next.Rproj first. The script now retains the Riemann animation and adds
+Open vectorialcalculus.Rproj first. The script now retains the Riemann animation and adds
 three quadrature widgets. Fixed-rule geometry uses stored nodes; adaptive fill
 shows a sampled function, not the hidden QUADPACK mesh. Plotly supports colors,
 opacity, line width, labels and axis scales. Human visual review remains pending.
@@ -481,7 +481,7 @@ The common menu adds the same triangle in both orders and a curved region;
 two direct comparisons execute unchanged original integrate_double_xy with
 32-cell Simpson grids, matching the new finest grids. Prior findings retained.
 
-From next.Rproj:
+From vectorialcalculus.Rproj:
 ```r
 source("inst/examples/project-review.R")
 browseURL(project_review$index)

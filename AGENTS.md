@@ -1,6 +1,7 @@
 # vectorialcalculus reconstruction
-Build a rigorous, pedagogical R package in next/ on rebuild-v2. Preserve master
-and all 47 original functions. No merge, push or publication without permission.
+Build a rigorous, pedagogical R package (2.0 rebuild, now at the repository
+root; formerly next/ on rebuild-v2). Preserve all 47 original functions, kept
+unaltered in legacy/v1.0.5/. No merge, push or publication without permission.
 
 Curricular phases: I differential calculus of one variable; II integral
 calculus; III multivariable calculus; IV vector calculus. The author authorizes

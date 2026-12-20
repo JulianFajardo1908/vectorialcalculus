@@ -1,5 +1,5 @@
-# Source from next.Rproj. Reuses scalar engines through explicit restrictions.
-if(!file.exists("R/multivariable.R")) stop("Open next.Rproj first.")
+# Source from vectorialcalculus.Rproj. Reuses scalar engines through explicit restrictions.
+if(!file.exists("R/multivariable.R")) stop("Open vectorialcalculus.Rproj first.")
 multivariable_review <- local({
   env <- new.env(parent=baseenv())
   for(file in list.files("R",pattern="[.]R$",full.names=TRUE)) sys.source(file,env)

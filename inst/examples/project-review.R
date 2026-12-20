@@ -1,7 +1,7 @@
-# Open next.Rproj and Source this file. It is the single review entry point.
+# Open vectorialcalculus.Rproj and Source this file. It is the single review entry point.
 # The original source is read, never modified or attached as a package.
-run_project_review <- function(export_dir="project-review",legacy_dir="..") {
-  if(!file.exists("R/secant_convergence.R")) stop("Open next.Rproj first.")
+run_project_review <- function(export_dir="project-review",legacy_dir="legacy/v1.0.5") {
+  if(!file.exists("R/secant_convergence.R")) stop("Open vectorialcalculus.Rproj first.")
   if(!requireNamespace("plotly",quietly=TRUE)) stop("Install plotly first.")
   env <- new.env(parent=baseenv())
   for(file in list.files("R",pattern="[.]R$",full.names=TRUE)) sys.source(file,env)

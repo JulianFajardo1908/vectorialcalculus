@@ -1,5 +1,5 @@
 # Source this file from RStudio (R >= 4.1) with plotly installed.
-# Use the R/ files of this next/ directory when available. Otherwise verify
+# Use the R/ files of this package directory when available. Otherwise verify
 # that the installed package is version >= 2.0.0 and exports the expected API;
 # the legacy package cannot silently satisfy this script.
 # After sourcing, open each Viewer plot explicitly, as needed:
@@ -13,7 +13,7 @@
 # print(visual_review$plots$limit)
 # In RStudio, sourcing also exports visual-review/index.html under getwd().
 # browseURL(visual_review$files[["index"]]) opens the exported menu.
-# run_visual_validation(package_dir = "/path/to/next", display = TRUE,
+# run_visual_validation(package_dir = "/path/to/vectorialcalculus", display = TRUE,
 #                       export_dir = "visual-review")
 # Review zoom, hover, legend toggles, labels and negative/zero increments.
 # Assertions below verify geometry; they do not replace human visual review.
@@ -31,7 +31,7 @@ run_visual_validation <- function(package_dir = NULL, display = interactive(),
                                   export_dir = NULL) {
   if (!requireNamespace("plotly", quietly = TRUE)) stop("Install plotly first.")
   if (is.null(package_dir)) {
-    candidates <- c(".", "next", if (!is.na(.vc_review_script))
+    candidates <- c(".", if (!is.na(.vc_review_script))
       dirname(dirname(dirname(.vc_review_script))))
     matches <- candidates[file.exists(file.path(candidates, "R", "vc_derivative.R"))]
     if (length(matches)) package_dir <- matches[1]
@@ -45,11 +45,11 @@ run_visual_validation <- function(package_dir = NULL, display = interactive(),
     if (!requireNamespace("vectorialcalculus", quietly=TRUE) ||
         utils::packageVersion("vectorialcalculus") < "2.0.0" ||
         !all(needed %in% getNamespaceExports("vectorialcalculus")))
-      stop("Supply package_dir pointing to next/ or install the reconstruction.")
+      stop("Supply package_dir pointing to the package root or install the reconstruction.")
     env <- asNamespace("vectorialcalculus")
   } else {
     if (!file.exists(file.path(package_dir,"R","vc_derivative.R")))
-      stop("package_dir must point to the reconstruction source next/.")
+      stop("package_dir must point to the package source root.")
     env <- new.env(parent = baseenv())
     for (file in list.files(file.path(package_dir, "R"), pattern = "[.]R$", full.names = TRUE))
       sys.source(file, envir = env)

@@ -1,6 +1,6 @@
-# Open next.Rproj, install plotly if needed, then Source this file.
+# Open vectorialcalculus.Rproj, install plotly if needed, then Source this file.
 # Geometry/analytical checks are not a human visual inspection.
-if (!file.exists("R/riemann.R")) stop("Open next.Rproj before sourcing this script.")
+if (!file.exists("R/riemann.R")) stop("Open vectorialcalculus.Rproj before sourcing this script.")
 integral_review <- local({
   env <- new.env(parent=baseenv())
   for(file in list.files("R",pattern="[.]R$",full.names=TRUE)) sys.source(file,envir=env)
