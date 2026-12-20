@@ -1,0 +1,9 @@
+"capability","value","analytical"
+"Derivative at 1",1.99999999996333,2
+"Secant from 1 to 1.2",2.2,2.2
+"Differential dx=0.2",0.399999999992666,0.4
+"Actual finite change",0.44,0.44
+"Taylor order 2 at 1.2",1.43999999999267,1.44
+"Integral from 0 to 2",2.66666666666667,2.66666666666667
+"Accumulation at 2, lower 0",2.66666666666667,2.66666666666667
+"Revolution volume on [0,1]",0.628318530717959,0.628318530717959

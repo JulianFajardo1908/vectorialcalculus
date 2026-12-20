@@ -1,0 +1,3 @@
+Previously approved R files compared: 28
+Changed or missing: []
+New R files: ['vectorialcalculus/R/newton_system.R', 'vectorialcalculus/R/plot_newton_system.R']

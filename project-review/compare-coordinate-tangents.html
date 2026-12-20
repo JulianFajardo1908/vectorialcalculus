@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Coordinate tangent recovery and corrected surface mesh</title><h1>Coordinate tangent recovery and corrected surface mesh</h1>
+<p>Left: original 1.0.5; right: reconstruction. Playback controls are independent. Compare the same mathematical procedure, not identical APIs.</p>
+<p>Audit finding: the original surface grid interchanges coordinates on this asymmetric example. Tangent slopes are compared numerically; the reconstruction corrects the surface ordering instead of copying it.</p>
+<div style="display:flex;flex-wrap:wrap;gap:1%;">
+<iframe title="Original" src="legacy_coordinate_tangents.html" style="width:49%;min-width:400px;height:850px;border:1px solid #aaa"></iframe>
+<iframe title="Reconstruction" src="phase3-linearization.html" style="width:49%;min-width:400px;height:850px;border:1px solid #aaa"></iframe>
+</div></html>

@@ -1,0 +1,111 @@
+"original","capability","legacy","rebuilt","difference"
+"cylindrical_surface3d","ruled grid x",0.5,0.5,0
+"cylindrical_surface3d","ruled grid y",0.866025403784439,0.866025403784439,0
+"cylindrical_surface3d","ruled grid z",0.586098775598299,0.586098775598299,0
+"surface_integral_z","plane signed scalar integral",-3.74165738677394,-3.74165738674409,2.98512325969114e-11
+"surface_integral_z","plane upward flux",-10,-9.99999999983526,1.64741109642819e-10
+"surface_parametric_area","affine patch area",7.48331477354788,7.48331477348879,-5.90931747979084e-11
+"line_integral2d","weighted planar segment",1.11803398874989,1.11803398874989,0
+"line_integral_vector2d","unit circle circulation",6.28318530707637,6.28318530717959,1.03211661439673e-10
+"line_integral3d_work","constant work, complete Simpson grid",3,3,0
+"vector_field3d","sample magnitude",1.11803398874989,1.11803398874989,0
+"streamline_and_field3d","final y",0.841470910630601,0.841470910630601,0
+"divergence_field","linear field trace",3.99999999999995,4.00000000000018,2.29594121492482e-13
+"curl3d","rotation z component",1.99999999999999,2,9.32587340685131e-15
+"curve_sample3d","reversed helix t",4.71238898038469,4.71238898038469,0
+"curve_sample3d","reversed helix x",-1.83690953073357e-16,-1.83690953073357e-16,0
+"curve_sample3d","reversed helix z",2.35619449019234,2.35619449019234,0
+"plot_curve3d","reversed helix plotted y",-1,-1,0
+"arc_length3d","helix arc length",7.02481473164366,7.02481473104073,-6.02936367499751e-10
+"curvature_torsion3d","cubic curvature",0.999999999993533,0.999999999999975,6.44195807808501e-12
+"osculating_circle3d","parabola radius",0.625,0.625,-1.11022302462516e-16
+"osculating_circle3d","parabola center x",0,0,0
+"osculating_circle3d","parabola center y",0.625,0.625,-2.22044604925031e-16
+"osculating_circle3d","parabola center z",0,0,0
+"osculating_ribbon3d","parabola ribbon x",0.025,0.0250000000000001,8.32667268468867e-17
+"osculating_ribbon3d","parabola ribbon y",0.625,0.625,-2.22044604925031e-16
+"osculating_ribbon3d","parabola ribbon z",0.0125,0.0125,4.16333634234434e-17
+"tangent3d","parabola Tx",0.894427190999916,0.894427190999916,0
+"frenet_frame3d","parabola frame Tx",0.894427190999916,0.894427190999916,0
+"tangent3d","parabola Ty",0,0,0
+"frenet_frame3d","parabola frame Ty",0,0,0
+"tangent3d","parabola Tz",0.447213595499958,0.447213595499958,0
+"frenet_frame3d","parabola frame Tz",0.447213595499958,0.447213595499958,0
+"normal3d","parabola Nx",0,0,0
+"frenet_frame3d","parabola frame Nx",0,0,0
+"normal3d","parabola Ny",1,1,-1.11022302462516e-16
+"frenet_frame3d","parabola frame Ny",1,1,-1.11022302462516e-16
+"normal3d","parabola Nz",0,0,0
+"frenet_frame3d","parabola frame Nz",0,0,0
+"binormal3d","parabola Bx",-0.447213595499958,-0.447213595499958,0
+"frenet_frame3d","parabola frame Bx",-0.447213595499958,-0.447213595499958,0
+"binormal3d","parabola By",0,0,0
+"frenet_frame3d","parabola frame By",0,0,0
+"binormal3d","parabola Bz",0.894427190999916,0.894427190999916,0
+"frenet_frame3d","parabola frame Bz",0.894427190999916,0.894427190999916,0
+"secant_tangent","finest forward slope",2.00390625,2.00390625,0
+"riemann_sum_1d_plot","x^2 monotone left",2.54296875,2.54296875,0
+"riemann_sum_1d_plot","x^2 monotone right",2.79296875,2.79296875,0
+"riemann_sum_1d_plot","x^2 monotone midpoint",2.666015625,2.666015625,0
+"solid_of_revolution_y","shifted cone volume",1.0471975511966,1.0471975511966,0
+"solid_of_revolution_y","lateral area",4.44288293815837,4.44288293815837,0
+"solid_of_revolution_y","total area with end disks",7.58447559174816,7.58447559174816,0
+"partial_derivatives_surface","coordinate partial x",1.99999999999978,1.99999999985333,-1.46453960070403e-10
+"partial_derivatives_surface","coordinate partial y",3.99999999999956,3.99999999985333,-1.46233247733107e-10
+"partial_derivatives_surface","anchor value",3,3,0
+"gradient_scalar","component 1",1.99999999999978,1.99999999985333,-1.46453960070403e-10
+"gradient_scalar","component 2",3.99999999999956,3.99999999985333,-1.46233247733107e-10
+"directional_derivative3d","direct unit-direction derivative",4.39999999968244,4.40000000001563,3.33194805079984e-10
+"total_differential_nd","requested differential",0.99999999999989,0.999999999955998,-4.38920011447408e-11
+"total_differential_nd","affine local value",3.99999999999989,3.999999999956,-4.38920011447408e-11
+"tangent_plane3d","plane x coefficient",1.99999999999978,1.99999999985333,-1.46453960070403e-10
+"tangent_plane3d","plane y coefficient",3.99999999999956,3.99999999985333,-1.46233247733107e-10
+"tangent_plane3d","plane value",3.99999999999989,3.999999999956,-4.38920011447408e-11
+"tangent_plane3d","implicit offset",2.99999999999934,2.99999999970665,-2.926867637143e-10
+"plot_surface_with_tangents","coordinate tangent 1",2.0000000000131,1.99999999985333,-1.59776636365905e-10
+"plot_surface_with_tangents","coordinate tangent 2",4.000000000004,3.99999999985333,-1.50674139831608e-10
+"critical_points_nd private .hess","direct Hessian entry 1,1",1.99999999992428,1.99999999992433,4.2632564145606e-14
+"critical_points_nd private .hess","direct Hessian entry 1,2",1.00000000001543,1.00000000001548,4.2632564145606e-14
+"critical_points_nd private .hess","direct Hessian entry 2,2",3.99999999999068,3.99999999999076,8.5265128291212e-14
+"newton_raphson2d","terminal coordinate 1",0.816496580928062,0.816496580927726,-3.35731442646647e-13
+"newton_raphson2d","first undamped update 1",0.86,0.86,0
+"newton_raphson2d","terminal coordinate 2",0.408248290464031,0.408248290463863,-1.67865721323324e-13
+"newton_raphson2d","first undamped update 2",0.43,0.43,0
+"critical_points_2d","3D surface asymmetric grid height A",2.6875,2.6875,0
+"critical_points_2d","3D surface asymmetric grid height B",6.1875,6.1875,0
+"solid_spherical3d","inner shell sampled x",0.464068076890128,0.464068076890128,0
+"solid_spherical3d","inner shell sampled z",-0.266570678701779,-0.266570678701779,0
+"solid_spherical3d","outer shell sampled y",0.928136153780257,0.928136153780257,0
+"solid_spherical3d","outer shell sampled z",-0.561237243569579,-0.561237243569579,0
+"solid_cylindrical3d","theta patch sampled x",0.666666666666667,0.666666666666667,-1.11022302462516e-16
+"solid_cylindrical3d","outer wall sampled z",1.84325214503142,1.84325214503142,0
+"solid_cylindrical3d","bottom sampled x",0.394042576539785,0.394042576539785,0
+"solid_cylindrical3d","top sampled y",0.545452569760338,0.545452569760338,0
+"solid_xyz3d","box volume via existing triple engine",6,6,0
+"solid_xyz3d","wedge volume via existing triple engine",0.5,0.5,0
+"solid_xyz3d","upper-face sampled x",1.5,1.5,0
+"solid_xyz3d","upper-face sampled z",2,2,0
+"xy_region","sampled lower boundary",0.25,0.25,0
+"xy_region","sampled upper boundary",3.5,3.5,0
+"region_xyz0","plate boundary data",2.5,2.5,0
+"region_xyz0","strip break",1.5,1.5,0
+"riemann_sum_2d_plot","rectangular midpoint",4,4,0
+"riemann_sum_2d_plot","corner sampled minimum",1,1,0
+"riemann_sum_2d_plot","corner sampled maximum",7,7,0
+"riemann_prisms3d","rectangular sampled minimum",1,1,0
+"riemann_prisms3d","rectangular sampled maximum",7,7,0
+"riemann_prisms3d","rectangular sampled mean",4,4,0
+"related_rates_grad","ladder missing rate",1.33333333303727,1.33333333328444,2.47168285838484e-10
+"related_rates_grad","explicit time coordinate",0.250000000027756,0.250000000004584,-2.3172019858464e-11
+"solid_cylindrical3d","cylinder volume",6.28318530717959,6.28318530717959,0
+"solid_cylindrical3d","radially varying height",1.30899693899575,1.30899693899575,0
+"integrate_triple_general","tetrahedron volume",0.166666666666667,0.166666666666667,0
+"integrate_triple_general","asymmetric box signed field",42,42,0
+"integrate_double_xy","type I triangle signed integral",0.666666666666667,0.666666666666667,0
+"integrate_double_xy","type II same triangle signed integral",0.666666666666667,0.666666666666667,0
+"lagrange_check","regular minimum multiplier",1,0.999999999963331,-3.66685570796221e-11
+"lagrange_check","regular maximum multiplier",-1,-0.999999999963331,3.66685570796221e-11
+"lagrange_check","regular minimum stationarity residual",0,0,0
+"lagrange_check","Lagrangian Hessian entry 1,1",1.99999999999534,1.99999999999536,2.04281036531029e-14
+"lagrange_check","Lagrangian Hessian entry 1,2",2.22044604925031e-12,2.22044604908752e-12,-1.62796253133825e-22
+"lagrange_check","Lagrangian Hessian entry 2,2",1.99999999999534,1.99999999999536,2.04281036531029e-14

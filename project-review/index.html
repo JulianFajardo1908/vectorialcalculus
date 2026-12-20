@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>vectorialcalculus: continuity</title>
+<h1>vectorialcalculus: 1.0.5 to 2.0</h1>
+<p>One mathematical project, rebuilt progressively. Original functions are preserved; calculation and graphics now have separate interfaces.</p>
+<p>Automated analytical/geometry checks do not replace human visual review. No continuity or differentiability proof is implied.</p>
+<p><a href="review-solid-section.html">Prueba de revisión visual: volumen por secciones, con controles de corte y escala</a></p>
+<h2>One function connects the curriculum: f(x)=x^2</h2>
+<p>Move from secants to derivatives, differentials and Taylor; then from Riemann sums to integrals, accumulation and revolution. These are related views of the same function.</p>
+<table border="1" cellpadding="5"><tr><th>Procedure</th><th>Computed</th><th>Analytical</th></tr>
+<tr><td>Derivative at 1</td><td>2.00000000</td><td>2.00000000</td></tr>
+<tr><td>Secant from 1 to 1.2</td><td>2.20000000</td><td>2.20000000</td></tr>
+<tr><td>Differential dx=0.2</td><td>0.40000000</td><td>0.40000000</td></tr>
+<tr><td>Actual finite change</td><td>0.44000000</td><td>0.44000000</td></tr>
+<tr><td>Taylor order 2 at 1.2</td><td>1.44000000</td><td>1.44000000</td></tr>
+<tr><td>Integral from 0 to 2</td><td>2.66666667</td><td>2.66666667</td></tr>
+<tr><td>Accumulation at 2, lower 0</td><td>2.66666667</td><td>2.66666667</td></tr>
+<tr><td>Revolution volume on [0,1]</td><td>0.62831853</td><td>0.62831853</td></tr>
+</table>
+<h2>Recovered procedures and original examples</h2><ul>
+<li><a href="compare-secants.html">Compare original/recovered secants side by side</a></li>
+<li><a href="compare-riemann.html">Compare original/recovered Riemann rectangles side by side</a></li>
+<li><a href="compare-gradients.html">Compare original/recovered gradient directions side by side</a></li>
+<li><a href="compare-planes.html">Compare original/recovered tangent planes side by side</a></li>
+<li><a href="compare-coordinate-tangents.html">Coordinate tangents and the surface-grid audit finding</a></li>
+<li><a href="compare-newton-systems.html">Newton system recurrence and corrected zero contours</a></li>
+<li><a href="recovered_secant_forward.html">recovered_secant_forward</a></li>
+<li><a href="recovered_secant_central.html">recovered_secant_central</a></li>
+<li><a href="legacy_secant.html">legacy_secant</a></li>
+<li><a href="legacy_riemann_animation.html">legacy_riemann_animation</a></li>
+<li><a href="legacy_riemann_static.html">legacy_riemann_static</a></li>
+<li><a href="recovered_shifted_solid.html">recovered_shifted_solid</a></li>
+<li><a href="legacy_gradient_animation.html">legacy_gradient_animation</a></li>
+<li><a href="legacy_tangent_plane.html">legacy_tangent_plane</a></li>
+<li><a href="legacy_coordinate_tangents.html">legacy_coordinate_tangents</a></li>
+<li><a href="legacy_newton_system.html">legacy_newton_system</a></li>
+</ul>
+<p>Central secants in the reconstruction pass through both actual endpoints. Legacy central lines used a different anchor.</p>
+<p>Legacy lower/upper endpoint labels are not general Darboux bounds. Comparison uses monotone x^2. Shifted-axis regions explicitly specify their second boundary.</p>
+<h2>Phase I: differential calculus</h2><ul>
+<li><a href="phase1-secant.html">phase1-secant</a></li>
+<li><a href="phase1-tangent.html">phase1-tangent</a></li>
+<li><a href="phase1-differential.html">phase1-differential</a></li>
+<li><a href="phase1-taylor.html">phase1-taylor</a></li>
+<li><a href="phase1-critical_points.html">phase1-critical_points</a></li>
+<li><a href="phase1-concavity.html">phase1-concavity</a></li>
+<li><a href="phase1-newton.html">phase1-newton</a></li>
+<li><a href="phase1-limit.html">phase1-limit</a></li>
+</ul>
+<h2>Phase II: integral calculus</h2><ul>
+<li><a href="phase2-riemann.html">phase2-riemann</a></li>
+<li><a href="phase2-trapezoid.html">phase2-trapezoid</a></li>
+<li><a href="phase2-simpson.html">phase2-simpson</a></li>
+<li><a href="phase2-adaptive.html">phase2-adaptive</a></li>
+<li><a href="phase2-accumulation.html">phase2-accumulation</a></li>
+<li><a href="phase2-signed_accumulation.html">phase2-signed_accumulation</a></li>
+<li><a href="phase2-area.html">phase2-area</a></li>
+<li><a href="phase2-cone.html">phase2-cone</a></li>
+<li><a href="phase2-sphere.html">phase2-sphere</a></li>
+<li><a href="phase2-shells.html">phase2-shells</a></li>
+<li><a href="phase2-annulus.html">phase2-annulus</a></li>
+</ul>
+<h2>Phase III: partials, gradients, directional restrictions and local models</h2>
+<p>The same one-variable derivative engine now follows coordinate slices and straight paths on f(x,y)=x^2+2*y^2. At (1,1), gradient=(2,4), and direction (3/5,4/5) gives 4.4.</p><ul>
+<li><a href="phase3-stationary_surface_minimum.html">phase3-stationary_surface_minimum</a></li>
+<li><a href="phase3-stationary_surface_saddle.html">phase3-stationary_surface_saddle</a></li>
+<li><a href="phase3-stationary_surface_degenerate.html">phase3-stationary_surface_degenerate</a></li>
+<li><a href="phase3-solid_sph_shell.html">phase3-solid_sph_shell</a></li>
+<li><a href="phase3-solid_sph_ball.html">phase3-solid_sph_ball</a></li>
+<li><a href="phase3-solid_sph_sector.html">phase3-solid_sph_sector</a></li>
+<li><a href="phase3-solid_cyl_sector.html">phase3-solid_cyl_sector</a></li>
+<li><a href="phase3-solid_cyl_annulus.html">phase3-solid_cyl_annulus</a></li>
+<li><a href="phase3-solid_cyl_cup.html">phase3-solid_cyl_cup</a></li>
+<li><a href="phase3-solid_box.html">phase3-solid_box</a></li>
+<li><a href="phase3-solid_wedge.html">phase3-solid_wedge</a></li>
+<li><a href="phase3-solid_curved_wire.html">phase3-solid_curved_wire</a></li>
+<li><a href="phase3-region_triangle.html">phase3-region_triangle</a></li>
+<li><a href="phase3-region_curved_plate.html">phase3-region_curved_plate</a></li>
+<li><a href="phase3-region_custom.html">phase3-region_custom</a></li>
+<li><a href="phase3-riemann2d_mid.html">phase3-riemann2d_mid</a></li>
+<li><a href="phase3-riemann2d_signed.html">phase3-riemann2d_signed</a></li>
+<li><a href="phase3-riemann2d_region.html">phase3-riemann2d_region</a></li>
+<li><a href="phase3-rates_ladder.html">phase3-rates_ladder</a></li>
+<li><a href="phase3-rates_time.html">phase3-rates_time</a></li>
+<li><a href="phase3-rates_unresolved.html">phase3-rates_unresolved</a></li>
+<li><a href="phase3-spherical_sphere.html">phase3-spherical_sphere</a></li>
+<li><a href="phase3-spherical_hemisphere.html">phase3-spherical_hemisphere</a></li>
+<li><a href="phase3-spherical_shell.html">phase3-spherical_shell</a></li>
+<li><a href="phase3-cylindrical_cylinder.html">phase3-cylindrical_cylinder</a></li>
+<li><a href="phase3-cylindrical_cup.html">phase3-cylindrical_cup</a></li>
+<li><a href="phase3-cylindrical_annulus_base.html">phase3-cylindrical_annulus_base</a></li>
+<li><a href="phase3-triple_tetra.html">phase3-triple_tetra</a></li>
+<li><a href="phase3-triple_projection.html">phase3-triple_projection</a></li>
+<li><a href="phase3-triple_box.html">phase3-triple_box</a></li>
+<li><a href="phase3-polar_disk.html">phase3-polar_disk</a></li>
+<li><a href="phase3-polar_sector.html">phase3-polar_sector</a></li>
+<li><a href="phase3-polar_annulus.html">phase3-polar_annulus</a></li>
+<li><a href="phase3-double_type1.html">phase3-double_type1</a></li>
+<li><a href="phase3-double_type2.html">phase3-double_type2</a></li>
+<li><a href="phase3-double_curved.html">phase3-double_curved</a></li>
+<li><a href="phase3-gradient_animation.html">phase3-gradient_animation</a></li>
+<li><a href="phase3-directional_surface.html">phase3-directional_surface</a></li>
+<li><a href="phase3-gradient3.html">phase3-gradient3</a></li>
+<li><a href="phase3-linearization.html">phase3-linearization</a></li>
+<li><a href="phase3-linearization_counterexample.html">phase3-linearization_counterexample</a></li>
+<li><a href="phase3-jacobian_matrix.html">phase3-jacobian_matrix</a></li>
+<li><a href="phase3-jacobian_rectangular.html">phase3-jacobian_rectangular</a></li>
+<li><a href="phase3-hessian_matrix.html">phase3-hessian_matrix</a></li>
+<li><a href="phase3-hessian_offset.html">phase3-hessian_offset</a></li>
+<li><a href="phase3-stationary_minimum.html">phase3-stationary_minimum</a></li>
+<li><a href="phase3-stationary_saddle.html">phase3-stationary_saddle</a></li>
+<li><a href="phase3-stationary_inconclusive.html">phase3-stationary_inconclusive</a></li>
+<li><a href="phase3-newton_system.html">phase3-newton_system</a></li>
+<li><a href="phase3-newton_system_damped.html">phase3-newton_system_damped</a></li>
+<li><a href="phase3-newton_system_singular.html">phase3-newton_system_singular</a></li>
+<li><a href="phase3-lagrange_minimum.html">phase3-lagrange_minimum</a></li>
+<li><a href="phase3-lagrange_circle.html">phase3-lagrange_circle</a></li>
+<li><a href="phase3-lagrange_singular.html">phase3-lagrange_singular</a></li>
+</ul>
+<p>Partial derivatives do not prove total differentiability. Directional values are computed along their own restrictions; gradient dot products are conditional comparisons.</p>
+<p>The candidate total differential predicts change 1 for increment (0.1,0.2) at (1,1); the actual change is 1.09. Halving the increment reduces the quadratic remainder by a factor of four. A separate counterexample retains a nonvanishing normalized remainder.</p>
+<p>Derivative matrices retain initial, half and quarter step estimates. Jacobian rows identify outputs and columns identify inputs. Hessian mixed entries use direct rectangles; symmetry is imposed, not a smoothness proof. The large-offset example marks unresolved entries.</p>
+<p>Stationary searches show a quadratic minimum, a saddle and a degenerate inconclusive test. Extremum labels require caller-declared C2 regularity and passing numerical checks; they remain conditional. Colored history shows objective evaluations, not Newton iterations or a descent flow. No boundary extrema or complete root enumeration is claimed.</p>
+<p>Newton system views show accepted iterates on two zero level sets, optional step damping with rejected trials, and a singular-Jacobian failure. The numerical engine reuses vc_jacobian, solves linear systems without explicit inverses and never treats small steps alone as convergence. Original recurrence comparisons use the same analytic Jacobian without damping; an original contour-orientation defect is explicitly recorded and corrected.</p>
+<p>Lagrange views assess supplied candidates: minimum on a line, maximum on a circle and a singular constraint. Feasibility, stationarity and constraint rank precede conditional reduced-Hessian classification. The original multipliers and Lagrangian matrices are compared directly; its missed maximum and infeasible minimum labels are recorded as audit findings. Arrowheads are static annotations; legend toggles affect traces.</p>
+<p>The original private Hessian formula is compared directly without running its critical-point optimizer or random starts.</p>
+<h2>Phase IV: curves, vector fields, integrals and theorems</h2><ul>
+<li><a href="phase4-helix.html">phase4-helix</a></li>
+<li><a href="phase4-helix_reverse.html">phase4-helix_reverse</a></li>
+<li><a href="phase4-helix_frenet.html">phase4-helix_frenet</a></li>
+<li><a href="phase4-line_tangent.html">phase4-line_tangent</a></li>
+<li><a href="phase4-helix_curvature_torsion.html">phase4-helix_curvature_torsion</a></li>
+<li><a href="phase4-helix_osculating_circles.html">phase4-helix_osculating_circles</a></li>
+<li><a href="phase4-ribbon_inflection.html">phase4-ribbon_inflection</a></li>
+<li><a href="phase4-rotating_field.html">phase4-rotating_field</a></li>
+<li><a href="phase4-scalar_line.html">phase4-scalar_line</a></li>
+<li><a href="phase4-planar_work.html">phase4-planar_work</a></li>
+<li><a href="phase4-ruled_surface.html">phase4-ruled_surface</a></li>
+<li><a href="phase4-surface_graph.html">phase4-surface_graph</a></li>
+<li><a href="phase4-green.html">phase4-green</a></li>
+<li><a href="phase4-stokes.html">phase4-stokes</a></li>
+<li><a href="phase4-gauss.html">phase4-gauss</a></li>
+</ul>
+<p>The helix examples cover traversal, Frenet directions, curvature 0.8, signed torsion 0.4 and osculating disks. The straight line has only a tangent. The ribbon leaves a gap at an inflection and retains the curve point.</p>
+<h2>Traceability</h2><ul><li><a href="connected-lesson.csv">Connected x^2 lesson</a></li><li><a href="legacy-comparison.csv">Numerical comparisons with original source</a></li>
+<li><a href="phase-III-audit.html">Phase III coverage audit and remaining work</a></li>
+<li><a href="legacy-map.csv">All 47 original exports and recovery destinations</a></li>
+<li><a href="legacy-findings.csv">Explicit legacy audit findings (not copied into reconstruction)</a></li></ul>
+<p><a href="manual.pdf">Reference manual (PDF)</a></p>
+<p>Original source was loaded in an isolated environment. It was not modified, installed or attached over the reconstructed package.</p>
+<p>Keep this index, all HTML files and the shared asset directory together.</p></html>

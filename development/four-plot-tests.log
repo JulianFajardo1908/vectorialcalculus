@@ -1,0 +1,16 @@
+Legacy single-frame plot failed: attempt to select less than one element in OneIndex 
+local_models: ............................................................
+plots: ............................................
+PASS: analytic references, curves, lines, anchors and increments agree.
+PASS: analytic references, curves, lines, anchors and increments agree.
+HTML review menu: C:/Users/LENOVO/AppData/Local/Packages/sandbox.{e81115bf-7d63-4b08-a190-e563bce70266}/AC/Temp/Rtmp44GMKu/vc-review-5a987994499/index.html
+taylor-plots: .....................................................
+taylor: .................................................................................................
+vc_derivative: .............................................................................................
+
+== DONE ========================================================================
+BLOCKS 32 PASSED 347 FAILED 0 SKIPPED 0 ERRORS 0 WARNINGS 0 
+PASS: analytic references, curves, lines, anchors and increments agree.
+PASS: analytic references, curves, lines, anchors and increments agree.
+HTML review menu: C:/Users/LENOVO/OneDrive/Documents/ChatGPT/vectorialcalculus 3/reference/vectorialcalculus/next/visual-review/index.html
+Four-plot review and HTML export: PASS

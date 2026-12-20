@@ -4,3 +4,9 @@
 .httr-oauth
 .DS_Store
 .quarto
+visual-review/
+.Rproj.user/
+*.Rcheck/
+*.tar.gz
+integral-review/
+project-review/

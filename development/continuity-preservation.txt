@@ -1,0 +1,4 @@
+Existing R files with text changes: ['vectorialcalculus/R/plot_applications.R']
+Existing R files with executable changes: []
+Removed: []
+Added: ['vectorialcalculus/R/secant_convergence.R']
