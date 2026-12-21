@@ -1,5 +1,29 @@
 # University calculus: differential, integral and multivariable
 
+> **Version 3.0 is under construction on this branch.** The package is being
+> reorganized around a few S3 objects that chain with `|>`: scalar fields,
+> vector fields, parametrized curves and surfaces, plus regions and vectors.
+> Every exported name uses the `vc_` prefix. The 107 functions of version 2.0
+> are now the internal engine (`vectorialcalculus:::.vc2_*`) and keep all their
+> tests; the examples further down still describe that engine. See NEWS.md for
+> what each stage adds.
+>
+> ```r
+> library(vectorialcalculus)
+> f <- vc_scalar_field(\(x, y) x^2 + y^2)
+> f |> vc_evaluate(at = c(1, 2))
+>
+> T <- vc_region_x(c(0, 1), lower = 0, upper = \(x) x)
+> vc_measure(T)
+> vc_boundary(T)          # positively oriented, piecewise vc_curve
+>
+> r <- vc_curve(\(t) c(cos(t), sin(t), t), t_range = c(0, 2 * pi))
+> r |> vc_evaluate(at = pi)
+> ```
+>
+> Messages are in English; for Spanish use
+> `options(vectorialcalculus.lang = "es")`.
+
 The reconstruction covers the core capabilities of all 47 original
 functions and adds Green, Stokes and Gauss. The package has 107 public
 functions. See [development status](development/STATUS.md) for the

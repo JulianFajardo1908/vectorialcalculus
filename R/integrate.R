@@ -7,7 +7,7 @@
 }
 
 .vc_quadrature <- function(f,bounds,n,method) {
-  p <- vc_partition(bounds,n)
+  p <- .vc2_partition(bounds,n)
   x <- p$breaks
   if(any(p$cells$width<=0)) stop("Unrepresentable quadrature grid.")
   y <- vapply(x,function(z).vc_value(f,z),numeric(1))
@@ -28,7 +28,7 @@
 }
 
 #' Approximate a signed definite integral
-#' @inheritParams vc_riemann
+#' @inheritParams .vc2_riemann
 #' @param interval Two finite real bounds, allowing reversed or equal bounds.
 #' @param method Quadrature rule: trapezoid, Simpson, or adaptive QUADPACK
 #'   through stats::integrate(). Improper infinite bounds are not supported.
@@ -56,10 +56,11 @@
 #'   geometric areas. No method proves integrability or discovers every
 #'   singularity; split known discontinuities/singularities explicitly.
 #' @examples
-#' (function(x)x^2) |> vc_integrate(c(0,2),method="simpson")
-#' vc_integrate(sin,c(0,pi),method="adaptive")
-#' @export
-vc_integrate <- function(f,interval,method=c("trapezoid","simpson","adaptive"),
+#' (function(x)x^2) |> .vc2_integrate(c(0,2),method="simpson")
+#' .vc2_integrate(sin,c(0,pi),method="adaptive")
+#' @keywords internal
+#' @noRd
+.vc2_integrate <- function(f,interval,method=c("trapezoid","simpson","adaptive"),
                          n=32L,abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L) {
   if(!is.function(f)) stop("'f' must be a function.")
   interval <- .vc_integral_interval(interval)
@@ -114,7 +115,7 @@ vc_integrate <- function(f,interval,method=c("trapezoid","simpson","adaptive"),
 }
 
 #' Compare numerical quadrature rules
-#' @inheritParams vc_integrate
+#' @inheritParams .vc2_integrate
 #' @param methods Nonempty unique vector of quadrature method names.
 #' @param reference Optional finite analytical/reference integral.
 #' @return Plain list with type, interval, results (complete integration
@@ -122,15 +123,16 @@ vc_integrate <- function(f,interval,method=c("trapezoid","simpson","adaptive"),
 #'   error, abs_error), reference and note. Actual reference errors are NA
 #'   when reference is absent. No best method is asserted.
 #' @examples
-#' vc_integral_compare(sin,c(0,pi),reference=2)$table
-#' @export
-vc_integral_compare <- function(f,interval,methods=c("trapezoid","simpson","adaptive"),
+#' .vc2_integral_compare(sin,c(0,pi),reference=2)$table
+#' @keywords internal
+#' @noRd
+.vc2_integral_compare <- function(f,interval,methods=c("trapezoid","simpson","adaptive"),
                                 n=32L,abs_tol=1e-8,rel_tol=1e-8,
                                 subdivisions=100L,reference=NULL) {
   if(!is.character(methods)||!length(methods)||anyNA(methods)||anyDuplicated(methods)||
      any(!methods %in% c("trapezoid","simpson","adaptive"))) stop("Invalid 'methods'.")
   if(!is.null(reference)&&!.vc_scalar(reference)) stop("Invalid 'reference'.")
-  results <- lapply(methods,function(m)vc_integrate(f,interval,m,n,abs_tol,rel_tol,subdivisions))
+  results <- lapply(methods,function(m).vc2_integrate(f,interval,m,n,abs_tol,rel_tol,subdivisions))
   names(results) <- methods
   estimates <- vapply(results,function(z)z$estimate,numeric(1))
   error <- if(is.null(reference)) rep(NA_real_,length(methods)) else estimates-reference

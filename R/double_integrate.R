@@ -7,8 +7,8 @@
 #' @param n_outer,n_inner Initial cell counts, refined at both levels.
 #' @param abs_tol,rel_tol Nonnegative diagnostic tolerances, one positive.
 #' @return List with estimate, error_estimate, tolerance_met, full outer and
-#'   cached inner vc_integrate results, sections, order, interval and status.
-#' @details Reuses vc_integrate unchanged. Adds its outer error indicator to
+#'   cached inner .vc2_integrate results, sections, order, interval and status.
+#' @details Reuses .vc2_integrate unchanged. Adds its outer error indicator to
 #'   the sum of absolute finest outer weights times inner error indicators.
 #'   This is heuristic, never a certified bound. All inner flags are retained.
 #'   Finite sampling does not prove integrability, Fubini hypotheses or boundary
@@ -18,9 +18,10 @@
 #'   geometric volumes. Polar and adaptive nested quadrature are not included.
 #' @examples
 #' (function(v)v[1]+2*v[2]) |>
-#'   vc_double_integrate(c(0,1),function(x)0,function(x)x)
-#' @export
-vc_double_integrate <- function(f,interval,lower,upper,order=c("yx","xy"),
+#'   .vc2_double_integrate(c(0,1),function(x)0,function(x)x)
+#' @keywords internal
+#' @noRd
+.vc2_double_integrate <- function(f,interval,lower,upper,order=c("yx","xy"),
                                 method=c("simpson","trapezoid"),
                                 n_outer=16L,n_inner=16L,abs_tol=1e-8,rel_tol=1e-8) {
   if(!is.function(f)||!is.function(lower)||!is.function(upper))
@@ -41,14 +42,14 @@ vc_double_integrate <- function(f,interval,lower,upper,order=c("yx","xy"),
     a <- .vc_value(lower,t)
     b <- .vc_value(upper,t)
     if(a>b) stop("Inner lower bound exceeds upper bound at sampled section.")
-    z <- vc_integrate(function(s).vc_field_value(f,if(order=="yx")c(t,s) else c(s,t)),
+    z <- .vc2_integrate(function(s).vc_field_value(f,if(order=="yx")c(t,s) else c(s,t)),
       c(a,b),method,n_inner,abs_tol,rel_tol)
     nodes <<- c(nodes,t)
     inner[[length(inner)+1L]] <<- z
     bounds[[length(bounds)+1L]] <<- c(a,b)
     z$estimate
   }
-  outer <- vc_integrate(slice,interval,method,n_outer,abs_tol,rel_tol)
+  outer <- .vc2_integrate(slice,interval,method,n_outer,abs_tol,rel_tol)
   propagated <- 0
   if(!is.null(outer$table)) {
     ids <- match(outer$table$x,nodes)

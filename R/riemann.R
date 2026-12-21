@@ -6,10 +6,11 @@
 #' @return Plain list with type, interval, breaks, n, mesh and cells (left,
 #'   right, width, midpoint). All cells have positive representable width.
 #' @examples
-#' vc_partition(c(0,2),n=4)
-#' vc_partition(breaks=c(0,.2,1,2))
-#' @export
-vc_partition <- function(interval=NULL,n=10L,breaks=NULL) {
+#' .vc2_partition(c(0,2),n=4)
+#' .vc2_partition(breaks=c(0,.2,1,2))
+#' @keywords internal
+#' @noRd
+.vc2_partition <- function(interval=NULL,n=10L,breaks=NULL) {
   if(is.null(breaks)) {
     interval <- .vc_interval(interval)
     .vc_integer(n,"n",1)
@@ -34,12 +35,12 @@ vc_partition <- function(interval=NULL,n=10L,breaks=NULL) {
 }
 
 #' Compute signed tagged Riemann sums
-#' @inheritParams vc_secant
+#' @inheritParams .vc2_secant
 #' @param interval Finite increasing bounds, or NULL with partition supplied.
 #' @param n Positive regular partition size; ignored with partition supplied.
 #' @param method One of midpoint, left or right. These are sample rules,
 #'   not lower/upper Darboux sums.
-#' @param partition Optional vc_partition result. Its cells are reconstructed
+#' @param partition Optional .vc2_partition result. Its cells are reconstructed
 #'   from breaks to validate consistency; interval, if given, must match.
 #' @return Plain list with type, interval, partition, method, estimate, table
 #'   (cell limits, width, midpoint, sample, value, contribution), and note.
@@ -52,14 +53,15 @@ vc_partition <- function(interval=NULL,n=10L,breaks=NULL) {
 #'   a finite table or an increasing cell count is not a proof of convergence.
 #' @examples
 #' function_to_sum <- function(x)x^2
-#' function_to_sum |> vc_riemann(interval=c(0,2),n=100)
-#' @export
-vc_riemann <- function(f,interval=NULL,n=10L,method=c("midpoint","left","right"),partition=NULL) {
+#' function_to_sum |> .vc2_riemann(interval=c(0,2),n=100)
+#' @keywords internal
+#' @noRd
+.vc2_riemann <- function(f,interval=NULL,n=10L,method=c("midpoint","left","right"),partition=NULL) {
   method <- match.arg(method)
   if(!is.function(f)) stop("'f' must be a function.")
-  if(is.null(partition)) partition <- vc_partition(interval,n) else {
+  if(is.null(partition)) partition <- .vc2_partition(interval,n) else {
     if(!is.list(partition)||!identical(partition$type,"partition")) stop("Invalid 'partition'.")
-    partition <- vc_partition(interval,breaks=partition$breaks)
+    partition <- .vc2_partition(interval,breaks=partition$breaks)
   }
   d <- partition$cells
   d$sample <- switch(method,left=d$left,right=d$right,midpoint=d$midpoint)
@@ -72,7 +74,7 @@ vc_riemann <- function(f,interval=NULL,n=10L,method=c("midpoint","left","right")
 }
 
 #' Tabulate Riemann refinement without claiming a limit
-#' @inheritParams vc_riemann
+#' @inheritParams .vc2_riemann
 #' @param n_values Strictly increasing positive integer regular cell counts.
 #' @param reference Optional finite scalar analytical/reference value. It is
 #'   supplied by the caller, not inferred from the finest sum.
@@ -81,9 +83,10 @@ vc_riemann <- function(f,interval=NULL,n=10L,method=c("midpoint","left","right")
 #'   and unavailable reference errors are NA; errors are estimate-reference.
 #' @examples
 #' f <- function(x)x^2
-#' vc_riemann_convergence(f,c(0,2),reference=8/3)$table
-#' @export
-vc_riemann_convergence <- function(f,interval,n_values=c(4L,8L,16L,32L,64L),
+#' .vc2_riemann_convergence(f,c(0,2),reference=8/3)$table
+#' @keywords internal
+#' @noRd
+.vc2_riemann_convergence <- function(f,interval,n_values=c(4L,8L,16L,32L,64L),
                                    method=c("midpoint","left","right"),reference=NULL) {
   method <- match.arg(method)
   interval <- .vc_interval(interval)
@@ -91,7 +94,7 @@ vc_riemann_convergence <- function(f,interval,n_values=c(4L,8L,16L,32L,64L),
      any(!is.finite(n_values))||any(n_values<1)||any(n_values!=floor(n_values))||any(diff(n_values)<=0))
     stop("'n_values' must be strictly increasing positive integers.")
   if(!is.null(reference)&&!.vc_scalar(reference)) stop("'reference' must be a finite real scalar.")
-  results <- lapply(n_values,function(n)vc_riemann(f,interval,n,method))
+  results <- lapply(n_values,function(n).vc2_riemann(f,interval,n,method))
   estimates <- vapply(results,function(x)x$estimate,numeric(1))
   errors <- if(is.null(reference)) rep(NA_real_,length(estimates)) else estimates-reference
   if(any(!is.finite(errors[!is.na(errors)]))) stop("Reference error overflowed.")

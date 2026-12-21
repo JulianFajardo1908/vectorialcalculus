@@ -1,5 +1,5 @@
 #' Integrate a scalar or vector field along a parametric curve
-#' @inheritParams vc_curve_length
+#' @inheritParams .vc2_curve_length
 #' @param f Function of one Cartesian vector, or of position and parameter
 #'   when time_dependent is TRUE. Returns one finite scalar or a vector
 #'   matching the curve dimension, according to type.
@@ -21,11 +21,12 @@
 #'   and split nonsmooth pieces with breaks when appropriate. Quadrature
 #'   diagnostics cover the sampled integrand and omit derivative error.
 #' @examples
-#' vc_line_integral(function(p)c(-p[2],p[1]),
+#' .vc2_line_integral(function(p)c(-p[2],p[1]),
 #'   function(t)c(cos(t),sin(t)),c(0,2*pi),type="work",
 #'   velocity=function(t)c(-sin(t),cos(t)))$estimate
-#' @export
-vc_line_integral <- function(f,curve,interval,type=c("scalar","work"),
+#' @keywords internal
+#' @noRd
+.vc2_line_integral <- function(f,curve,interval,type=c("scalar","work"),
     velocity=NULL,h=NULL,breaks=NULL,method=c("adaptive","trapezoid","simpson"),
     n=32L,abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L,time_dependent=FALSE) {
   if (!is.function(f) || !is.function(curve)) stop("'f' and 'curve' must be functions.")
@@ -52,7 +53,7 @@ vc_line_integral <- function(f,curve,interval,type=c("scalar","work"),
     if (exists(key,envir=cache,inherits=FALSE)) return(get(key,envir=cache)$integrand)
     derivative <- NULL
     if (is.null(velocity)) {
-      derivative <- vc_jacobian(function(p)position(p[1]),t,h=h,warn=FALSE)
+      derivative <- .vc2_jacobian(function(p)position(p[1]),t,h=h,warn=FALSE)
       p <- derivative$value
       v <- derivative$estimate[,1]
     } else {
@@ -97,7 +98,7 @@ vc_line_integral <- function(f,curve,interval,type=c("scalar","work"),
 }
 
 #' Display stored samples from a line integral
-#' @param result Result of vc_line_integral().
+#' @param result Result of .vc2_line_integral().
 #' @param title Optional character title.
 #' @return Plotly widget. For planar scalar integrals, shows the sampled
 #'   curve and the signed curtain up to the field height. Other integrals
@@ -107,12 +108,13 @@ vc_line_integral <- function(f,curve,interval,type=c("scalar","work"),
 #'   leave no samples to display. No functions are reevaluated.
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
-#'   r <- vc_line_integral(function(p)p[1],function(t)c(t,t^2),
+#'   r <- .vc2_line_integral(function(p)p[1],function(t)c(t,t^2),
 #'     c(-1,1),method="simpson")
-#'   vc_plot_line_integral(r)
+#'   .vc2_plot_line_integral(r)
 #' }
-#' @export
-vc_plot_line_integral <- function(result,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_line_integral <- function(result,title=NULL) {
   if (!requireNamespace("plotly",quietly=TRUE)) stop("Plotly is required only for graphics.")
   if (!is.list(result) || !identical(result$type,"line_integral")) stop("Invalid line integral result.")
   if (!is.null(title) && (!is.character(title) || length(title)!=1L || is.na(title))) stop("Invalid title.")

@@ -1,5 +1,5 @@
 #' Integrate a Cartesian scalar field over a polar region
-#' @inheritParams vc_double_integrate
+#' @inheritParams .vc2_double_integrate
 #' @param interval Angular bounds in radians, reversed or equal allowed;
 #'   absolute span at most 2*pi to prevent repeated angular coverage.
 #' @param lower,upper Radius functions of angle, nonnegative and ordered
@@ -7,16 +7,17 @@
 #' @return Full nested result with type polar_integral, parameter sections
 #'   (outer is theta, lower/upper are radii), and nested engine diagnostics.
 #' @details Applies x=r*cos(theta), y=r*sin(theta) and the Jacobian r, then
-#'   reuses vc_double_integrate unchanged. f always receives Cartesian x,y.
+#'   reuses .vc2_double_integrate unchanged. f always receives Cartesian x,y.
 #'   Requires finite field samples, including the origin when sampled; no
 #'   automatic removable-singularity extension. Negative radii and spans above
 #'   one revolution are rejected. Caller justifies boundary behavior between
 #'   samples and change-of-variables/integrability hypotheses. Angular reversal
 #'   changes the signed result. Error indicators are heuristic, not bounds.
 #' @examples
-#' (function(v)1) |> vc_polar_integrate(c(0,2*pi),function(t)0,function(t)1)
-#' @export
-vc_polar_integrate <- function(f,interval,lower,upper,
+#' (function(v)1) |> .vc2_polar_integrate(c(0,2*pi),function(t)0,function(t)1)
+#' @keywords internal
+#' @noRd
+.vc2_polar_integrate <- function(f,interval,lower,upper,
                                method=c("simpson","trapezoid"),
                                n_outer=16L,n_inner=16L,abs_tol=1e-8,rel_tol=1e-8) {
   if(!is.function(f)||!is.function(lower)||!is.function(upper))
@@ -33,7 +34,7 @@ vc_polar_integrate <- function(f,interval,lower,upper,
     r <- v[2]
     .vc_finite(.vc_field_value(f,c(r*cos(t),r*sin(t)))*r,"Weighted polar field")
   }
-  out <- vc_double_integrate(transformed,interval,radial(lower),radial(upper),
+  out <- .vc2_double_integrate(transformed,interval,radial(lower),radial(upper),
     method=match.arg(method),n_outer=n_outer,n_inner=n_inner,
     abs_tol=abs_tol,rel_tol=rel_tol)
   out$type <- "polar_integral"
@@ -43,7 +44,7 @@ vc_polar_integrate <- function(f,interval,lower,upper,
 }
 
 #' Display a stored polar integration domain in Cartesian coordinates
-#' @param result Result of vc_polar_integrate().
+#' @param result Result of .vc2_polar_integrate().
 #' @param title Optional character title.
 #' @return Plotly widget with sampled inner/outer boundary and radial sections.
 #' @details Only stored sections are transformed. Curved boundaries are joined
@@ -52,11 +53,12 @@ vc_polar_integrate <- function(f,interval,lower,upper,
 #'   along the angular seam. This sampled domain is not a signed volume plot.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   r <- vc_polar_integrate(function(v)1,c(0,pi),function(t)1,function(t)2)
-#'   vc_plot_polar_integral(r)
+#'   r <- .vc2_polar_integrate(function(v)1,c(0,pi),function(t)1,function(t)2)
+#'   .vc2_plot_polar_integral(r)
 #' }
-#' @export
-vc_plot_polar_integral <- function(result,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_polar_integral <- function(result,title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE)) stop("Plotly is required only for graphics.")
   if(!is.list(result)||!identical(result$type,"polar_integral")) stop("Invalid polar result.")
   if(!is.null(title)&&(!is.character(title)||length(title)!=1||is.na(title))) stop("Invalid title.")

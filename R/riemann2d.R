@@ -2,14 +2,15 @@
 #' @param xlim,ylim Finite increasing coordinate bounds; NULL with custom breaks.
 #' @param nx,ny Positive regular cell counts, ignored with corresponding breaks.
 #' @param xbreaks,ybreaks Optional finite strictly increasing coordinate breaks.
-#' @return Plain list with two validated vc_partition results and cell table
+#' @return Plain list with two validated .vc2_partition results and cell table
 #'   (ix,iy,x0,x1,y0,y1,dx,dy,xmid,ymid,area). x varies fastest.
-#' @details Reuses vc_partition unchanged. Mesh is the maximum cell diameter.
+#' @details Reuses .vc2_partition unchanged. Mesh is the maximum cell diameter.
 #' @examples
-#' vc_partition2d(c(0,1),c(0,2),nx=2,ny=3)
-#' @export
-vc_partition2d <- function(xlim=NULL,ylim=NULL,nx=8L,ny=8L,xbreaks=NULL,ybreaks=NULL) {
-  x <- vc_partition(xlim,nx,xbreaks);y <- vc_partition(ylim,ny,ybreaks)
+#' .vc2_partition2d(c(0,1),c(0,2),nx=2,ny=3)
+#' @keywords internal
+#' @noRd
+.vc2_partition2d <- function(xlim=NULL,ylim=NULL,nx=8L,ny=8L,xbreaks=NULL,ybreaks=NULL) {
+  x <- .vc2_partition(xlim,nx,xbreaks);y <- .vc2_partition(ylim,ny,ybreaks)
   if(as.double(x$n)*y$n>.Machine$integer.max)stop("Too many product cells.")
   d <- expand.grid(ix=seq_len(x$n),iy=seq_len(y$n))
   a <- x$cells[d$ix,];b <- y$cells[d$iy,]
@@ -26,8 +27,8 @@ vc_partition2d <- function(xlim=NULL,ylim=NULL,nx=8L,ny=8L,xbreaks=NULL,ybreaks=
 
 #' Compute signed double Riemann sums and sampled cell statistics
 #' @param f Scalar field accepting one x,y vector.
-#' @inheritParams vc_partition2d
-#' @param partition Optional vc_partition2d result, reconstructed from breaks.
+#' @inheritParams .vc2_partition2d
+#' @param partition Optional .vc2_partition2d result, reconstructed from breaks.
 #' @param method Midpoint, lower-left or upper-right tag; or finite sample
 #'   minimum, maximum or mean. Sample extrema are NOT certified Darboux bounds.
 #' @param sample_n Positive subdivisions per coordinate for sample statistics;
@@ -47,9 +48,10 @@ vc_partition2d <- function(xlim=NULL,ylim=NULL,nx=8L,ny=8L,xbreaks=NULL,ybreaks=
 #'   Negative heights/contributions are signed, not geometric volumes.
 #'   Finite statistics do not establish extrema, integrability or convergence.
 #' @examples
-#' (function(v)sum(v)) |> vc_riemann2d(c(0,1),c(0,1),nx=4,ny=4)
-#' @export
-vc_riemann2d <- function(f,xlim=NULL,ylim=NULL,nx=8L,ny=8L,
+#' (function(v)sum(v)) |> .vc2_riemann2d(c(0,1),c(0,1),nx=4,ny=4)
+#' @keywords internal
+#' @noRd
+.vc2_riemann2d <- function(f,xlim=NULL,ylim=NULL,nx=8L,ny=8L,
     method=c("midpoint","lower_left","upper_right","sample_min","sample_max","sample_mean"),
     partition=NULL,sample_n=1L,lower=NULL,upper=NULL) {
   if(!is.function(f))stop("'f' must be a scalar field.")
@@ -58,9 +60,9 @@ vc_riemann2d <- function(f,xlim=NULL,ylim=NULL,nx=8L,ny=8L,
   if(sample_n>=.Machine$integer.max)stop("Sample resolution too large.")
   if(xor(is.null(lower),is.null(upper))||(!is.null(lower)&&
     (!is.function(lower)||!is.function(upper))))stop("Supply both boundary functions or neither.")
-  if(is.null(partition))p <- vc_partition2d(xlim,ylim,nx,ny) else {
+  if(is.null(partition))p <- .vc2_partition2d(xlim,ylim,nx,ny) else {
     if(!is.list(partition)||!identical(partition$type,"partition2d"))stop("Invalid product partition.")
-    p <- vc_partition2d(xlim,ylim,xbreaks=partition$x$breaks,ybreaks=partition$y$breaks)
+    p <- .vc2_partition2d(xlim,ylim,xbreaks=partition$x$breaks,ybreaks=partition$y$breaks)
   }
   d <- p$cells
   samples <- lapply(seq_len(nrow(d)),function(i) {
@@ -102,21 +104,22 @@ vc_riemann2d <- function(f,xlim=NULL,ylim=NULL,nx=8L,ny=8L,
 }
 
 #' Tabulate double Riemann refinement
-#' @inheritParams vc_riemann2d
+#' @inheritParams .vc2_riemann2d
 #' @param n_values Strictly increasing positive cell counts per coordinate.
 #' @param reference Optional finite analytical value.
 #' @return List with complete results and table of n, cell count, mesh,
 #'   estimate, change, error and abs_error. No limit is inferred from the table.
 #' @examples
-#' vc_riemann2d_convergence(function(v)sum(v),c(0,1),c(0,1),reference=1)
-#' @export
-vc_riemann2d_convergence <- function(f,xlim,ylim,n_values=c(2L,4L,8L,16L),
+#' .vc2_riemann2d_convergence(function(v)sum(v),c(0,1),c(0,1),reference=1)
+#' @keywords internal
+#' @noRd
+.vc2_riemann2d_convergence <- function(f,xlim,ylim,n_values=c(2L,4L,8L,16L),
     method="midpoint",sample_n=1L,lower=NULL,upper=NULL,reference=NULL) {
   if(!is.numeric(n_values)||is.complex(n_values)||!length(n_values)||
      any(!is.finite(n_values))||any(n_values<1|n_values!=floor(n_values))||any(diff(n_values)<=0))
     stop("Invalid refinement counts.")
   if(!is.null(reference)&&!.vc_scalar(reference))stop("Invalid reference.")
-  results <- lapply(n_values,function(n)vc_riemann2d(f,xlim,ylim,n,n,method,
+  results <- lapply(n_values,function(n).vc2_riemann2d(f,xlim,ylim,n,n,method,
     sample_n=sample_n,lower=lower,upper=upper))
   e <- vapply(results,function(z)z$estimate,numeric(1))
   change <- c(NA_real_,diff(e))
@@ -129,7 +132,7 @@ vc_riemann2d_convergence <- function(f,xlim,ylim,n_values=c(2L,4L,8L,16L),
 }
 
 #' Draw stored signed Riemann prisms independently of calculation
-#' @param result Result of vc_riemann2d().
+#' @param result Result of .vc2_riemann2d().
 #' @param title Optional character title.
 #' @return Plotly mesh widget. Every rectangular cell extends from zero to
 #'   its stored signed height. No new field or boundary evaluation is made.
@@ -138,11 +141,12 @@ vc_riemann2d_convergence <- function(f,xlim,ylim,n_values=c(2L,4L,8L,16L),
 #'   are labeled as such. A prism below zero contributes negatively.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   vc_riemann2d(function(v)v[1]-v[2],c(0,1),c(0,1),nx=2,ny=2) |>
-#'     vc_plot_riemann2d()
+#'   .vc2_riemann2d(function(v)v[1]-v[2],c(0,1),c(0,1),nx=2,ny=2) |>
+#'     .vc2_plot_riemann2d()
 #' }
-#' @export
-vc_plot_riemann2d <- function(result,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_riemann2d <- function(result,title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE))stop("Plotly is required only for graphics.")
   if(!is.list(result)||!identical(result$type,"riemann2d"))stop("Invalid double Riemann result.")
   if(!is.null(title)&&(!is.character(title)||length(title)!=1||is.na(title)))stop("Invalid title.")

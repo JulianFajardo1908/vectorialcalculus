@@ -1,7 +1,7 @@
 #' Newton-Raphson iteration with explicit termination diagnostics
-#' @inheritParams vc_tangent
+#' @inheritParams .vc2_tangent
 #' @param df Optional function returning a finite real derivative scalar.
-#'   NULL uses vc_derivative(), retaining its diagnostics.
+#'   NULL uses .vc2_derivative(), retaining its diagnostics.
 #' @param max_iter Nonnegative integer maximum number of accepted updates.
 #' @param f_tol Nonnegative absolute numerical residual tolerance.
 #' @param x_tol Nonnegative relative step tolerance, scaled by max(1,abs(x_next)).
@@ -31,11 +31,12 @@
 #'   as failure diagnostics rather than treated as usable values.
 #' @examples
 #' f <- function(x) x^2-2
-#' f |> vc_newton(x0=1)
-#' vc_newton(function(x) x^2, 0)$status
-#' vc_newton(function(x) x^3-2*x+2, 0)$status
-#' @export
-vc_newton <- function(f,x0,df=NULL,h=NULL,max_iter=50L,f_tol=1e-8,
+#' f |> .vc2_newton(x0=1)
+#' .vc2_newton(function(x) x^2, 0)$status
+#' .vc2_newton(function(x) x^3-2*x+2, 0)$status
+#' @keywords internal
+#' @noRd
+.vc2_newton <- function(f,x0,df=NULL,h=NULL,max_iter=50L,f_tol=1e-8,
                       x_tol=1e-8,derivative_tol=1e-12,
                       method=c("central","forward","backward")) {
   if (!is.null(df) && !is.function(df)) stop("'df' must be a function or NULL.")
@@ -55,7 +56,7 @@ vc_newton <- function(f,x0,df=NULL,h=NULL,max_iter=50L,f_tol=1e-8,
   if (!converged) for(k in seq_len(max_iter)) {
     x <- iterations$x[k]
     fx <- iterations$fx[k]
-    d <- if (is.null(df)) tryCatch(suppressWarnings(vc_derivative(f,x,method=method,h=h,warn=FALSE)),error=function(e) NULL) else NULL
+    d <- if (is.null(df)) tryCatch(suppressWarnings(.vc2_derivative(f,x,method=method,h=h,warn=FALSE)),error=function(e) NULL) else NULL
     slope <- if (!is.null(df)) .vc_safe_value(df,x) else if (is.null(d)) NA_real_ else d$estimate
     diagnostics[[k]] <- if (!is.null(df)) list(source="supplied",estimate=slope) else
       if (is.null(d)) list(source="numerical",error="invalid_stencil") else d

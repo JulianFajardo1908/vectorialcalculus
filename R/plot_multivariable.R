@@ -7,9 +7,9 @@
 }
 
 #' Plot a gradient with optional stored directional playback
-#' @param result Result from vc_gradient(), in dimension two or three.
-#' @inheritParams vc_partial
-#' @param directions Optional list of vc_directional results at the same point.
+#' @param result Result from .vc2_gradient(), in dimension two or three.
+#' @inheritParams .vc2_partial
+#' @param directions Optional list of .vc2_directional results at the same point.
 #'   Playback uses those stored unit directions/estimates; none are computed.
 #' @param xlim,ylim Optional finite increasing contour bounds covering the
 #'   point. NULL covers the displayed gradient endpoint and unit directions.
@@ -37,10 +37,11 @@
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)v[1]^2+2*v[2]^2
-#'   f |> vc_gradient(c(1,1)) |> vc_plot_gradient(f=f)
+#'   f |> .vc2_gradient(c(1,1)) |> .vc2_plot_gradient(f=f)
 #' }
-#' @export
-vc_plot_gradient <- function(result,f,directions=NULL,xlim=NULL,ylim=NULL,n=61L,vector_scale=1,
+#' @keywords internal
+#' @noRd
+.vc2_plot_gradient <- function(result,f,directions=NULL,xlim=NULL,ylim=NULL,n=61L,vector_scale=1,
     colors=c(field="#24476b",gradient="#c44736",direction="#188367",point="#222222"),
     alpha=.6,line_width=3,animate=TRUE,frame_ms=400,title=NULL,scene=list(aspectmode="data")) {
   .vc_application_style(colors,c("field","gradient","direction","point"),alpha,line_width,title)
@@ -116,8 +117,8 @@ vc_plot_gradient <- function(result,f,directions=NULL,xlim=NULL,ylim=NULL,n=61L,
 }
 
 #' Plot a directional line restriction on a sampled scalar surface
-#' @param result Two-dimensional vc_directional() result.
-#' @inheritParams vc_plot_gradient
+#' @param result Two-dimensional .vc2_directional() result.
+#' @inheritParams .vc2_plot_gradient
 #' @param t_range Finite increasing line-parameter bounds containing zero.
 #' @param xlim,ylim Optional finite increasing surface bounds covering the
 #'   point. NULL uses point plus/minus two; t_range controls the separate curve.
@@ -133,10 +134,11 @@ vc_plot_gradient <- function(result,f,directions=NULL,xlim=NULL,ylim=NULL,n=61L,
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)v[1]^2+2*v[2]^2
-#'   f |> vc_directional(c(1,1),c(1,1)) |> vc_plot_directional(f=f)
+#'   f |> .vc2_directional(c(1,1),c(1,1)) |> .vc2_plot_directional(f=f)
 #' }
-#' @export
-vc_plot_directional <- function(result,f,xlim=NULL,ylim=NULL,t_range=c(-1,1),n=61L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_directional <- function(result,f,xlim=NULL,ylim=NULL,t_range=c(-1,1),n=61L,
     colors=c(surface="#24476b",curve="#188367",tangent="#c44736",point="#222222"),
     alpha=.45,line_width=3,title=NULL,scene=list(aspectmode="data")) {
   .vc_application_style(colors,c("surface","curve","tangent","point"),alpha,line_width,title)

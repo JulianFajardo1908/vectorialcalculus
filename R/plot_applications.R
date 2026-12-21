@@ -8,7 +8,7 @@
 }
 
 #' Display geometric area between sampled graphs
-#' @param result Result from vc_area().
+#' @param result Result from .vc2_area().
 #' @param f,g The same scalar boundary functions used in calculation; NULL g
 #'   means zero. Functions are sampled, but quadrature is not recomputed.
 #' @param n Integer curve sample count, at least two. Known stored breaks
@@ -28,10 +28,11 @@
 #'   are linear to retain geometric meaning. Match f/g to the stored analysis.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   identity |> vc_area(c(-1,1),breaks=0) |> vc_plot_area(f=identity)
+#'   identity |> .vc2_area(c(-1,1),breaks=0) |> .vc2_plot_area(f=identity)
 #' }
-#' @export
-vc_plot_area <- function(result,f,g=NULL,n=401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_area <- function(result,f,g=NULL,n=401L,
     colors=c(f="#24476b",g="#c44736",region="#188367"),alpha=.35,line_width=2,
     line_dash=c("solid","dash","dot","dashdot"),title=NULL,xlab="x",ylab="y",xlim=NULL,ylim=NULL) {
   .vc_application_style(colors,c("f","g","region"),alpha,line_width,title)
@@ -70,8 +71,8 @@ vc_plot_area <- function(result,f,g=NULL,n=401L,
 }
 
 #' Display a solid of revolution and optional section playback
-#' @param result Result from vc_revolution().
-#' @inheritParams vc_plot_area
+#' @param result Result from .vc2_revolution().
+#' @inheritParams .vc2_plot_area
 #' @param nt Integer angular sample count, at least four, including both 0
 #'   and 2*pi to close circles.
 #' @param colors Named outer, inner, axis, profile and section Plotly/CSS colors.
@@ -99,10 +100,11 @@ vc_plot_area <- function(result,f,g=NULL,n=401L,
 #'   the calculation; default g remains zero even for a shifted rotation axis.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   identity |> vc_revolution(c(0,1)) |> vc_plot_revolution(f=identity,sections=c(0,.5,1))
+#'   identity |> .vc2_revolution(c(0,1)) |> .vc2_plot_revolution(f=identity,sections=c(0,.5,1))
 #' }
-#' @export
-vc_plot_revolution <- function(result,f,g=NULL,n=81L,nt=61L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_revolution <- function(result,f,g=NULL,n=81L,nt=61L,
     colors=c(outer="#24476b",inner="#188367",axis="#333333",profile="#c44736",section="#dd8800"),
     alpha=.6,line_width=3,title=NULL,show_axis=TRUE,show_profiles=TRUE,show_caps=TRUE,
     curve_thetas=0,curve_opacity=1,sections=NULL,animate=TRUE,frame_ms=600,

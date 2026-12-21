@@ -8,7 +8,7 @@
 #' @param jacobian Optional function accepting the same vector and returning
 #'   a finite real square matrix in output-row/input-column order. Entries are
 #'   checked, but not certified to be derivatives; matrix names never reorder
-#'   entries. NULL reuses vc_jacobian with complete sensitivity diagnostics.
+#'   entries. NULL reuses .vc2_jacobian with complete sensitivity diagnostics.
 #' @param h NULL or positive scalar/per-coordinate first-difference steps.
 #' @param method One difference method or one per coordinate: central, forward
 #'   or backward. Used only for the numerical Jacobian.
@@ -26,7 +26,7 @@
 #' @param max_backtrack Nonnegative integer maximum step halvings per update.
 #'   The full step is always attempted first.
 #' @param atol,rtol Nonnegative absolute/relative sensitivity tolerances passed
-#'   to vc_jacobian; failed numerical entry flags terminate conservatively.
+#'   to .vc2_jacobian; failed numerical entry flags terminate conservatively.
 #' @return Plain list with type, x0, estimate (last accepted point), value,
 #'   converged, status, points and values (rows aligned with iterations),
 #'   iterations (n, residual, step_norm, relative_step, damping, jacobian_rcond),
@@ -55,14 +55,15 @@
 #'   tolerances are scale-dependent; rescale poorly conditioned systems.
 #' @examples
 #' f <- function(v)c(v[1]^2+v[2]^2-1,v[1]-v[2])
-#' f |> vc_newton_system(c(.8,.2))
-#' vc_newton_system(function(v)v,c(0,0))$status
-#' @export
-vc_newton_system <- function(f,x0,jacobian=NULL,h=NULL,method="central",
+#' f |> .vc2_newton_system(c(.8,.2))
+#' .vc2_newton_system(function(v)v,c(0,0))$status
+#' @keywords internal
+#' @noRd
+.vc2_newton_system <- function(f,x0,jacobian=NULL,h=NULL,method="central",
     max_iter=50L,f_tol=1e-8,x_tol=1e-8,jacobian_tol=1e-12,
     backtrack=TRUE,max_backtrack=20L,atol=1e-8,rtol=1e-4) {
   x0 <- .vc_point(x0,"x0");n <- length(x0)
-  if(n<2) stop("Use vc_newton for one-variable equations.")
+  if(n<2) stop("Use .vc2_newton for one-variable equations.")
   if(!is.function(f)) stop("'f' must be a function.")
   if(!is.null(jacobian)&&!is.function(jacobian)) stop("Invalid 'jacobian'.")
   .vc_matrix_step(x0,h)
@@ -89,7 +90,7 @@ vc_newton_system <- function(f,x0,jacobian=NULL,h=NULL,method="central",
   status <- if(converged)"converged" else "max_iter"
   if(!converged)for(k in seq_len(max_iter)) {
     d <- tryCatch(suppressWarnings(if(is.null(jacobian))
-      vc_jacobian(evaluate,point,method,h,atol,rtol,FALSE) else {
+      .vc2_jacobian(evaluate,point,method,h,atol,rtol,FALSE) else {
         A <- jacobian(point)
         if(!is.matrix(A)||!is.numeric(A)||is.complex(A)||!identical(dim(A),c(n,n))||any(!is.finite(A)))
           stop("Supplied Jacobian must be a finite real n-by-n matrix.")

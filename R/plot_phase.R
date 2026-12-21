@@ -1,7 +1,7 @@
 #' Plot critical-point candidates and derivative evidence
-#' @param result Result from vc_critical_points(), vc_concavity() or
-#'   vc_newton(), matching the selected plot function.
-#' @inheritParams vc_plot_secant
+#' @param result Result from .vc2_critical_points(), .vc2_concavity() or
+#'   .vc2_newton(), matching the selected plot function.
+#' @inheritParams .vc2_plot_secant
 #' @param xlim Finite increasing plot bounds. NULL uses the stored search
 #'   interval, or the accepted Newton iterates with padding.
 #' @param colors Named vector with curve, line, point and diagnostic colors.
@@ -14,33 +14,35 @@
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x) x^3-3*x
-#'   f |> vc_critical_points(c(-2,2)) |> vc_plot_critical_points(f=f)
+#'   f |> .vc2_critical_points(c(-2,2)) |> .vc2_plot_critical_points(f=f)
 #' }
-#' @export
-vc_plot_critical_points <- function(result,f,xlim=NULL,n=401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_critical_points <- function(result,f,xlim=NULL,n=401L,
                                     colors=c(curve="#24476b",line="#c44736",point="#188367",diagnostic="#8250a3"),
                                     title=NULL,xlab="x",ylab="f(x)") {
   .vc_plot_analysis(result,f,"critical_points",xlim,n,colors,title,xlab,ylab)
 }
 
 #' Plot sampled concavity and smooth inflection candidates
-#' @inheritParams vc_plot_critical_points
+#' @inheritParams .vc2_plot_critical_points
 #' @return Interactive plotly widget with sampled curvature labels in hover
 #'   and inflection candidate markers; no proof of inflection is implied.
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x) x^3
-#'   f |> vc_concavity(c(-1,1)) |> vc_plot_concavity(f=f)
+#'   f |> .vc2_concavity(c(-1,1)) |> .vc2_plot_concavity(f=f)
 #' }
-#' @export
-vc_plot_concavity <- function(result,f,xlim=NULL,n=401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_concavity <- function(result,f,xlim=NULL,n=401L,
                               colors=c(curve="#24476b",line="#c44736",point="#188367",diagnostic="#8250a3"),
                               title=NULL,xlab="x",ylab="f(x)") {
   .vc_plot_analysis(result,f,"concavity",xlim,n,colors,title,xlab,ylab)
 }
 
 #' Plot Newton iterations, tangents and numerical residuals
-#' @inheritParams vc_plot_critical_points
+#' @inheritParams .vc2_plot_critical_points
 #' @param animate Logical; animate computed tangent updates when at least
 #'   two computed outgoing steps exist. Initial-root, single-step and
 #'   failed-before-step results remain static; no next iterate is fabricated.
@@ -54,10 +56,11 @@ vc_plot_concavity <- function(result,f,xlim=NULL,n=401L,
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x) x^2-2
-#'   f |> vc_newton(1) |> vc_plot_newton(f=f)
+#'   f |> .vc2_newton(1) |> .vc2_plot_newton(f=f)
 #' }
-#' @export
-vc_plot_newton <- function(result,f,xlim=NULL,n=401L,animate=TRUE,frame_ms=500,
+#' @keywords internal
+#' @noRd
+.vc2_plot_newton <- function(result,f,xlim=NULL,n=401L,animate=TRUE,frame_ms=500,
                            colors=c(curve="#24476b",line="#c44736",point="#188367",diagnostic="#8250a3"),
                            title=NULL,xlab="x",ylab="f(x)") {
   if (!is.logical(animate) || length(animate)!=1L || is.na(animate)) stop("'animate' must be TRUE or FALSE.")

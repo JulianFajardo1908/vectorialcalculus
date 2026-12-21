@@ -43,12 +43,13 @@
 #'   methods), reliable (the conjunction of applicable checks, not a
 #'   mathematical guarantee), and a character note explaining that limitation.
 #' @examples
-#' vc_derivative(function(x) x^3, 2)$estimate
-#' sin |> vc_derivative(x = 0, method = "central")
-#' vc_derivative(abs, 0, warn = FALSE)$reliable
-#' vc_derivative(sqrt, 1, method = "forward")$estimate
-#' @export
-vc_derivative <- function(f, x, method = c("central", "forward", "backward"),
+#' .vc2_derivative(function(x) x^3, 2)$estimate
+#' sin |> .vc2_derivative(x = 0, method = "central")
+#' .vc2_derivative(abs, 0, warn = FALSE)$reliable
+#' .vc2_derivative(sqrt, 1, method = "forward")$estimate
+#' @keywords internal
+#' @noRd
+.vc2_derivative <- function(f, x, method = c("central", "forward", "backward"),
                           h = NULL, atol = 1e-8, rtol = 1e-4, warn = TRUE) {
   scalar <- function(z) {
     is.numeric(z) && !is.complex(z) && length(z) == 1L && is.finite(z)

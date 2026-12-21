@@ -36,7 +36,7 @@
 }
 
 #' Approximate the Jacobian of a vector-valued function
-#' @inheritParams vc_gradient
+#' @inheritParams .vc2_gradient
 #' @param f Deterministic function accepting one finite coordinate vector and
 #'   returning a nonempty finite real vector of fixed dimension and names.
 #'   Optional output names must be unique and nonempty.
@@ -47,7 +47,7 @@
 #'   evaluation_count and note. Matrix names follow output/point names, or
 #'   default to f1,... and x1,... . Table rows identify output and input index,
 #'   labels, method, initial step, estimate, stable and reliable.
-#' @details Reuses vc_derivative on each output/coordinate restriction, with
+#' @details Reuses .vc2_derivative on each output/coordinate restriction, with
 #'   shared cached vector evaluations. It does not guess f(x,y) signatures or
 #'   silently recycle output dimensions. All three relative refinement levels
 #'   are retained. Entry checks do not prove total differentiability, bound
@@ -55,9 +55,10 @@
 #'   are labeled and provide only their selected coordinate-side evidence.
 #' @examples
 #' f <- function(v)c(first=v[1]^2+v[2],second=v[2]*v[3])
-#' f |> vc_jacobian(c(1,2,3))
-#' @export
-vc_jacobian <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
+#' f |> .vc2_jacobian(c(1,2,3))
+#' @keywords internal
+#' @noRd
+.vc2_jacobian <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point)
   n <- length(point)
   .vc_matrix_tolerances(atol,rtol,warn)
@@ -75,7 +76,7 @@ vc_jacobian <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
   results <- rows <- list()
   for(j in seq_len(n)) for(i in seq_len(m)) {
     slice <- function(t) {p <- point;p[j] <- t;field$get(p)[i]}
-    d <- vc_derivative(slice,point[j],method[j],if(is.null(h))NULL else h[j],atol,rtol,FALSE)
+    d <- .vc2_derivative(slice,point[j],method[j],if(is.null(h))NULL else h[j],atol,rtol,FALSE)
     estimate[i,j] <- d$estimate
     reliable[i,j] <- d$reliable
     for(k in 1:3) refinements[[k]][i,j] <- d$diagnostics$estimate[k]
@@ -122,7 +123,7 @@ vc_jacobian <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
 }
 
 #' Approximate a scalar-field Hessian with direct differences
-#' @inheritParams vc_gradient
+#' @inheritParams .vc2_gradient
 #' @param h Initial positive step(s) for second differences. NULL uses
 #'   `pmax(1,abs(point))` times machine epsilon to the power one quarter.
 #'   One step or one per coordinate is allowed. Central interior stencils
@@ -132,7 +133,7 @@ vc_jacobian <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
 #'   steps, estimate, stable, resolved, reliable), results (full direct stencil
 #'   diagnostics), refinements (three matrices), evaluation_count and note.
 #' @details Diagonal entries reuse the accepted direct .vc_second_difference
-#'   engine used by vc_taylor. Mixed entries use four rectangle corners,
+#'   engine used by .vc2_taylor. Mixed entries use four rectangle corners,
 #'   never numerical differentiation of approximate gradients. Actual rectangle
 #'   widths are used. Initial, half and quarter steps are retained; mixed
 #'   roundoff indicators are `16*epsilon*max(abs(corners))/(width_i*width_j)`.
@@ -147,9 +148,10 @@ vc_jacobian <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
 #'   of their search/classification code.
 #' @examples
 #' f <- function(v)v[1]^2+v[1]*v[2]+2*v[2]^2
-#' f |> vc_hessian(c(1,1),h=.01)
-#' @export
-vc_hessian <- function(f,point,h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
+#' f |> .vc2_hessian(c(1,1),h=.01)
+#' @keywords internal
+#' @noRd
+.vc2_hessian <- function(f,point,h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point)
   .vc_matrix_tolerances(atol,rtol,warn)
   h <- .vc_matrix_step(point,h,TRUE)

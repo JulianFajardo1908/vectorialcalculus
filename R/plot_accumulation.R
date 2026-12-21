@@ -1,8 +1,8 @@
 #' Explore accumulation and signed regions interactively
-#' @param result Result from vc_accumulation().
+#' @param result Result from .vc2_accumulation().
 #' @param f The same scalar function used for accumulation. The sampled
 #'   function is drawn without recomputing any integrals.
-#' @param fundamental Optional vc_fundamental() result with exactly the same
+#' @param fundamental Optional .vc2_fundamental() result with exactly the same
 #'   lower limit and x vector. Its derivative estimates are overlaid on f;
 #'   hover and open markers retain inconclusive/mismatch diagnostics.
 #' @param n Integer number of curve/fill samples, at least two per frame.
@@ -32,10 +32,11 @@
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x)x^2
-#'   f |> vc_accumulation(seq(0,2,length.out=9)) |> vc_plot_accumulation(f=f)
+#'   f |> .vc2_accumulation(seq(0,2,length.out=9)) |> .vc2_plot_accumulation(f=f)
 #' }
-#' @export
-vc_plot_accumulation <- function(result,f,fundamental=NULL,n=101L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_accumulation <- function(result,f,fundamental=NULL,n=101L,
     colors=c(curve="#24476b",positive="#188367",negative="#c44736",
              accumulation="#8250a3",derivative="#dd8800"),
     alpha=.35,line_width=2,line_dash=c("solid","dash","dot","dashdot"),

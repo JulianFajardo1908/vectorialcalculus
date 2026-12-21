@@ -1,5 +1,5 @@
 #' Inspect stored stationary candidates on a sampled 3D graph
-#' @param result Two-coordinate result of vc_stationary_points().
+#' @param result Two-coordinate result of .vc2_stationary_points().
 #' @param f Same scalar field, accepting one coordinate vector.
 #' @param xlim,ylim Finite increasing display bounds; default search bounds or
 #'   starts/candidate extent enlarged by one unit.
@@ -16,15 +16,16 @@
 #'   interpolation is not exact geometry or a smoothness/completeness proof.
 #'   Labels remain conditional on the calculation hypotheses and diagnostics;
 #'   inconclusive candidates stay inconclusive. No optimizer history is shown
-#'   as a path. Use vc_plot_stationary for objective-evaluation playback.
+#'   as a path. Use .vc2_plot_stationary for objective-evaluation playback.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)v[1]^2+2*v[2]^2
-#'   r <- vc_stationary_points(f,c(.1,.2),assume_c2=TRUE,warn=FALSE)
-#'   vc_plot_stationary_surface(r,f)
+#'   r <- .vc2_stationary_points(f,c(.1,.2),assume_c2=TRUE,warn=FALSE)
+#'   .vc2_plot_stationary_surface(r,f)
 #' }
-#' @export
-vc_plot_stationary_surface <- function(result,f,xlim=NULL,ylim=NULL,n=41L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_stationary_surface <- function(result,f,xlim=NULL,ylim=NULL,n=41L,
     colors=c(minimum="#188367",maximum="#c44736",saddle="#8250a3",inconclusive="#dd8800"),
     opacity=.65,marker_size=6,title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE))stop("Plotly is required only for graphics.")

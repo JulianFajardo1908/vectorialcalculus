@@ -7,7 +7,7 @@
 #'   are named, names must match exactly in order.
 #' @param assume_differentiable Caller declaration of total differentiability
 #'   near the point. Finite coordinate diagnostics cannot establish it.
-#' @inheritParams vc_gradient
+#' @inheritParams .vc2_gradient
 #' @param tol_feasible Positive absolute tolerance for g(point).
 #' @param tol_rate Positive absolute tolerance for the first-order rate residual.
 #' @param denom_tol Positive denominator threshold factor, multiplied by
@@ -30,9 +30,10 @@
 #'   and supplying its rate as one. No higher-order or path integration solver.
 #' @examples
 #' g <- function(v)sum(v^2)-25
-#' g |> vc_related_rates(c(x=4,y=3),c(-1,NA),assume_differentiable=TRUE)
-#' @export
-vc_related_rates <- function(g,point,rates,assume_differentiable=FALSE,h=NULL,
+#' g |> .vc2_related_rates(c(x=4,y=3),c(-1,NA),assume_differentiable=TRUE)
+#' @keywords internal
+#' @noRd
+.vc2_related_rates <- function(g,point,rates,assume_differentiable=FALSE,h=NULL,
     tol_feasible=1e-8,tol_rate=1e-8,denom_tol=1e-8,atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point)
   .vc_flag(assume_differentiable,"assume_differentiable")
@@ -53,7 +54,7 @@ vc_related_rates <- function(g,point,rates,assume_differentiable=FALSE,h=NULL,
   supplied <- rates
   rates <- as.double(rates);names(rates) <- names(point)
   unknown <- which(is.na(rates));known <- which(!is.na(rates))
-  grad <- vc_gradient(g,point,h=h,atol=atol,rtol=rtol,warn=FALSE)
+  grad <- .vc2_gradient(g,point,h=h,atol=atol,rtol=rtol,warn=FALSE)
   a <- grad$estimate
   margins <- vapply(grad$results,function(z) {
     d <- z$derivative
@@ -95,7 +96,7 @@ vc_related_rates <- function(g,point,rates,assume_differentiable=FALSE,h=NULL,
 }
 
 #' Display the gradient and a stored related-rates velocity
-#' @param result Result of vc_related_rates() in two dimensions.
+#' @param result Result of .vc2_related_rates() in two dimensions.
 #' @param g Same scalar constraint used for calculation.
 #' @param xlim,ylim Optional contour bounds covering the point and velocity tip.
 #' @param n Number of samples per contour coordinate, at least two.
@@ -103,16 +104,17 @@ vc_related_rates <- function(g,point,rates,assume_differentiable=FALSE,h=NULL,
 #' @param title Optional character title.
 #' @return Plotly widget; unresolved velocities are omitted. Sampled contours
 #'   show the scalar field, not a certified constraint curve or path.
-#' @details Reuses vc_plot_gradient without recalculating derivatives or rates.
+#' @details Reuses .vc2_plot_gradient without recalculating derivatives or rates.
 #'   The velocity segment is a local first-order vector, not an integrated path.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   g <- function(v)sum(v^2)-25
-#'   r <- vc_related_rates(g,c(4,3),c(-1,NA),TRUE)
-#'   vc_plot_related_rates(r,g,vector_scale=.2)
+#'   r <- .vc2_related_rates(g,c(4,3),c(-1,NA),TRUE)
+#'   .vc2_plot_related_rates(r,g,vector_scale=.2)
 #' }
-#' @export
-vc_plot_related_rates <- function(result,g,xlim=NULL,ylim=NULL,n=61L,vector_scale=1,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_related_rates <- function(result,g,xlim=NULL,ylim=NULL,n=61L,vector_scale=1,title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE))stop("Plotly is required only for graphics.")
   if(!is.list(result)||!identical(result$type,"related_rates")||length(result$point)!=2)
     stop("This view requires a two-dimensional related rates result.")
@@ -129,7 +131,7 @@ vc_plot_related_rates <- function(result,g,xlim=NULL,ylim=NULL,n=61L,vector_scal
   if(is.null(xlim))xlim <- bounds(1)
   if(is.null(ylim))ylim <- bounds(2)
   if(is.null(title))title <- paste("Related rates:",result$status)
-  p <- vc_plot_gradient(result$gradient,g,xlim=xlim,ylim=ylim,n=n,
+  p <- .vc2_plot_gradient(result$gradient,g,xlim=xlim,ylim=ylim,n=n,
     vector_scale=vector_scale,title=title)
   if(show)p <- plotly::add_trace(p,x=c(point[1],end[1]),y=c(point[2],end[2]),
     type="scatter",mode="lines+markers",name="Conditional velocity",inherit=FALSE)

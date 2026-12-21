@@ -1,7 +1,7 @@
 #' Plot an interactive secant and its function
 #'
 #' Display sampled function values and a local line with Plotly. Computation
-#' is performed separately by vc_secant(), vc_tangent(), or vc_differential().
+#' is performed separately by .vc2_secant(), .vc2_tangent(), or .vc2_differential().
 #' @param result Plain result list from the corresponding calculation function.
 #' @param f The same deterministic scalar function used for the calculation.
 #'   Function values at the stored anchor points must match the result.
@@ -24,10 +24,11 @@
 #' @examples
 #' if (requireNamespace("plotly", quietly = TRUE)) {
 #'   f <- function(x) x^2
-#'   vc_secant(f, 1, 2) |> vc_plot_secant(f = f)
+#'   .vc2_secant(f, 1, 2) |> .vc2_plot_secant(f = f)
 #' }
-#' @export
-vc_plot_secant <- function(result, f, xlim = NULL, n = 401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_secant <- function(result, f, xlim = NULL, n = 401L,
                            colors = c(curve = "#24476b", line = "#c44736",
                                       point = "#222222", differential = "#188367",
                                       change = "#8250a3"),
@@ -39,17 +40,18 @@ vc_plot_secant <- function(result, f, xlim = NULL, n = 401L,
 #'
 #' Display the approximation and its sensitivity status. A plotted line does
 #' not certify that the mathematical tangent exists.
-#' @inheritParams vc_plot_secant
+#' @inheritParams .vc2_plot_secant
 #' @return An interactive plotly htmlwidget with function, line and anchor.
-#' @details All sampling limitations of vc_plot_secant() apply. The legend
+#' @details All sampling limitations of .vc2_plot_secant() apply. The legend
 #'   identifies an approximate tangent and the subtitle reports numerical
 #'   sensitivity status. One-sided methods are identified explicitly.
 #' @examples
 #' if (requireNamespace("plotly", quietly = TRUE)) {
-#'   vc_tangent(sin, 0) |> vc_plot_tangent(f = sin)
+#'   .vc2_tangent(sin, 0) |> .vc2_plot_tangent(f = sin)
 #' }
-#' @export
-vc_plot_tangent <- function(result, f, xlim = NULL, n = 401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_tangent <- function(result, f, xlim = NULL, n = 401L,
                             colors = c(curve = "#24476b", line = "#c44736",
                                        point = "#222222", differential = "#188367",
                                        change = "#8250a3"),
@@ -62,20 +64,21 @@ vc_plot_tangent <- function(result, f, xlim = NULL, n = 401L,
 #' Show dx, the approximate differential dy, and the finite change delta_y.
 #' Dy and delta_y are shown at the same endpoint: use hover and legend
 #' controls to compare overlapping segments.
-#' @inheritParams vc_plot_secant
+#' @inheritParams .vc2_plot_secant
 #' @return An interactive plotly htmlwidget with the function, approximate
 #'   tangent, anchors, and separate labeled increment segments.
-#' @details All sampling limitations of vc_plot_secant() apply. The subtitle
+#' @details All sampling limitations of .vc2_plot_secant() apply. The subtitle
 #'   identifies derivative sensitivity status and the selected method. The
 #'   differential endpoint uses y0 + dy at the representable x1; dx is the
 #'   requested increment, which can differ slightly from x1 - x0 in doubles.
 #' @examples
 #' if (requireNamespace("plotly", quietly = TRUE)) {
 #'   f <- function(x) x^2
-#'   vc_differential(f, 1, 0.2) |> vc_plot_differential(f = f)
+#'   .vc2_differential(f, 1, 0.2) |> .vc2_plot_differential(f = f)
 #' }
-#' @export
-vc_plot_differential <- function(result, f, xlim = NULL, n = 401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_differential <- function(result, f, xlim = NULL, n = 401L,
                                  colors = c(curve = "#24476b", line = "#c44736",
                                             point = "#222222", differential = "#188367",
                                             change = "#8250a3"),

@@ -1,5 +1,5 @@
 #' Display stored Cartesian integration sections
-#' @param result Result of vc_double_integrate().
+#' @param result Result of .vc2_double_integrate().
 #' @param title Optional character title.
 #' @return Plotly widget of sampled boundary polygon and stored sections.
 #' @details No function evaluations or quadrature occur here. Straight segments
@@ -7,11 +7,12 @@
 #'   x,y axes are preserved for either order. No signed height is represented.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   r <- vc_double_integrate(function(v)sum(v),c(0,1),function(x)0,function(x)x)
-#'   vc_plot_double_integral(r)
+#'   r <- .vc2_double_integrate(function(v)sum(v),c(0,1),function(x)0,function(x)x)
+#'   .vc2_plot_double_integral(r)
 #' }
-#' @export
-vc_plot_double_integral <- function(result,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_double_integral <- function(result,title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE)) stop("Plotly is required only for graphics.")
   if(!is.list(result)||!identical(result$type,"double_integral")||
      !result$order %in% c("yx","xy")) stop("Invalid double integral result.")

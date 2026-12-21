@@ -1,5 +1,5 @@
 #' Probe a finite numerical limit from one or both sides
-#' @inheritParams vc_secant
+#' @inheritParams .vc2_secant
 #' @param x0 Finite real approach point. f(x0) is never evaluated.
 #' @param side One of both, left or right.
 #' @param h Positive initial distance. NULL uses 0.1*max(1,abs(x0)).
@@ -18,10 +18,11 @@
 #'   overflowing approach points are errors. Existence is never proved.
 #' @examples
 #' f <- function(x) sin(x)/x
-#' f |> vc_limit(x0=0)
-#' vc_limit(function(x) abs(x)/x,0)$status
-#' @export
-vc_limit <- function(f,x0,side=c("both","left","right"),h=NULL,steps=20L,
+#' f |> .vc2_limit(x0=0)
+#' .vc2_limit(function(x) abs(x)/x,0)$status
+#' @keywords internal
+#' @noRd
+.vc2_limit <- function(f,x0,side=c("both","left","right"),h=NULL,steps=20L,
                      atol=1e-6,rtol=1e-4) {
   if (!is.function(f)) stop("'f' must be a function.")
   if (!.vc_scalar(x0)) stop("'x0' must be a finite real scalar.")
@@ -63,8 +64,8 @@ vc_limit <- function(f,x0,side=c("both","left","right"),h=NULL,steps=20L,
 }
 
 #' Plot finite limit probes without evaluating the approach point
-#' @param result Result from vc_limit().
-#' @inheritParams vc_plot_secant
+#' @param result Result from .vc2_limit().
+#' @inheritParams .vc2_plot_secant
 #' @param colors Named vector with curve, left, right and limit colors.
 #' @return Plotly widget with sampled function, side probes and a distance
 #'   panel. A finite compatible estimate is an open marker, not f(x0).
@@ -74,14 +75,15 @@ vc_limit <- function(f,x0,side=c("both","left","right"),h=NULL,steps=20L,
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x) sin(x)/x
-#'   f |> vc_limit(0) |> vc_plot_limit(f=f)
+#'   f |> .vc2_limit(0) |> .vc2_plot_limit(f=f)
 #' }
-#' @export
-vc_plot_limit <- function(result,f,xlim=NULL,n=401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_limit <- function(result,f,xlim=NULL,n=401L,
                           colors=c(curve="#24476b",left="#188367",right="#c44736",limit="#8250a3"),
                           title=NULL,xlab="x",ylab="f(x)") {
   if (!requireNamespace("plotly",quietly=TRUE)) stop("Package 'plotly' is required only for visualization.")
-  if (!is.list(result) || !identical(result$type,"limit")) stop("'result' must come from vc_limit().")
+  if (!is.list(result) || !identical(result$type,"limit")) stop("'result' must come from .vc2_limit().")
   if (!is.function(f)) stop("'f' must be a function.")
   .vc_integer(n,"n",2)
   if (!is.character(colors) || !all(c("curve","left","right","limit") %in% names(colors)) ||
