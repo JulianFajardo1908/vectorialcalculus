@@ -4,12 +4,14 @@
 \alias{vc_control}
 \title{Numerical settings shared by every operation}
 \usage{
-vc_control(tol = 1e-08, rel_tol = 1e-08, h = NULL, n = NULL, warn = TRUE)
+vc_control(tol = NULL, rel_tol = NULL, h = NULL, n = NULL, warn = FALSE)
 }
 \arguments{
-\item{tol}{Absolute tolerance used by convergence and stability checks.}
+\item{tol}{Absolute tolerance used by convergence and stability checks.
+\code{NULL} keeps the default of each operation.}
 
-\item{rel_tol}{Relative tolerance used by the same checks.}
+\item{rel_tol}{Relative tolerance used by the same checks. \code{NULL} keeps the
+default of each operation (for derivatives, \code{1e-4}; for integrals, \code{1e-8}).}
 
 \item{h}{Initial finite-difference step. \code{NULL} lets each operation choose
 a step from the scale of the point, as the 2.0 engine does.}
@@ -17,7 +19,9 @@ a step from the scale of the point, as the 2.0 engine does.}
 \item{n}{Number of quadrature cells or sample points. \code{NULL} keeps the
 default of each operation.}
 
-\item{warn}{Logical; whether operations warn when a numerical check fails.}
+\item{warn}{Logical; whether operations also raise an R warning when a
+numerical check fails. Results always record and print the outcome of
+their checks, so the default is \code{FALSE}.}
 }
 \value{
 An object of class \code{vc_control}.

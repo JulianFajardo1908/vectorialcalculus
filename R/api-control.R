@@ -6,27 +6,31 @@
 #' so public functions keep a short signature.
 #'
 #' @param tol Absolute tolerance used by convergence and stability checks.
-#' @param rel_tol Relative tolerance used by the same checks.
+#'   `NULL` keeps the default of each operation.
+#' @param rel_tol Relative tolerance used by the same checks. `NULL` keeps the
+#'   default of each operation (for derivatives, `1e-4`; for integrals, `1e-8`).
 #' @param h Initial finite-difference step. `NULL` lets each operation choose
 #'   a step from the scale of the point, as the 2.0 engine does.
 #' @param n Number of quadrature cells or sample points. `NULL` keeps the
 #'   default of each operation.
-#' @param warn Logical; whether operations warn when a numerical check fails.
+#' @param warn Logical; whether operations also raise an R warning when a
+#'   numerical check fails. Results always record and print the outcome of
+#'   their checks, so the default is `FALSE`.
 #' @return An object of class `vc_control`.
 #' @examples
 #' vc_control()
 #' vc_control(tol = 1e-10, h = 1e-4)
 #' @export
-vc_control <- function(tol = 1e-8, rel_tol = 1e-8, h = NULL, n = NULL, warn = TRUE) {
-  if (!.vc3_is_number(tol) || !is.finite(tol) || tol < 0) {
+vc_control <- function(tol = NULL, rel_tol = NULL, h = NULL, n = NULL, warn = FALSE) {
+  if (!is.null(tol) && (!.vc3_is_number(tol) || !is.finite(tol) || tol < 0)) {
     .vc3_stop("'tol' debe ser un n\u00famero finito no negativo.",
               "'tol' must be a nonnegative finite number.")
   }
-  if (!.vc3_is_number(rel_tol) || !is.finite(rel_tol) || rel_tol < 0) {
+  if (!is.null(rel_tol) && (!.vc3_is_number(rel_tol) || !is.finite(rel_tol) || rel_tol < 0)) {
     .vc3_stop("'rel_tol' debe ser un n\u00famero finito no negativo.",
               "'rel_tol' must be a nonnegative finite number.")
   }
-  if (tol == 0 && rel_tol == 0) {
+  if (identical(as.double(tol), 0) && identical(as.double(rel_tol), 0)) {
     .vc3_stop("'tol' y 'rel_tol' no pueden ser ambas cero.",
               "'tol' and 'rel_tol' cannot both be zero.")
   }
@@ -41,7 +45,8 @@ vc_control <- function(tol = 1e-8, rel_tol = 1e-8, h = NULL, n = NULL, warn = TR
   if (!is.logical(warn) || length(warn) != 1L || is.na(warn)) {
     .vc3_stop("'warn' debe ser TRUE o FALSE.", "'warn' must be TRUE or FALSE.")
   }
-  structure(list(tol = as.double(tol), rel_tol = as.double(rel_tol),
+  num <- function(z) if (is.null(z)) NULL else as.double(z)
+  structure(list(tol = num(tol), rel_tol = num(rel_tol),
                  h = if (is.null(h)) NULL else as.double(h),
                  n = if (is.null(n)) NULL else as.integer(n), warn = warn),
             class = "vc_control")
@@ -60,8 +65,8 @@ vc_control <- function(tol = 1e-8, rel_tol = 1e-8, h = NULL, n = NULL, warn = TR
 print.vc_control <- function(x, ...) {
   auto <- .vc3_txt("autom\u00e1tico", "automatic")
   cat("<vc_control>\n")
-  cat("  tol:     ", format(x$tol), "\n", sep = "")
-  cat("  rel_tol: ", format(x$rel_tol), "\n", sep = "")
+  cat("  tol:     ", if (is.null(x$tol)) auto else format(x$tol), "\n", sep = "")
+  cat("  rel_tol: ", if (is.null(x$rel_tol)) auto else format(x$rel_tol), "\n", sep = "")
   cat("  h:       ", if (is.null(x$h)) auto else format(x$h), "\n", sep = "")
   cat("  n:       ", if (is.null(x$n)) auto else format(x$n), "\n", sep = "")
   cat("  warn:    ", x$warn, "\n", sep = "")
