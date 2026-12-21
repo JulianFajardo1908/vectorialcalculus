@@ -67,6 +67,7 @@
     }
     if (op == "/" && num(a) && a == 0) return(0)
     if (op == "^" && num(b) && b == 1) return(a)
+    if (op == "^" && num(a) && num(b)) return(a^b)
   }
   if (op == "-" && length(e) == 2L && num(e[[2]])) return(-e[[2]])
   e

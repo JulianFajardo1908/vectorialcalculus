@@ -15,7 +15,11 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
   vc_steps). Single-expression fields are differentiated exactly with
   stats::D(); everything else uses the 2.0 finite-difference engine, with
   one-sided stencils at domain borders.
-- Pending: stage 3 (curves, integrals, Green/Stokes/Gauss), stage 4 (plot()
+- Stage 3: vc_arc_length, vc_curvature, vc_torsion, vc_frenet, vc_norm on
+  curves/fields, vc_integral over all regions and surfaces, vc_line_integral,
+  vc_flux, vc_green (composed: boundary line integral + curl double
+  integral), vc_stokes and vc_gauss (2.0 theorem engines; Gauss on boxes only).
+- Pending: stage 4 (plot()
   returning editable plotly, vc_add_* layers, steps = TRUE), stage 5
   (1.0.5 aliases, README, vignettes, CRAN). The single human review stays
   pending until stage 4.

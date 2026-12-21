@@ -1,5 +1,22 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Stage 3: curves, integrals and theorems
+
+* Curves: `vc_arc_length()`, `vc_curvature()`, `vc_torsion()` and
+  `vc_frenet()`, with exact derivatives when the curve is one expression.
+  Plane curves are treated as curves in z = 0. `vc_norm()` on a curve or
+  vector field gives the speed or magnitude as a scalar field, so
+  `r |> vc_derivative() |> vc_norm() |> vc_integral()` is the arc length.
+* `vc_integral()` integrates a scalar field over any region of the package
+  (interval, rectangle, type I/II, polar, box, solids in Cartesian,
+  cylindrical and spherical form), choosing the Jacobian from the region,
+  or over a `vc_surface()` (dS).
+* `vc_line_integral()` (scalar ds or vector work, piece by piece on
+  piecewise curves such as `vc_boundary()`) and `vc_flux()`.
+* `vc_green()` (any plane region, through its boundary), `vc_stokes()`
+  (parametric patch) and `vc_gauss()` (box) report both sides of the
+  theorem and their difference.
+
 ## Stage 2: differential operations and results
 
 * Chainable operations: `vc_partial()`, `vc_derivative()` (order 1 to 3, for
