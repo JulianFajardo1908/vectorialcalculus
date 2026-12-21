@@ -1,13 +1,9 @@
 # Internal helpers for the 3.0 object API (constructors, regions, vectors).
 # The 2.0 numerical engine lives in the .vc2_* functions and is not modified.
 
+# Messages are in English unless options(vectorialcalculus.lang = "es").
 .vc3_lang <- function() {
-  lang <- getOption("vectorialcalculus.lang", NULL)
-  if (is.null(lang)) {
-    env <- paste(Sys.getenv(c("LANGUAGE", "LANG")), collapse = " ")
-    lang <- if (grepl("(^|[ :])es", env)) "es" else "en"
-  }
-  if (identical(lang, "es")) "es" else "en"
+  if (identical(getOption("vectorialcalculus.lang"), "es")) "es" else "en"
 }
 
 # Pick the Spanish or English text, then fill sprintf() slots.

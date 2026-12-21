@@ -164,3 +164,8 @@ test_that("the 2.0 engine stays internal", {
   expect_true(all(c("vc_scalar_field", "vc_vector_field", "vc_curve", "vc_surface",
                     "vc_control", "vc_evaluate") %in% ns))
 })
+
+test_that("messages are in English by default", {
+  old <- options(vectorialcalculus.lang = NULL); on.exit(options(old))
+  expect_output(print(vc_scalar_field(\(x) x)), "Scalar field")
+})
