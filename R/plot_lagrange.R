@@ -1,5 +1,5 @@
 #' View equality constraints, objective contours and Lagrange gradients
-#' @param result Two-dimensional vc_lagrange result, including inconclusive or
+#' @param result Two-dimensional .vc2_lagrange result, including inconclusive or
 #'   infeasible assessments. This is a supplied-candidate view, not an optimizer.
 #' @param f,g Same objective and constraints used in calculation.
 #' @param xlim,ylim Optional finite increasing bounds; NULL uses point +/- 1.
@@ -36,18 +36,19 @@
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)sum(v^2)
 #'   g <- function(v)sum(v)-1
-#'   f |> vc_lagrange(g,c(.5,.5),assume_c2=TRUE,hessian_h=.01) |>
-#'     vc_plot_lagrange(f=f,g=g)
+#'   f |> .vc2_lagrange(g,c(.5,.5),assume_c2=TRUE,hessian_h=.01) |>
+#'     .vc2_plot_lagrange(f=f,g=g)
 #' }
-#' @export
-vc_plot_lagrange <- function(result,f,g,xlim=NULL,ylim=NULL,n=81L,vector_scale=.3,
+#' @keywords internal
+#' @noRd
+.vc2_plot_lagrange <- function(result,f,g,xlim=NULL,ylim=NULL,n=81L,vector_scale=.3,
     show_gradients=TRUE,show_weighted=FALSE,
     colors=c(point="#222222",gradient="#c44736",weighted="#dd8800"),
     constraint_colors="#8250a3",colorscale="Viridis",alpha=.6,line_width=2,marker_size=10,
     title=NULL,xlab="x",ylab="y") {
   .vc_application_style(colors,c("point","gradient","weighted"),alpha,line_width,title)
   if(!is.list(result)||!identical(result$type,"lagrange")||length(result$point)!=2)
-    stop("A two-dimensional vc_lagrange result is required.")
+    stop("A two-dimensional .vc2_lagrange result is required.")
   .vc_integer(n,"n",2);.vc_positive(vector_scale,"vector_scale");.vc_positive(marker_size,"marker_size")
   .vc_flag(show_gradients,"show_gradients");.vc_flag(show_weighted,"show_weighted")
   if(!is.character(xlab)||length(xlab)!=1||is.na(xlab)||!is.character(ylab)||length(ylab)!=1||is.na(ylab))

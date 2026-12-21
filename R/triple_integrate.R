@@ -10,7 +10,7 @@
 #' @param n_outer,n_middle,n_inner Initial cell counts, each refined internally.
 #' @param abs_tol,rel_tol Nonnegative diagnostic tolerances, one positive.
 #' @return List containing estimate, error_estimate, tolerance_met, outer (full
-#'   vc_integrate result), slices (cached full vc_double_integrate results),
+#'   .vc2_integrate result), slices (cached full .vc2_double_integrate results),
 #'   outer_nodes, projection, order and interval.
 #' @details Reuses unchanged scalar and double quadrature engines. Absolute
 #'   finest outer weights propagate each double-slice error indicator; this
@@ -23,10 +23,11 @@
 #'   not be geometric volumes. Storage and evaluations grow cubically with
 #'   resolution. No cylindrical/spherical transformation or adaptive rule.
 #' @examples
-#' (function(v)1) |> vc_triple_integrate(c(0,1),function(x)0,function(x)1-x,
+#' (function(v)1) |> .vc2_triple_integrate(c(0,1),function(x)0,function(x)1-x,
 #'   function(v)0,function(v)1-sum(v),n_outer=2,n_middle=2,n_inner=2)
-#' @export
-vc_triple_integrate <- function(f,interval,middle_lower,middle_upper,
+#' @keywords internal
+#' @noRd
+.vc2_triple_integrate <- function(f,interval,middle_lower,middle_upper,
                                 inner_lower,inner_upper,
                                 order=c("zyx","zxy","yzx","yxz","xzy","xyz"),
                                 method=c("simpson","trapezoid"),
@@ -56,7 +57,7 @@ vc_triple_integrate <- function(f,interval,middle_lower,middle_upper,
       p[indices] <- c(t,v[1],v[2])
       .vc_field_value(f,p)
     }
-    z <- vc_double_integrate(field,c(a,b),
+    z <- .vc2_double_integrate(field,c(a,b),
       function(s).vc_field_value(inner_lower,c(t,s)),
       function(s).vc_field_value(inner_upper,c(t,s)),
       method=method,n_outer=n_middle,n_inner=n_inner,abs_tol=abs_tol,rel_tol=rel_tol)
@@ -65,7 +66,7 @@ vc_triple_integrate <- function(f,interval,middle_lower,middle_upper,
     bounds[[length(bounds)+1L]] <<- c(a,b)
     z$estimate
   }
-  outer <- vc_integrate(slice,interval,method,n_outer,abs_tol,rel_tol)
+  outer <- .vc2_integrate(slice,interval,method,n_outer,abs_tol,rel_tol)
   propagated <- 0
   if(!is.null(outer$table)) {
     ids <- match(outer$table$x,nodes)
@@ -87,7 +88,7 @@ vc_triple_integrate <- function(f,interval,middle_lower,middle_upper,
 }
 
 #' Display stored sections of a Cartesian triple-integration region
-#' @param result Result of vc_triple_integrate().
+#' @param result Result of .vc2_triple_integrate().
 #' @param view Stored 3D inner-coordinate sections or outer-middle projection.
 #' @param title Optional character title.
 #' @return Plotly widget without new field/boundary evaluations or quadrature.
@@ -97,12 +98,13 @@ vc_triple_integrate <- function(f,interval,middle_lower,middle_upper,
 #'   of the positive-volume support. Axis labels preserve physical coordinates.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   r <- vc_triple_integrate(sum,c(0,1),function(x)0,function(x)1,
+#'   r <- .vc2_triple_integrate(sum,c(0,1),function(x)0,function(x)1,
 #'     function(v)0,function(v)1,n_outer=2,n_middle=2,n_inner=2)
-#'   vc_plot_triple_integral(r)
+#'   .vc2_plot_triple_integral(r)
 #' }
-#' @export
-vc_plot_triple_integral <- function(result,view=c("sections","projection"),title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_triple_integral <- function(result,view=c("sections","projection"),title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE)) stop("Plotly is required only for graphics.")
   if(!is.list(result)||!identical(result$type,"triple_integral")) stop("Invalid triple result.")
   view <- match.arg(view)
@@ -110,7 +112,7 @@ vc_plot_triple_integral <- function(result,view=c("sections","projection"),title
   labels <- rev(strsplit(result$order,"")[[1]])
   if(!length(result$outer_nodes)) stop("No stored sections to display.")
   if(view=="projection") {
-    p <- vc_plot_double_integral(result$projection,title)
+    p <- .vc2_plot_double_integral(result$projection,title)
     return(plotly::layout(p,xaxis=list(title=labels[1]),yaxis=list(title=labels[2])))
   }
   indices <- match(labels,c("x","y","z"))

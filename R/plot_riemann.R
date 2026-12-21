@@ -1,6 +1,6 @@
 #' Draw signed Riemann rectangles with optional refinement animation
-#' @param result Result from vc_riemann() or vc_riemann_convergence().
-#' @inheritParams vc_plot_secant
+#' @param result Result from .vc2_riemann() or .vc2_riemann_convergence().
+#' @inheritParams .vc2_plot_secant
 #' @param colors Named curve, positive, negative and edge Plotly/CSS colors.
 #' @param alpha Finite fill opacity between zero and one.
 #' @param line_width Nonnegative finite rectangle edge width.
@@ -15,10 +15,11 @@
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x)x^2
-#'   f |> vc_riemann_convergence(c(0,2),reference=8/3) |> vc_plot_riemann(f=f)
+#'   f |> .vc2_riemann_convergence(c(0,2),reference=8/3) |> .vc2_plot_riemann(f=f)
 #' }
-#' @export
-vc_plot_riemann <- function(result,f,n=401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_riemann <- function(result,f,n=401L,
                             colors=c(curve="#24476b",positive="#188367",negative="#c44736",edge="#333333"),
                             alpha=.45,line_width=1,animate=TRUE,frame_ms=700,
                             title=NULL,xlab="x",ylab="f(x)") {

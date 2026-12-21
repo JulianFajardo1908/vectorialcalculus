@@ -31,17 +31,18 @@
 #' @param point Nonempty finite real coordinate vector. Optional names must be
 #'   unique and nonempty and are passed to f.
 #' @param coordinate Integer coordinate index from one to length(point).
-#' @inheritParams vc_derivative
+#' @inheritParams .vc2_derivative
 #' @return Plain list with type, point, coordinate, value, estimate, derivative
-#'   (complete vc_derivative diagnostics), reliable and note.
-#' @details Holds every other coordinate fixed and reuses vc_derivative().
+#'   (complete .vc2_derivative diagnostics), reliable and note.
+#' @details Holds every other coordinate fixed and reuses .vc2_derivative().
 #'   Its actual-displacement and three-scale checks remain unchanged. Existence
 #'   of partial derivatives is not proof of differentiability. Finite samples
 #'   cannot establish the existence of the mathematical partial derivative.
 #' @examples
-#' (function(v)v[1]^2+2*v[2]^2) |> vc_partial(c(1,2),coordinate=2)
-#' @export
-vc_partial <- function(f,point,coordinate,method=c("central","forward","backward"),
+#' (function(v)v[1]^2+2*v[2]^2) |> .vc2_partial(c(1,2),coordinate=2)
+#' @keywords internal
+#' @noRd
+.vc2_partial <- function(f,point,coordinate,method=c("central","forward","backward"),
                        h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point)
   .vc_integer(coordinate,"coordinate",1)
@@ -52,15 +53,15 @@ vc_partial <- function(f,point,coordinate,method=c("central","forward","backward
     p[coordinate] <- t
     .vc_field_value(f,p)
   }
-  d <- vc_derivative(slice,point[coordinate],method,h,atol,rtol,warn)
+  d <- .vc2_derivative(slice,point[coordinate],method,h,atol,rtol,warn)
   list(type="partial",point=point,coordinate=coordinate,value=.vc_field_value(f,point),
     estimate=unname(d$estimate),derivative=d,reliable=d$reliable,
     note="Coordinate differences do not prove existence of partials or total differentiability.")
 }
 
 #' Approximate the gradient of a scalar field
-#' @inheritParams vc_partial
-#' @param h NULL for per-coordinate vc_derivative heuristics, one positive
+#' @inheritParams .vc2_partial
+#' @param h NULL for per-coordinate .vc2_derivative heuristics, one positive
 #'   finite step for all coordinates, or a positive finite vector of that
 #'   dimension. No recycling of shorter vectors is allowed.
 #' @param method One difference method, or one per coordinate. Explicit
@@ -68,15 +69,16 @@ vc_partial <- function(f,point,coordinate,method=c("central","forward","backward
 #' @return Plain list with type, point, value, estimate (named vector), results
 #'   (full partial results), table (coordinate, label, method, h, estimate,
 #'   reliable), reliable (all coordinate checks), and note.
-#' @details Reuses vc_partial(), which reuses the accepted one-variable engine.
+#' @details Reuses .vc2_partial(), which reuses the accepted one-variable engine.
 #'   A reliable flag means only that its finite coordinate checks passed.
 #'   Even all existing coordinate partials do not imply total differentiability
 #'   or justify computing every directional derivative by a dot product.
 #'   The engine's conservative side checks may fail at smooth stationary points.
 #' @examples
-#' (function(v)v[1]^2+2*v[2]^2) |> vc_gradient(c(x=1,y=2))
-#' @export
-vc_gradient <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
+#' (function(v)v[1]^2+2*v[2]^2) |> .vc2_gradient(c(x=1,y=2))
+#' @keywords internal
+#' @noRd
+.vc2_gradient <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point)
   n <- length(point)
   if(!is.character(method)||!length(method)||anyNA(method)||!length(method)%in%c(1L,n)||
@@ -88,7 +90,7 @@ vc_gradient <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
     h <- rep(as.double(h),length.out=n)
   }
   if(!is.logical(warn)||length(warn)!=1||is.na(warn)) stop("Invalid 'warn'.")
-  results <- lapply(seq_len(n),function(i)vc_partial(f,point,i,methods[i],if(is.null(h))NULL else h[i],atol,rtol,FALSE))
+  results <- lapply(seq_len(n),function(i).vc2_partial(f,point,i,methods[i],if(is.null(h))NULL else h[i],atol,rtol,FALSE))
   labels <- if(is.null(names(point)))paste0("x",seq_len(n)) else names(point)
   estimate <- vapply(results,function(z)z$estimate,numeric(1))
   reliable <- vapply(results,function(z)z$reliable,logical(1))
@@ -101,11 +103,11 @@ vc_gradient <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
 }
 
 #' Approximate a directional derivative on its actual line restriction
-#' @inheritParams vc_partial
+#' @inheritParams .vc2_partial
 #' @param direction Nonzero finite real vector matching point. It is normalized
 #'   by scaled arithmetic to avoid squared-norm overflow/underflow. No change
 #'   in direction magnitude changes the mathematical unit-direction derivative.
-#' @param gradient Optional vc_gradient result at this same point/value for a
+#' @param gradient Optional .vc2_gradient result at this same point/value for a
 #'   diagnostic dot-product comparison. NULL does not compute any gradient.
 #' @param h Initial step in the line parameter, or NULL for max(1,abs(point))
 #'   times the one-variable epsilon heuristic. Every active coordinate must
@@ -116,7 +118,7 @@ vc_gradient <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
 #'   gradient_dot and difference (NA without gradient), gradient_comparison
 #'   (not_requested, compatible, mismatch or inconclusive), and note.
 #' @details Differentiates `t -> f(point+t*direction)` at zero with
-#'   vc_derivative(), rather than assuming the gradient formula. With a supplied
+#'   .vc2_derivative(), rather than assuming the gradient formula. With a supplied
 #'   gradient, agreement is checked against atol+rtol times the larger magnitude,
 #'   and both diagnostic flags must pass for compatible/mismatch labels.
 #'   The identity with the dot product requires appropriate differentiability;
@@ -127,10 +129,11 @@ vc_gradient <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn
 #'   roundoff-sized components from trigonometric evaluations at cardinal angles.
 #' @examples
 #' f <- function(v)v[1]^2+2*v[2]^2
-#' g <- f |> vc_gradient(c(1,2))
-#' f |> vc_directional(c(1,2),direction=c(3,4),gradient=g)
-#' @export
-vc_directional <- function(f,point,direction,method=c("central","forward","backward"),
+#' g <- f |> .vc2_gradient(c(1,2))
+#' f |> .vc2_directional(c(1,2),direction=c(3,4),gradient=g)
+#' @keywords internal
+#' @noRd
+.vc2_directional <- function(f,point,direction,method=c("central","forward","backward"),
                            h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE,gradient=NULL) {
   point <- .vc_point(point)
   direction <- .vc_point(direction,"direction")
@@ -144,7 +147,7 @@ vc_directional <- function(f,point,direction,method=c("central","forward","backw
     if(t!=0&&any(u!=0 & p==point)) stop("Active directional coordinates collapsed; enlarge h or rescale coordinates.")
     .vc_field_value(f,p)
   }
-  d <- vc_derivative(slice,0,method,h,atol,rtol,warn)
+  d <- .vc2_derivative(slice,0,method,h,atol,rtol,warn)
   value <- .vc_field_value(f,point)
   dot <- delta <- NA_real_
   status <- "not_requested"

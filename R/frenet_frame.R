@@ -3,7 +3,7 @@
 }
 
 #' Evaluate the Frenet frame of a spatial curve
-#' @inheritParams vc_curve_sample
+#' @inheritParams .vc2_curve_sample
 #' @param t One finite real parameter value.
 #' @param velocity,acceleration Optional functions giving the first and second
 #'   derivatives in Cartesian order. Each supplied function must return a
@@ -26,10 +26,11 @@
 #'   Use lapply() to evaluate the frame at several parameters.
 #' @examples
 #' helix <- function(t)c(cos(t),sin(t),t/2)
-#' vc_frenet_frame(helix,0,velocity=function(t)c(-sin(t),cos(t),.5),
+#' .vc2_frenet_frame(helix,0,velocity=function(t)c(-sin(t),cos(t),.5),
 #'   acceleration=function(t)c(-cos(t),-sin(t),0))
-#' @export
-vc_frenet_frame <- function(curve,t,velocity=NULL,acceleration=NULL,h=NULL,h2=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_frenet_frame <- function(curve,t,velocity=NULL,acceleration=NULL,h=NULL,h2=NULL) {
   if (!is.function(curve)) stop("'curve' must be a function.")
   if (!.vc_scalar(t) || !is.null(dim(t))) stop("'t' must be a finite real scalar.")
   t <- as.double(t)
@@ -42,7 +43,7 @@ vc_frenet_frame <- function(curve,t,velocity=NULL,acceleration=NULL,h=NULL,h2=NU
   v_diagnostics <- a_diagnostics <- NULL
   v_error <- a_error <- numeric(3)
   if (is.null(velocity)) {
-    v_diagnostics <- vc_jacobian(field$get,t,h=h,warn=FALSE)
+    v_diagnostics <- .vc2_jacobian(field$get,t,h=h,warn=FALSE)
     v <- unname(v_diagnostics$estimate[,1])
     v_error <- vapply(v_diagnostics$results,function(entry) {
       d <- entry$derivative
@@ -99,8 +100,8 @@ vc_frenet_frame <- function(curve,t,velocity=NULL,acceleration=NULL,h=NULL,h2=NU
 }
 
 #' Display a stored Frenet frame on a sampled spatial curve
-#' @inheritParams vc_plot_curve
-#' @param frame Result of vc_frenet_frame() for the same curve at a parameter
+#' @inheritParams .vc2_plot_curve
+#' @param frame Result of .vc2_frenet_frame() for the same curve at a parameter
 #'   within the sampled interval.
 #' @param scale Positive length of each displayed unit direction, in the
 #'   physical coordinate units of the curve.
@@ -110,11 +111,12 @@ vc_frenet_frame <- function(curve,t,velocity=NULL,acceleration=NULL,h=NULL,h2=NU
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   helix <- function(t)c(cos(t),sin(t),t/2)
-#'   vc_plot_frenet_frame(vc_curve_sample(helix,c(0,2*pi)),
-#'     vc_frenet_frame(helix,pi/4),scale=.7)
+#'   .vc2_plot_frenet_frame(.vc2_curve_sample(helix,c(0,2*pi)),
+#'     .vc2_frenet_frame(helix,pi/4),scale=.7)
 #' }
-#' @export
-vc_plot_frenet_frame <- function(result,frame,scale=1,
+#' @keywords internal
+#' @noRd
+.vc2_plot_frenet_frame <- function(result,frame,scale=1,
     components=c("tangent","normal","binormal"),title=NULL) {
   if (!is.list(frame) || !identical(frame$type,"frenet_frame")) stop("Invalid Frenet frame.")
   .vc_positive(scale,"scale")
@@ -122,7 +124,7 @@ vc_plot_frenet_frame <- function(result,frame,scale=1,
   if (!is.character(components) || !length(components) ||
       any(!components%in%names(colors)) || anyDuplicated(components))
     stop("Invalid frame components.")
-  p <- vc_plot_curve(result,title=if(is.null(title))"Frenet frame" else title)
+  p <- .vc2_plot_curve(result,title=if(is.null(title))"Frenet frame" else title)
   if (frame$t<min(result$interval) || frame$t>max(result$interval))
     stop("Frame parameter is outside the sampled interval.")
   xyz <- frame$point

@@ -2,10 +2,10 @@
 #'
 #' Evaluate stationarity, neighborhood signs and second-difference evidence.
 #' All classifications are conditional numerical evidence, never proofs.
-#' @inheritParams vc_tangent
+#' @inheritParams .vc2_tangent
 #' @param radius Positive neighborhood radius. NULL uses 0.01*max(1,abs(x0)).
 #'   Three radii (radius, radius/2, radius/4) are examined.
-#' @param h2 Optional positive second-difference step, as in vc_taylor().
+#' @param h2 Optional positive second-difference step, as in .vc2_taylor().
 #' @param slope_tol Nonnegative absolute tolerance for a stationary candidate.
 #' @return Plain list with type, x0, value, kind, classification, evidence,
 #'   derivative, second_derivative, neighborhood, continuity_evidence and note.
@@ -15,7 +15,7 @@
 #' @details A finite central quotient is not sufficient for stationarity.
 #'   Persistent disagreement of neighborhood one-sided slopes flags possible
 #'   nonsmoothness. A shrinking gap can occur at a smooth stationary point
-#'   even when vc_derivative's conservative side check fails.
+#'   even when .vc2_derivative's conservative side check fails.
 #'   Stable near-zero central slopes plus reliable nonzero second differences
 #'   support the second-derivative criterion under local smoothness. Otherwise
 #'   consistent stable first-derivative signs at neighborhood points may
@@ -30,11 +30,12 @@
 #'   Warnings during derivative probes are suppressed; invalid probes become
 #'   missing diagnostics, never stationary values.
 #' @examples
-#' vc_classify_critical(function(x) x^2, 0)
-#' vc_classify_critical(function(x) x^3, 0)$classification
-#' abs |> vc_classify_critical(x0=0)
-#' @export
-vc_classify_critical <- function(f,x0,radius=NULL,h=NULL,h2=NULL,
+#' .vc2_classify_critical(function(x) x^2, 0)
+#' .vc2_classify_critical(function(x) x^3, 0)$classification
+#' abs |> .vc2_classify_critical(x0=0)
+#' @keywords internal
+#' @noRd
+.vc2_classify_critical <- function(f,x0,radius=NULL,h=NULL,h2=NULL,
                                  slope_tol=1e-6,atol=1e-8,rtol=1e-4) {
   y <- .vc_value(f,x0)
   .vc_positive(slope_tol,"slope_tol",TRUE)
@@ -96,7 +97,7 @@ vc_classify_critical <- function(f,x0,radius=NULL,h=NULL,h2=NULL,
 }
 
 #' Search for critical-point candidates on a finite interval
-#' @inheritParams vc_classify_critical
+#' @inheritParams .vc2_classify_critical
 #' @param interval Increasing pair of finite real search bounds.
 #' @param n Integer number of grid samples, at least 5.
 #' @param x_tol Positive root refinement tolerance; candidates within 10*x_tol
@@ -111,21 +112,22 @@ vc_classify_critical <- function(f,x0,radius=NULL,h=NULL,h2=NULL,
 #'   every attempted refinement; acceptance here means residual acceptance,
 #'   not a proof of criticality. points includes x, value, derivative, kind,
 #'   classification and evidence. Boundaries are separate from interior points.
-#' @details Uses vc_derivative(), sign-change root refinement and bounded
+#' @details Uses .vc2_derivative(), sign-change root refinement and bounded
 #'   minimization of absolute derivative near grid minima. All refined residuals
 #'   are checked again. Low-derivative sampled runs are reported as possible
 #'   flat intervals, not proved plateaus; isolated refined roots inside them
 #'   are retained. Continuous stationary sets are not enumerated
 #'   as infinitely many critical points. Neighborhood classification shares
-#'   vc_classify_critical(). Known invalid stencils split derivative evidence;
+#'   .vc2_classify_critical(). Known invalid stencils split derivative evidence;
 #'   sign-change refinement assumes continuity and can miss discontinuities,
 #'   even-multiplicity roots, narrow features or nonsmooth points. Completeness
 #'   is never guaranteed. Candidates without derivatives are not stationary.
 #' @examples
 #' f <- function(x) x^3-3*x
-#' (f |> vc_critical_points(interval=c(-2,2)))$points
-#' @export
-vc_critical_points <- function(f,interval,n=201L,h=NULL,x_tol=1e-8,
+#' (f |> .vc2_critical_points(interval=c(-2,2)))$points
+#' @keywords internal
+#' @noRd
+.vc2_critical_points <- function(f,interval,n=201L,h=NULL,x_tol=1e-8,
                                slope_tol=1e-6,max_iter=100L) {
   if (!is.function(f)) stop("'f' must be a function.")
   interval <- .vc_interval(interval)
@@ -144,7 +146,7 @@ vc_critical_points <- function(f,interval,n=201L,h=NULL,x_tol=1e-8,
   flat <- .vc_runs(grid,labels)
   flat <- flat[flat$classification=="flat_candidate" & flat$samples>=3L,,drop=FALSE]
   roots <- scan$roots[scan$roots>interval[1] & scan$roots<interval[2]]
-  details <- lapply(roots,function(x) vc_classify_critical(f,x,
+  details <- lapply(roots,function(x) .vc2_classify_critical(f,x,
     radius=min(diff(interval)/100,(x-interval[1])/2,(interval[2]-x)/2),h=h,slope_tol=slope_tol))
   points <- data.frame(x=numeric(),value=numeric(),derivative=numeric(),kind=character(),
                        classification=character(),evidence=character())

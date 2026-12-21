@@ -5,12 +5,12 @@
 }
 
 #' Evaluate a signed accumulation function
-#' @inheritParams vc_integrate
+#' @inheritParams .vc2_integrate
 #' @param x Nonempty finite real vector of upper limits. Input order and
 #'   duplicates are retained; limits below lower reverse orientation.
 #' @param lower Finite real scalar fixed lower integration limit.
 #' @return Plain list with type, lower, method, table (x, estimate,
-#'   error_estimate, tolerance_met, status), results (full vc_integrate
+#'   error_estimate, tolerance_met, status), results (full .vc2_integrate
 #'   objects, one per x) and note.
 #' @details Evaluates A(x) = integral from lower to x of f(t) dt independently
 #'   at each upper limit; it does not accumulate rounding error along a grid.
@@ -20,14 +20,15 @@
 #'   areas. Finite quadrature cannot prove integrability. Split known
 #'   singularities/discontinuities as appropriate; infinite bounds are absent.
 #' @examples
-#' (function(x)x^2) |> vc_accumulation(x=c(-1,0,1,2),lower=0)
-#' @export
-vc_accumulation <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson"),
+#' (function(x)x^2) |> .vc2_accumulation(x=c(-1,0,1,2),lower=0)
+#' @keywords internal
+#' @noRd
+.vc2_accumulation <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson"),
                             n=32L,abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L) {
   x <- .vc_accumulation_x(x)
   .vc_finite(lower,"lower")
   method <- match.arg(method)
-  results <- lapply(x,function(z)vc_integrate(f,c(lower,z),method,n,abs_tol,rel_tol,subdivisions))
+  results <- lapply(x,function(z).vc2_integrate(f,c(lower,z),method,n,abs_tol,rel_tol,subdivisions))
   list(type="accumulation",lower=as.double(lower),method=method,
        table=data.frame(x=x,estimate=vapply(results,function(z)z$estimate,numeric(1)),
          error_estimate=vapply(results,function(z)z$error_estimate,numeric(1)),
@@ -37,9 +38,9 @@ vc_accumulation <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson
 }
 
 #' Explore the fundamental theorem of calculus numerically
-#' @inheritParams vc_accumulation
+#' @inheritParams .vc2_accumulation
 #' @param h Positive finite initial difference step, or NULL for the
-#'   vc_derivative() scale heuristic. Smaller is not always more accurate.
+#'   .vc2_derivative() scale heuristic. Smaller is not always more accurate.
 #' @param derivative_method Central, forward or backward differences applied
 #'   to the numerical accumulation function. One-sided comparisons are
 #'   one-sided evidence only and can be used near domain boundaries.
@@ -51,7 +52,7 @@ vc_accumulation <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson
 #'   results (derivative diagnostics, full sampled integrals and propagated
 #'   quadrature diagnostics per point), and note. Unavailable estimates and
 #'   differences are NA. Status is consistent, mismatch or inconclusive.
-#' @details Reuses vc_integrate() and vc_derivative(), not an analytical
+#' @details Reuses .vc2_integrate() and .vc2_derivative(), not an analytical
 #'   substitution of f(x) for A'(x). At each of the three difference scales,
 #'   quadrature error estimates are multiplied by the absolute finite-difference
 #'   coefficients and summed. This indicator accounts for amplification by
@@ -67,9 +68,10 @@ vc_accumulation <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson
 #'   this procedure. A point discontinuity can produce a numerical mismatch;
 #'   a symmetric quotient alone does not prove a derivative at a jump.
 #' @examples
-#' (function(x)x^2) |> vc_fundamental(x=c(0,1,2),lower=0)
-#' @export
-vc_fundamental <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson"),
+#' (function(x)x^2) |> .vc2_fundamental(x=c(0,1,2),lower=0)
+#' @keywords internal
+#' @noRd
+.vc2_fundamental <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson"),
                            n=32L,abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L,
                            h=NULL,derivative_method=c("central","forward","backward"),
                            atol=1e-8,rtol=1e-4) {
@@ -81,7 +83,7 @@ vc_fundamental <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson"
   .vc_positive(atol,"atol",TRUE)
   .vc_positive(rtol,"rtol",TRUE)
   # Validate quadrature controls before retaining point-specific failures.
-  vc_integrate(f,c(lower,lower),method,n,abs_tol,rel_tol,subdivisions)
+  .vc2_integrate(f,c(lower,lower),method,n,abs_tol,rel_tol,subdivisions)
   points <- lapply(x,function(z) {
     value <- .vc_value(f,z)
     threshold <- .vc_finite(atol+rtol*abs(value),"Agreement threshold")
@@ -90,7 +92,7 @@ vc_fundamental <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson"
     sample <- function(t) {
       i <- match(t,locations)
       if(is.na(i)) {
-        q <- vc_integrate(f,c(lower,t),method,n,abs_tol,rel_tol,subdivisions)
+        q <- .vc2_integrate(f,c(lower,t),method,n,abs_tol,rel_tol,subdivisions)
         locations <<- c(locations,t)
         integrals[[length(integrals)+1L]] <<- q
         q
@@ -99,7 +101,7 @@ vc_fundamental <- function(f,x,lower=0,method=c("adaptive","trapezoid","simpson"
     row <- data.frame(x=z,value=value,estimate=NA_real_,difference=NA_real_,agreement=FALSE,
       derivative_reliable=FALSE,integration_ok=FALSE,quadrature_indicator=NA_real_,
       quadrature_resolved=FALSE,status="inconclusive",message="")
-    d <- tryCatch(vc_derivative(function(t)sample(t)$estimate,z,
+    d <- tryCatch(.vc2_derivative(function(t)sample(t)$estimate,z,
       method=derivative_method,h=h,atol=atol,rtol=rtol,warn=FALSE),error=function(e)e)
     diagnostic <- NULL
     if(inherits(d,"error")) {

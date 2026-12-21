@@ -8,12 +8,12 @@
 }
 
 #' Assess a multivariable stationary candidate by the second derivative test
-#' @inheritParams vc_gradient
+#' @inheritParams .vc2_gradient
 #' @param assume_c2 Logical declaration by the caller that f is twice
 #'   continuously differentiable in a neighborhood. Default FALSE prevents
 #'   an extremum label; numerical stencils cannot verify this hypothesis.
 #' @param hessian_h Positive scalar/vector second-difference step, or NULL
-#'   for vc_hessian defaults. h controls first differences independently.
+#'   for .vc2_hessian defaults. h controls first differences independently.
 #' @param tol_grad Positive absolute tolerance for the gradient norm and the
 #'   finest left/right coordinate quotients. This is not an error bound.
 #' @param tol_eigen Positive absolute eigenvalue margin, enlarged by an
@@ -25,7 +25,7 @@
 #'   saddle, inconclusive or not_stationary; all are numerical assessments.
 #' @details Central coordinate quotients must be stable and small on BOTH
 #'   finest sides. This additional stationarity check can pass at a smooth
-#'   quadratic minimum when vc_gradient's stricter relative side-agreement
+#'   quadratic minimum when .vc2_gradient's stricter relative side-agreement
 #'   flag fails; that original flag is retained, never rewritten. A cusp such
 #'   as abs(x)+y^2 is not accepted just because central cancellation gives zero.
 #'   Finite checks can still miss nonsmoothness or discontinuity.
@@ -42,17 +42,18 @@
 #'   extremum test, higher-order test or global classification is performed.
 #' @examples
 #' f <- function(v)v[1]^2+2*v[2]^2
-#' f |> vc_classify_stationary(c(0,0),assume_c2=TRUE)
-#' @export
-vc_classify_stationary <- function(f,point,assume_c2=FALSE,h=NULL,hessian_h=NULL,
+#' f |> .vc2_classify_stationary(c(0,0),assume_c2=TRUE)
+#' @keywords internal
+#' @noRd
+.vc2_classify_stationary <- function(f,point,assume_c2=FALSE,h=NULL,hessian_h=NULL,
     tol_grad=1e-5,tol_eigen=1e-6,atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point)
-  if(length(point)<2) stop("Use vc_classify_critical for a one-variable function.")
+  if(length(point)<2) stop("Use .vc2_classify_critical for a one-variable function.")
   .vc_flag(assume_c2,"assume_c2")
   .vc_matrix_tolerances(atol,rtol,warn)
   .vc_positive(tol_grad,"tol_grad");.vc_positive(tol_eigen,"tol_eigen")
   .vc_matrix_step(point,hessian_h,TRUE)
-  g <- vc_gradient(f,point,h=h,atol=atol,rtol=rtol,warn=FALSE)
+  g <- .vc2_gradient(f,point,h=h,atol=atol,rtol=rtol,warn=FALSE)
   side_max <- max(vapply(g$results,function(z)max(abs(c(
     z$derivative$diagnostics$forward[3],z$derivative$diagnostics$backward[3]))),numeric(1)))
   stable <- all(vapply(g$results,function(z)z$derivative$stable,logical(1)))
@@ -64,7 +65,7 @@ vc_classify_stationary <- function(f,point,assume_c2=FALSE,h=NULL,hessian_h=NULL
     label <- if(.vc_norm(g$estimate)>tol_grad)"not_stationary" else "inconclusive"
     reason <- "Gradient residual or coordinate-side/stability checks failed."
   } else {
-    H <- tryCatch(vc_hessian(f,point,h=hessian_h,atol=atol,rtol=rtol,warn=FALSE),
+    H <- tryCatch(.vc2_hessian(f,point,h=hessian_h,atol=atol,rtol=rtol,warn=FALSE),
       error=function(e)list(error=conditionMessage(e)))
     if(!is.null(H$error)) reason <- paste("Hessian unavailable:",H$error)
     else {
@@ -93,7 +94,7 @@ vc_classify_stationary <- function(f,point,assume_c2=FALSE,h=NULL,hessian_h=NULL
 }
 
 #' Search for multivariable stationary candidates from explicit starts
-#' @inheritParams vc_classify_stationary
+#' @inheritParams .vc2_classify_stationary
 #' @param starts One finite coordinate vector or a finite numeric matrix with
 #'   one starting point per row, at least two columns. Optional column names
 #'   are passed to f and must be unique/nonempty. No random starts are added.
@@ -111,7 +112,7 @@ vc_classify_stationary <- function(f,point,assume_c2=FALSE,h=NULL,hessian_h=NULL
 #'   a candidate; final stationarity/side checks are mandatory.
 #' @details Recovers the original critical_points_2d/critical_points_nd strategy
 #'   of minimizing squared numerical gradient norm and merging duplicates.
-#'   Reuses vc_gradient and vc_classify_stationary. Unbounded searches use
+#'   Reuses .vc2_gradient and .vc2_classify_stationary. Unbounded searches use
 #'   Nelder-Mead; finite windows use L-BFGS-B. Hessians are never obtained by
 #'   repeated differentiation of gradients. No random state is read or changed.
 #'   Failed function/stencil evaluations receive a finite penalty and remain
@@ -125,9 +126,10 @@ vc_classify_stationary <- function(f,point,assume_c2=FALSE,h=NULL,hessian_h=NULL
 #'   outside this stationary-point search. Supply scientifically chosen starts.
 #' @examples
 #' f <- function(v)v[1]^2+2*v[2]^2
-#' f |> vc_stationary_points(rbind(c(.1,.2),c(-.2,.1)),assume_c2=TRUE)
-#' @export
-vc_stationary_points <- function(f,starts,bounds=NULL,assume_c2=FALSE,h=NULL,
+#' f |> .vc2_stationary_points(rbind(c(.1,.2),c(-.2,.1)),assume_c2=TRUE)
+#' @keywords internal
+#' @noRd
+.vc2_stationary_points <- function(f,starts,bounds=NULL,assume_c2=FALSE,h=NULL,
     hessian_h=NULL,tol_grad=1e-5,tol_eigen=1e-6,tol_merge=1e-4,max_iter=500L,
     atol=1e-8,rtol=1e-4,warn=TRUE) {
   if(!is.function(f)) stop("'f' must be a scalar field.")
@@ -157,7 +159,7 @@ vc_stationary_points <- function(f,starts,bounds=NULL,assume_c2=FALSE,h=NULL,
     objective <- function(p) {
       names(p) <- colnames(starts)
       error <- ""
-      residual <- tryCatch(.vc_norm(vc_gradient(f,p,h=h,atol=atol,rtol=rtol,warn=FALSE)$estimate),
+      residual <- tryCatch(.vc_norm(.vc2_gradient(f,p,h=h,atol=atol,rtol=rtol,warn=FALSE)$estimate),
         error=function(e) {error <<- conditionMessage(e);Inf})
       value <- if(is.finite(residual)&&residual<sqrt(.Machine$double.xmax))residual^2 else .Machine$double.xmax/100
       history[[length(history)+1L]] <<- list(point=p,residual=residual,objective=value,
@@ -176,7 +178,7 @@ vc_stationary_points <- function(f,starts,bounds=NULL,assume_c2=FALSE,h=NULL,
       terminal <- fit$par;code <- fit$convergence
       message <- if(is.null(fit$message))"" else fit$message
       boundary <- !is.null(bounds)&&any(terminal<=bounds[,1]+tol_merge|terminal>=bounds[,2]-tol_merge)
-      a <- tryCatch(vc_classify_stationary(f,terminal,assume_c2,h,hessian_h,tol_grad,
+      a <- tryCatch(.vc2_classify_stationary(f,terminal,assume_c2,h,hessian_h,tol_grad,
         tol_eigen,atol,rtol,FALSE),error=function(e)list(error=conditionMessage(e)))
       accepted <- !boundary && is.null(a$error) && isTRUE(a$stationary_evidence)
       status <- if(boundary)"boundary_rejected" else if(!is.null(a$error))"assessment_error" else

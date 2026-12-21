@@ -20,13 +20,13 @@
 }
 
 #' Construct a numerical total differential and affine local model
-#' @inheritParams vc_gradient
+#' @inheritParams .vc2_gradient
 #' @param dx Optional increment vector, or matrix with one increment per row.
 #'   Coordinates are positional; when both point and increments are named,
 #'   names must agree in order. NULL constructs evaluators without probes.
 #' @param scales Strictly decreasing positive finite probe multipliers;
 #'   default compares each increment at full, half and quarter scale.
-#' @param gradient Optional vc_gradient result at the same point and field
+#' @param gradient Optional .vc2_gradient result at the same point and field
 #'   value. When supplied, its diagnostics are retained and method, h, atol,
 #'   rtol and warn are ignored; the gradient is not recomputed.
 #' @return Plain list with type, point, value, gradient (full result),
@@ -41,7 +41,7 @@
 #'   are probe, scale, distance, requested_differential, differential,
 #'   approximation, value, change, remainder, normalized_remainder,
 #'   displacement_error, status and message. Unavailable diagnostics are NA.
-#' @details Reuses vc_gradient without modifying the accepted derivative engine.
+#' @details Reuses .vc2_gradient without modifying the accepted derivative engine.
 #'   The candidate differential is `sum(gradient*dx)`; the model is
 #'   `f(point)+sum(gradient*(new_point-point))`. It is the mathematical total
 #'   differential/tangent model only under appropriate total differentiability.
@@ -61,18 +61,19 @@
 #'   not proven to belong to the same field everywhere.
 #' @examples
 #' f <- function(v)v[1]^2+2*v[2]^2
-#' a <- f |> vc_linearization(c(1,1),dx=c(.1,.2))
+#' a <- f |> .vc2_linearization(c(1,1),dx=c(.1,.2))
 #' a$differential(c(.1,.2))
 #' a$model(c(1.1,1.2))
 #' a$comparison
-#' @export
-vc_linearization <- function(f,point,dx=NULL,scales=c(1,.5,.25),gradient=NULL,
+#' @keywords internal
+#' @noRd
+.vc2_linearization <- function(f,point,dx=NULL,scales=c(1,.5,.25),gradient=NULL,
                              method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point)
   value <- .vc_field_value(f,point)
   if(!is.numeric(scales)||is.complex(scales)||!is.null(dim(scales))||!length(scales)||
      any(!is.finite(scales))||any(scales<=0)||any(diff(scales)>=0)) stop("'scales' must be strictly decreasing positive finite values.")
-  if(is.null(gradient)) gradient <- vc_gradient(f,point,method,h,atol,rtol,warn) else {
+  if(is.null(gradient)) gradient <- .vc2_gradient(f,point,method,h,atol,rtol,warn) else {
     if(!is.list(gradient)||!identical(gradient$type,"gradient")||
        !identical(as.double(gradient$point),as.double(point))||!identical(gradient$value,value)||
        !is.numeric(gradient$estimate)||is.complex(gradient$estimate)||

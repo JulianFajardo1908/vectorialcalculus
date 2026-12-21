@@ -4,9 +4,9 @@
 #' @param x_range,y_range,z_range Finite strictly increasing endpoint pairs
 #'   defining an axis-aligned box.
 #' @param divergence Optional function of position giving the scalar
-#'   divergence. Defaults to vc_divergence().
+#'   divergence. Defaults to .vc2_divergence().
 #' @param h Optional numerical divergence step or three coordinate steps.
-#' @inheritParams vc_triple_integrate
+#' @inheritParams .vc2_triple_integrate
 #' @return List with total outward flux, volume divergence, signed difference
 #'   (flux minus divergence integral), comparison tolerance, per-face flux
 #'   and quadrature diagnostics, outward normals and derivative sensitivity.
@@ -17,9 +17,10 @@
 #'   box. Numerical agreement does not establish theorem hypotheses and
 #'   quadrature indicators do not include derivative error.
 #' @examples
-#' vc_gauss(identity,c(0,1),c(0,1),c(0,1),n_outer=2,n_middle=2,n_inner=2)$outward_flux
-#' @export
-vc_gauss <- function(field,x_range,y_range,z_range,divergence=NULL,h=NULL,
+#' .vc2_gauss(identity,c(0,1),c(0,1),c(0,1),n_outer=2,n_middle=2,n_inner=2)$outward_flux
+#' @keywords internal
+#' @noRd
+.vc2_gauss <- function(field,x_range,y_range,z_range,divergence=NULL,h=NULL,
     method=c("simpson","trapezoid"),n_outer=4L,n_middle=4L,n_inner=4L,
     abs_tol=1e-8,rel_tol=1e-8) {
   if (!is.function(field)) stop("'field' must be a function.")
@@ -48,7 +49,7 @@ vc_gauss <- function(field,x_range,y_range,z_range,divergence=NULL,h=NULL,
         xyz[free] <- p
         direction*evaluate(xyz)[axis]
       }
-      faces[[label]] <- vc_double_integrate(integrand,ranges[[free[1]]],
+      faces[[label]] <- .vc2_double_integrate(integrand,ranges[[free[1]]],
         lower(free[2]),upper(free[2]),method=method,n_outer=counts[[free[1]]],
         n_inner=counts[[free[2]]],abs_tol=abs_tol,rel_tol=rel_tol)
       normals[length(faces),axis] <- direction
@@ -65,13 +66,13 @@ vc_gauss <- function(field,x_range,y_range,z_range,divergence=NULL,h=NULL,
   density <- if (!is.null(divergence)) divergence else function(p) {
     key <- paste(sprintf("%a",p),collapse=";")
     if (exists(key,envir=cache,inherits=FALSE)) return(get(key,envir=cache))
-    r <- vc_divergence(evaluate,p,h=h,warn=FALSE)
+    r <- .vc2_divergence(evaluate,p,h=h,warn=FALSE)
     evaluations <<- evaluations+1L
     reliable <<- reliable && r$reliable
     assign(key,r$estimate,envir=cache)
     r$estimate
   }
-  volume <- vc_triple_integrate(density,ranges$x,lower(2),upper(2),lower(3),upper(3),
+  volume <- .vc2_triple_integrate(density,ranges$x,lower(2),upper(2),lower(3),upper(3),
     method=method,n_outer=n_outer,n_middle=n_middle,n_inner=n_inner,
     abs_tol=abs_tol,rel_tol=rel_tol)
   difference <- .vc_finite(flux-volume$estimate,"Gauss discrepancy")
@@ -88,23 +89,24 @@ vc_gauss <- function(field,x_range,y_range,z_range,divergence=NULL,h=NULL,
 }
 
 #' Display the box and outward normals for a Gauss comparison
-#' @param result Result of vc_gauss().
+#' @param result Result of .vc2_gauss().
 #' @param title Optional character title.
 #' @return Plotly widget with outward arrows, signed face flux in hover text
 #'   and both stored integral estimates. The field is not reevaluated.
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
-#'   result <- vc_gauss(identity,c(0,1),c(0,1),c(0,1),divergence=function(p)3,
+#'   result <- .vc2_gauss(identity,c(0,1),c(0,1),c(0,1),divergence=function(p)3,
 #'     n_outer=2,n_middle=2,n_inner=2)
-#'   vc_plot_gauss(result)
+#'   .vc2_plot_gauss(result)
 #' }
-#' @export
-vc_plot_gauss <- function(result,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_gauss <- function(result,title=NULL) {
   if (!is.list(result) || !identical(result$type,"gauss")) stop("Invalid Gauss comparison.")
   r <- result$ranges
-  solid <- vc_solid_cartesian(function(x)r$y[1],function(x)r$y[2],
+  solid <- .vc2_solid_cartesian(function(x)r$y[1],function(x)r$y[2],
     function(p)r$z[1],function(p)r$z[2],r$x,n=1,n_u=1,n_v=1)
-  p <- vc_plot_solid_cartesian(solid,opacity=.2,
+  p <- .vc2_plot_solid_cartesian(solid,opacity=.2,
     title=if(is.null(title))"Gauss divergence theorem" else title)
   center <- vapply(r,mean,numeric(1))
   anchors <- matrix(rep(center,each=6),6,3)

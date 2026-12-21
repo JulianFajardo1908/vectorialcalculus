@@ -1,6 +1,6 @@
 #' Sample concavity and search for smooth inflection candidates
-#' @inheritParams vc_critical_points
-#' @inheritParams vc_classify_critical
+#' @inheritParams .vc2_critical_points
+#' @inheritParams .vc2_classify_critical
 #' @return Plain list with type, interval, scan (x, value, second_derivative,
 #'   reliable, classification), regions (sample spans), inflections (x, value,
 #'   left_sign, right_sign, status), singular_candidates (same columns),
@@ -28,11 +28,12 @@
 #'   Invalid/warning-producing numerical probes are recorded as unavailable
 #'   when their values fail validation; probing warnings are suppressed.
 #' @examples
-#' vc_concavity(function(x) x^3, c(-1,1))$inflections
+#' .vc2_concavity(function(x) x^3, c(-1,1))$inflections
 #' f <- function(x) x^4
-#' (f |> vc_concavity(interval=c(-1,1)))$inflections
-#' @export
-vc_concavity <- function(f,interval,n=201L,h=NULL,h2=NULL,x_tol=1e-8,
+#' (f |> .vc2_concavity(interval=c(-1,1)))$inflections
+#' @keywords internal
+#' @noRd
+.vc2_concavity <- function(f,interval,n=201L,h=NULL,h2=NULL,x_tol=1e-8,
                          atol=1e-8,rtol=1e-4,max_iter=100L) {
   if (!is.function(f)) stop("'f' must be a function.")
   interval <- .vc_interval(interval)
@@ -70,7 +71,7 @@ vc_concavity <- function(f,interval,n=201L,h=NULL,h2=NULL,x_tol=1e-8,
     left <- vapply(x-radii,sign_at,integer(1))
     right <- vapply(x+radii,sign_at,integer(1))
     d1 <- .vc_first(f,x,h,atol,rtol)
-    c0 <- vc_classify_critical(f,x,radius=radius,h=h,h2=h2,atol=atol,rtol=rtol)
+    c0 <- .vc2_classify_critical(f,x,radius=radius,h=h,h2=h2,atol=atol,rtol=rtol)
     smooth <- !is.null(d1) && d1$stable && c0$kind!="nonsmooth_candidate"
     opposite <- all(left!=0L) && all(right!=0L) && length(unique(left))==1L &&
       length(unique(right))==1L && left[1]!=right[1]

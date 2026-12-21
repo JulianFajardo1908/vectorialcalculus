@@ -1,6 +1,6 @@
 #' Visualize signed numerical quadrature
-#' @param result Result of vc_integrate().
-#' @inheritParams vc_plot_riemann
+#' @param result Result of .vc2_integrate().
+#' @inheritParams .vc2_plot_riemann
 #' @param colors Named curve, approximation and nodes Plotly/CSS colors.
 #' @param line_width Positive finite curve/approximation line width.
 #' @param xscale,yscale Plotly axis scale: linear or log. Log scales may hide
@@ -17,10 +17,11 @@
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x)x^2
-#'   f |> vc_integrate(c(0,2),method="simpson",n=4) |> vc_plot_integral(f=f)
+#'   f |> .vc2_integrate(c(0,2),method="simpson",n=4) |> .vc2_plot_integral(f=f)
 #' }
-#' @export
-vc_plot_integral <- function(result,f,n=401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_integral <- function(result,f,n=401L,
                              colors=c(curve="#24476b",approximation="#188367",nodes="#c44736"),
                              alpha=.3,line_width=2,title=NULL,xlab="x",ylab="f(x)",
                              xscale=c("linear","log"),yscale=c("linear","log")) {

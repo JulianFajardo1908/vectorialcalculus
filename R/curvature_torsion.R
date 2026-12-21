@@ -52,7 +52,7 @@
 }
 
 #' Evaluate curvature and signed torsion of a spatial curve
-#' @inheritParams vc_frenet_frame
+#' @inheritParams .vc2_frenet_frame
 #' @param jerk Optional function giving the third derivative as a finite real
 #'   Cartesian three-vector. Evaluated only when the frame is resolved.
 #' @param h3 Optional positive initial step for the direct third difference.
@@ -74,14 +74,15 @@
 #'   establish smoothness or provide certified error bounds.
 #' @examples
 #' helix <- function(t)c(cos(t),sin(t),t/2)
-#' measures <- vc_curvature_torsion(helix,0)
+#' measures <- .vc2_curvature_torsion(helix,0)
 #' c(curvature=measures$curvature,torsion=measures$torsion)
-#' @export
-vc_curvature_torsion <- function(curve,t,velocity=NULL,acceleration=NULL,
+#' @keywords internal
+#' @noRd
+.vc2_curvature_torsion <- function(curve,t,velocity=NULL,acceleration=NULL,
                                 jerk=NULL,h=NULL,h2=NULL,h3=NULL) {
   if (!is.null(jerk) && !is.function(jerk)) stop("'jerk' must be a function or NULL.")
   if (!is.null(h3)) .vc_positive(h3,"h3")
-  frame <- vc_frenet_frame(curve,t,velocity,acceleration,h,h2)
+  frame <- .vc2_frenet_frame(curve,t,velocity,acceleration,h,h2)
   t <- frame$t
   bending <- .vc_curve_bending(frame)
   torsion <- NA_real_
@@ -120,21 +121,22 @@ vc_curvature_torsion <- function(curve,t,velocity=NULL,acceleration=NULL,
 }
 
 #' Display stored curvature and torsion on a sampled spatial curve
-#' @inheritParams vc_plot_frenet_frame
-#' @param measures Result of vc_curvature_torsion() for the same curve.
+#' @inheritParams .vc2_plot_frenet_frame
+#' @param measures Result of .vc2_curvature_torsion() for the same curve.
 #' @return Plotly widget with the stored frame and a caption for the scalar
 #'   measures and their statuses.
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   helix <- function(t)c(cos(t),sin(t),t/2)
-#'   vc_plot_curvature_torsion(vc_curve_sample(helix,c(0,2*pi)),
-#'     vc_curvature_torsion(helix,pi/4),scale=.7)
+#'   .vc2_plot_curvature_torsion(.vc2_curve_sample(helix,c(0,2*pi)),
+#'     .vc2_curvature_torsion(helix,pi/4),scale=.7)
 #' }
-#' @export
-vc_plot_curvature_torsion <- function(result,measures,scale=1,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_curvature_torsion <- function(result,measures,scale=1,title=NULL) {
   if (!is.list(measures) || !identical(measures$type,"curvature_torsion"))
     stop("Invalid curvature and torsion result.")
-  p <- vc_plot_frenet_frame(result,measures$frame,scale=scale,
+  p <- .vc2_plot_frenet_frame(result,measures$frame,scale=scale,
     title=if(is.null(title))"Curvature and torsion" else title)
   label <- function(value,status) {
     if (is.na(value)) return(paste("unavailable",status,sep=" / "))

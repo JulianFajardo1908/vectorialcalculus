@@ -5,7 +5,7 @@
 }
 
 #' Estimate the divergence of a square vector field
-#' @inheritParams vc_jacobian
+#' @inheritParams .vc2_jacobian
 #' @param f Function of a Cartesian vector returning the same number of
 #'   finite real components as the input.
 #' @return List with estimate, refinements, reliable and the full Jacobian.
@@ -13,9 +13,10 @@
 #'   only the diagonal entries. Numerical sensitivity does not certify
 #'   differentiability or bound the divergence error.
 #' @examples
-#' vc_divergence(function(p)c(p[1],2*p[2]),c(1,2))$estimate
-#' @export
-vc_divergence <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
+#' .vc2_divergence(function(p)c(p[1],2*p[2]),c(1,2))$estimate
+#' @keywords internal
+#' @noRd
+.vc2_divergence <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
   .vc_flag(warn,"warn")
   if (!is.function(f)) stop("'f' must be a function.")
   square <- function(p) {
@@ -23,7 +24,7 @@ vc_divergence <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,wa
     if (length(value)!=length(p)) stop("Field output length must match point dimension.")
     value
   }
-  jacobian <- vc_jacobian(square,point,method,h,atol,rtol,warn=FALSE)
+  jacobian <- .vc2_jacobian(square,point,method,h,atol,rtol,warn=FALSE)
   reliable <- all(diag(jacobian$reliable))
   trace <- function(m).vc_finite(sum(diag(m)),"Divergence")
   if (warn && !reliable) warning("Some divergence derivative sensitivity checks failed.",call.=FALSE)
@@ -33,7 +34,7 @@ vc_divergence <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,wa
 }
 
 #' Estimate the Cartesian curl of a spatial vector field
-#' @inheritParams vc_jacobian
+#' @inheritParams .vc2_jacobian
 #' @param f Function of a Cartesian vector returning three finite real components.
 #' @param point Finite real Cartesian vector of length three.
 #' @return List with estimate, refinements, component reliability and full Jacobian.
@@ -41,14 +42,15 @@ vc_divergence <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,wa
 #'   summarizes the two partial derivatives used per component. To evaluate
 #'   a time-dependent field at fixed time, capture that time in f.
 #' @examples
-#' vc_curl(function(p)c(-p[2],p[1],0),c(1,2,0))$estimate
-#' @export
-vc_curl <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
+#' .vc2_curl(function(p)c(-p[2],p[1],0),c(1,2,0))$estimate
+#' @keywords internal
+#' @noRd
+.vc2_curl <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRUE) {
   .vc_flag(warn,"warn")
   point <- .vc_point(point)
   if (length(point)!=3L) stop("'point' must have three Cartesian coordinates.")
   if (!is.function(f)) stop("'f' must be a function.")
-  jacobian <- vc_jacobian(function(p).vc_spatial_field(f(p)),point,method,h,atol,rtol,warn=FALSE)
+  jacobian <- .vc2_jacobian(function(p).vc_spatial_field(f(p)),point,method,h,atol,rtol,warn=FALSE)
   positive <- cbind(c(3,1,2),c(2,3,1))
   negative <- cbind(c(2,3,1),c(3,1,2))
   curl <- function(m) {
@@ -64,20 +66,21 @@ vc_curl <- function(f,point,method="central",h=NULL,atol=1e-8,rtol=1e-4,warn=TRU
 }
 
 #' Sample a spatial vector field in a nested Cartesian solid
-#' @inheritParams vc_solid_cartesian
+#' @inheritParams .vc2_solid_cartesian
 #' @param f Function of one Cartesian vector returning three finite components.
 #' @return List with type vector_field3d and samples x,y,z,u,v,w,magnitude.
 #' @details Subdivisions include both endpoints and z varies fastest. The
 #'   sampled solid validates boundary order at the nodes. Degenerate fibers
 #'   can repeat positions.
 #' @examples
-#' vc_vector_field_sample(function(p)c(-p[2],p[1],0),function(x)-1,
+#' .vc2_vector_field_sample(function(p)c(-p[2],p[1],0),function(x)-1,
 #'   function(x)1,function(p)-1,function(p)1,c(-1,1),n=2,n_u=2,n_v=1)
-#' @export
-vc_vector_field_sample <- function(f,lower,upper,bottom,top,interval=NULL,
+#' @keywords internal
+#' @noRd
+.vc2_vector_field_sample <- function(f,lower,upper,bottom,top,interval=NULL,
                                    n=8L,n_u=6L,n_v=6L,partition=NULL) {
   if (!is.function(f)) stop("'f' must be a function.")
-  solid <- vc_solid_cartesian(lower,upper,bottom,top,interval,n,n_u,n_v,partition)
+  solid <- .vc2_solid_cartesian(lower,upper,bottom,top,interval,n,n_u,n_v,partition)
   grid <- solid$base$grid
   fractions <- solid$v
   lo <- as.vector(solid$bottom)
@@ -107,9 +110,10 @@ vc_vector_field_sample <- function(f,lower,upper,bottom,top,interval=NULL,
 #'   field as velocity and has no adaptive error estimate or boundary events.
 #'   The visualization sampling domain does not clip the trajectory.
 #' @examples
-#' vc_streamline(function(p)c(-p[2],p[1],0),c(1,0,0),c(0,pi/2))$samples
-#' @export
-vc_streamline <- function(f,seed,interval,n=100L,time_dependent=FALSE) {
+#' .vc2_streamline(function(p)c(-p[2],p[1],0),c(1,0,0),c(0,pi/2))$samples
+#' @keywords internal
+#' @noRd
+.vc2_streamline <- function(f,seed,interval,n=100L,time_dependent=FALSE) {
   if (!is.function(f)) stop("'f' must be a function.")
   seed <- .vc_point(seed,"seed")
   if (length(seed)!=3L) stop("'seed' must have three Cartesian coordinates.")
@@ -147,8 +151,8 @@ vc_streamline <- function(f,seed,interval,n=100L,time_dependent=FALSE) {
 }
 
 #' Display stored field arrows and an optional trajectory
-#' @param result Result of vc_vector_field_sample().
-#' @param streamline Optional vc_streamline() result.
+#' @param result Result of .vc2_vector_field_sample().
+#' @param streamline Optional .vc2_streamline() result.
 #' @param scale Positive maximum arrow length in Cartesian units. By default
 #'   uses eight percent of the largest sampled axis span.
 #' @param title Optional plot title.
@@ -157,12 +161,13 @@ vc_streamline <- function(f,seed,interval,n=100L,time_dependent=FALSE) {
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(p)c(-p[2],p[1],0)
-#'   s <- vc_vector_field_sample(f,function(x)-1,function(x)1,
+#'   s <- .vc2_vector_field_sample(f,function(x)-1,function(x)1,
 #'     function(p)0,function(p)0,c(-1,1),n=4,n_u=4,n_v=1)
-#'   vc_plot_vector_field(s,vc_streamline(f,c(1,0,0),c(0,pi)))
+#'   .vc2_plot_vector_field(s,.vc2_streamline(f,c(1,0,0),c(0,pi)))
 #' }
-#' @export
-vc_plot_vector_field <- function(result,streamline=NULL,scale=NULL,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_vector_field <- function(result,streamline=NULL,scale=NULL,title=NULL) {
   if (!requireNamespace("plotly",quietly=TRUE)) stop("Plotly is required only for graphics.")
   if (!is.list(result) || !identical(result$type,"vector_field3d")) stop("Invalid vector field samples.")
   if (!is.null(streamline) && (!is.list(streamline) || !identical(streamline$type,"streamline3d")))

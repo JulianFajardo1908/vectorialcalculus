@@ -1,5 +1,5 @@
 #' Integrate a Cartesian field over a cylindrical-coordinate solid
-#' @inheritParams vc_triple_integrate
+#' @inheritParams .vc2_triple_integrate
 #' @param interval Angular bounds in radians, reversed/equal allowed; span
 #'   at most 2*pi to avoid repeated angular coverage.
 #' @param radial_lower,radial_upper Nonnegative ordered radius functions of theta.
@@ -8,17 +8,18 @@
 #' @return Full nested triple result with type cylindrical_integral; stored
 #'   engine coordinates are theta,r,z, while f receives physical x,y,z.
 #' @details Uses x=r*cos(theta), y=r*sin(theta), z=z and Jacobian r, then
-#'   reuses vc_triple_integrate unchanged. All nested diagnostics survive.
+#'   reuses .vc2_triple_integrate unchanged. All nested diagnostics survive.
 #'   Error indicators remain heuristic; caller justifies change-of-variables,
 #'   integrability and bounds between samples. Negative sampled radii and
 #'   spans exceeding one turn are rejected. Sampled fields must be finite,
 #'   including at the axis; no automatic removable-singularity extension.
 #'   Angular reversal changes sign. No spherical or adaptive nested rule.
 #' @examples
-#' (function(v)1) |> vc_cylindrical_integrate(c(0,2*pi),function(t)0,function(t)1,
+#' (function(v)1) |> .vc2_cylindrical_integrate(c(0,2*pi),function(t)0,function(t)1,
 #'   function(v)0,function(v)2,n_outer=2,n_middle=2,n_inner=2)
-#' @export
-vc_cylindrical_integrate <- function(f,interval,radial_lower,radial_upper,
+#' @keywords internal
+#' @noRd
+.vc2_cylindrical_integrate <- function(f,interval,radial_lower,radial_upper,
                                      height_lower,height_upper,
                                      method=c("simpson","trapezoid"),
                                      n_outer=8L,n_middle=8L,n_inner=8L,
@@ -36,7 +37,7 @@ vc_cylindrical_integrate <- function(f,interval,radial_lower,radial_upper,
     t <- v[1]; r <- v[2]
     .vc_finite(.vc_field_value(f,c(r*cos(t),r*sin(t),v[3]))*r,"Weighted cylindrical field")
   }
-  out <- vc_triple_integrate(transformed,interval,radial(radial_lower),radial(radial_upper),
+  out <- .vc2_triple_integrate(transformed,interval,radial(radial_lower),radial(radial_upper),
     height_lower,height_upper,method=match.arg(method),n_outer=n_outer,
     n_middle=n_middle,n_inner=n_inner,abs_tol=abs_tol,rel_tol=rel_tol)
   out$type <- "cylindrical_integral"
@@ -46,7 +47,7 @@ vc_cylindrical_integrate <- function(f,interval,radial_lower,radial_upper,
 }
 
 #' Display stored sections of a cylindrical integration region
-#' @param result Result of vc_cylindrical_integrate().
+#' @param result Result of .vc2_cylindrical_integrate().
 #' @param view Vertical fibers in Cartesian space or polar base projection.
 #' @param title Optional character title.
 #' @return Plotly widget based only on stored sections, without new quadrature
@@ -56,12 +57,13 @@ vc_cylindrical_integrate <- function(f,interval,radial_lower,radial_upper,
 #'   volume support. Curved base boundaries are joined by sampled chords.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   r <- vc_cylindrical_integrate(function(v)1,c(0,pi),function(t)0,function(t)1,
+#'   r <- .vc2_cylindrical_integrate(function(v)1,c(0,pi),function(t)0,function(t)1,
 #'     function(v)0,function(v)2,n_outer=2,n_middle=2,n_inner=2)
-#'   vc_plot_cylindrical_integral(r)
+#'   .vc2_plot_cylindrical_integral(r)
 #' }
-#' @export
-vc_plot_cylindrical_integral <- function(result,view=c("sections","projection"),title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_cylindrical_integral <- function(result,view=c("sections","projection"),title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE)) stop("Plotly is required only for graphics.")
   if(!is.list(result)||!identical(result$type,"cylindrical_integral")) stop("Invalid cylindrical result.")
   view <- match.arg(view)
@@ -70,7 +72,7 @@ vc_plot_cylindrical_integral <- function(result,view=c("sections","projection"),
   if(view=="projection") {
     base <- result$projection
     base$type <- "polar_integral"
-    return(vc_plot_polar_integral(base,title))
+    return(.vc2_plot_polar_integral(base,title))
   }
   xyz <- lapply(seq_along(result$slices),function(i) {
     d <- result$slices[[i]]$sections

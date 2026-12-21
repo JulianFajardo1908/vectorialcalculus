@@ -15,7 +15,7 @@
 }
 
 #' Sample osculating circles of a spatial curve
-#' @inheritParams vc_frenet_frame
+#' @inheritParams .vc2_frenet_frame
 #' @param t Nonempty finite real vector of parameter values in the desired order.
 #' @param n Number of circle segments, at least three.
 #' @return List with type osculating_circle, t and circles in parameter order.
@@ -29,15 +29,16 @@
 #'   construction needs only the first two derivatives.
 #' @examples
 #' curve <- function(t)c(cos(t),sin(t),t/2)
-#' vc_osculating_circle(curve,c(0,pi/2))$circles[[1]]$radius
-#' @export
-vc_osculating_circle <- function(curve,t,velocity=NULL,acceleration=NULL,
+#' .vc2_osculating_circle(curve,c(0,pi/2))$circles[[1]]$radius
+#' @keywords internal
+#' @noRd
+.vc2_osculating_circle <- function(curve,t,velocity=NULL,acceleration=NULL,
                                   h=NULL,h2=NULL,n=72L) {
   t <- .vc_point(t,"t")
   .vc_integer(n,"n",3)
   theta <- seq(0,2*pi,length.out=as.double(n)+1)
   circles <- lapply(t,function(s) {
-    frame <- vc_frenet_frame(curve,s,velocity,acceleration,h,h2)
+    frame <- .vc2_frenet_frame(curve,s,velocity,acceleration,h,h2)
     section <- .vc_osculating_section(frame)
     section["ring"] <- list(NULL)
     if (section$status=="ok") {
@@ -56,8 +57,8 @@ vc_osculating_circle <- function(curve,t,velocity=NULL,acceleration=NULL,
 }
 
 #' Sample the osculating ribbon of a spatial curve
-#' @inheritParams vc_frenet_frame
-#' @inheritParams vc_curve_sample
+#' @inheritParams .vc2_frenet_frame
+#' @inheritParams .vc2_curve_sample
 #' @param n_u Number of samples across each normal segment, at least two.
 #' @param u_max Positive fraction of the curvature radius at most one.
 #' @return List with type osculating_ribbon, stored curve, normal fractions u,
@@ -70,17 +71,18 @@ vc_osculating_circle <- function(curve,t,velocity=NULL,acceleration=NULL,
 #'   samples one section. Surface interpolation is a sampled visualization.
 #' @examples
 #' curve <- function(t)c(cos(t),sin(t),t/2)
-#' vc_osculating_ribbon(curve,c(0,pi),n=9)$sections[[1]]$center
-#' @export
-vc_osculating_ribbon <- function(curve,interval,velocity=NULL,acceleration=NULL,
+#' .vc2_osculating_ribbon(curve,c(0,pi),n=9)$sections[[1]]$center
+#' @keywords internal
+#' @noRd
+.vc2_osculating_ribbon <- function(curve,interval,velocity=NULL,acceleration=NULL,
                                   h=NULL,h2=NULL,n=61L,n_u=9L,u_max=1) {
   .vc_integer(n_u,"n_u",2)
   .vc_positive(u_max,"u_max")
   if (u_max>1) stop("'u_max' must be at most one.")
-  sampled <- vc_curve_sample(curve,interval,n)
+  sampled <- .vc2_curve_sample(curve,interval,n)
   u <- seq(0,u_max,length.out=n_u)
   sections <- lapply(sampled$samples$t,function(t)
-    .vc_osculating_section(vc_frenet_frame(curve,t,velocity,acceleration,h,h2)))
+    .vc_osculating_section(.vc2_frenet_frame(curve,t,velocity,acceleration,h,h2)))
   fibers <- vector("list",length(sections))
   for (i in seq_along(sections)) {
     section <- sections[[i]]
@@ -100,9 +102,9 @@ vc_osculating_ribbon <- function(curve,interval,velocity=NULL,acceleration=NULL,
 }
 
 #' Display stored osculating circles
-#' @inheritParams vc_plot_curve
-#' @param result Result of vc_osculating_circle().
-#' @param curve_samples Optional result of vc_curve_sample() for the same curve
+#' @inheritParams .vc2_plot_curve
+#' @param result Result of .vc2_osculating_circle().
+#' @param curve_samples Optional result of .vc2_curve_sample() for the same curve
 #'   covering the circle parameters.
 #' @param fill Display either rings or triangulated disks.
 #' @param show_radius Logical flag to draw a segment from each center to its
@@ -111,11 +113,12 @@ vc_osculating_ribbon <- function(curve,interval,velocity=NULL,acceleration=NULL,
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   curve <- function(t)c(cos(t),sin(t),t/2)
-#'   vc_plot_osculating_circle(vc_osculating_circle(curve,pi/2),
-#'     vc_curve_sample(curve,c(0,pi)),show_radius=TRUE)
+#'   .vc2_plot_osculating_circle(.vc2_osculating_circle(curve,pi/2),
+#'     .vc2_curve_sample(curve,c(0,pi)),show_radius=TRUE)
 #' }
-#' @export
-vc_plot_osculating_circle <- function(result,curve_samples=NULL,fill=c("ring","disk"),
+#' @keywords internal
+#' @noRd
+.vc2_plot_osculating_circle <- function(result,curve_samples=NULL,fill=c("ring","disk"),
                                        show_radius=FALSE,title=NULL) {
   if (!requireNamespace("plotly",quietly=TRUE)) stop("Plotly is required only for graphics.")
   if (!is.list(result) || !identical(result$type,"osculating_circle")) stop("Invalid osculating circles.")
@@ -126,7 +129,7 @@ vc_plot_osculating_circle <- function(result,curve_samples=NULL,fill=c("ring","d
     if (!is.character(title) || length(title)!=1L || is.na(title)) stop("Invalid title.")
     p <- plotly::layout(plotly::plot_ly(),title=title,scene=list(aspectmode="data"))
   } else {
-    p <- vc_plot_curve(curve_samples,title=title)
+    p <- .vc2_plot_curve(curve_samples,title=title)
     if (any(result$t<min(curve_samples$interval) | result$t>max(curve_samples$interval)))
       stop("Circle parameters are outside the sampled interval.")
   }
@@ -161,8 +164,8 @@ vc_plot_osculating_circle <- function(result,curve_samples=NULL,fill=c("ring","d
 }
 
 #' Display a stored osculating ribbon
-#' @inheritParams vc_plot_curve
-#' @param result Result of vc_osculating_ribbon().
+#' @inheritParams .vc2_plot_curve
+#' @param result Result of .vc2_osculating_ribbon().
 #' @param opacity Ribbon opacity between zero and one.
 #' @param show_centers Logical flag to display the sampled centers of curvature.
 #' @return Plotly widget with the stored curve and available ribbon sections.
@@ -170,14 +173,15 @@ vc_plot_osculating_circle <- function(result,curve_samples=NULL,fill=c("ring","d
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   curve <- function(t)c(cos(t),sin(t),t/2)
-#'   vc_plot_osculating_ribbon(vc_osculating_ribbon(curve,c(0,pi),n=19))
+#'   .vc2_plot_osculating_ribbon(.vc2_osculating_ribbon(curve,c(0,pi),n=19))
 #' }
-#' @export
-vc_plot_osculating_ribbon <- function(result,opacity=.4,show_centers=TRUE,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_osculating_ribbon <- function(result,opacity=.4,show_centers=TRUE,title=NULL) {
   if (!is.list(result) || !identical(result$type,"osculating_ribbon")) stop("Invalid osculating ribbon.")
   if (!.vc_scalar(opacity) || opacity<0 || opacity>1) stop("Invalid opacity.")
   .vc_flag(show_centers,"show_centers")
-  p <- vc_plot_curve(result$curve,title=if(is.null(title))"Osculating ribbon" else title)
+  p <- .vc2_plot_curve(result$curve,title=if(is.null(title))"Osculating ribbon" else title)
   grid <- result$grid
   available <- is.finite(grid$x[1,])
   left <- c(FALSE,available[-length(available)])

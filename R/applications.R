@@ -9,11 +9,11 @@
 
 .vc_application_integrate <- function(f,bounds,method,n,abs_tol,rel_tol,subdivisions) {
   # Validate controls even for degenerate intervals; divide absolute budget.
-  vc_integrate(f,rep(bounds$interval[1],2),method,n,abs_tol,rel_tol,subdivisions)
+  .vc2_integrate(f,rep(bounds$interval[1],2),method,n,abs_tol,rel_tol,subdivisions)
   points <- bounds$points
   k <- length(points)-1L
   results <- lapply(seq_len(k),function(i)
-    vc_integrate(f,points[c(i,i+1L)],method,n,abs_tol/k,rel_tol,subdivisions))
+    .vc2_integrate(f,points[c(i,i+1L)],method,n,abs_tol/k,rel_tol,subdivisions))
   estimate <- .vc_finite(sum(vapply(results,function(z)z$estimate,numeric(1))),"Application estimate")
   error <- .vc_finite(sum(vapply(results,function(z)z$error_estimate,numeric(1))),"Error indicator")
   tolerance <- .vc_finite(max(abs_tol,rel_tol*abs(estimate)),"Tolerance")
@@ -29,7 +29,7 @@
 }
 
 #' Compute geometric area between two graphs
-#' @inheritParams vc_integrate
+#' @inheritParams .vc2_integrate
 #' @param g Second scalar boundary function; NULL means zero.
 #' @param breaks Optional finite strictly increasing interior integration split
 #'   points, for example known intersections. These are not found automatically.
@@ -42,9 +42,10 @@
 #'   supplied as breaks to help resolve the nonsmooth absolute difference.
 #'   Finite sampling does not prove all crossings or features were resolved.
 #' @examples
-#' identity |> vc_area(c(-1,1),breaks=0)
-#' @export
-vc_area <- function(f,interval,g=NULL,breaks=NULL,method=c("adaptive","trapezoid","simpson"),
+#' identity |> .vc2_area(c(-1,1),breaks=0)
+#' @keywords internal
+#' @noRd
+.vc2_area <- function(f,interval,g=NULL,breaks=NULL,method=c("adaptive","trapezoid","simpson"),
                     n=32L,abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L) {
   if(!is.function(f)) stop("'f' must be a function.")
   g <- .vc_boundary(g)
@@ -79,7 +80,7 @@ vc_area <- function(f,interval,g=NULL,breaks=NULL,method=c("adaptive","trapezoid
 }
 
 #' Compute a volume of revolution from a planar strip region
-#' @inheritParams vc_area
+#' @inheritParams .vc2_area
 #' @param variable Independent coordinate of f and g: x means y=f(x), y=g(x);
 #'   y means x=f(y), x=g(y).
 #' @param axis Physical rotation axis: horizontal means y=axis_at; vertical
@@ -105,10 +106,11 @@ vc_area <- function(f,interval,g=NULL,breaks=NULL,method=c("adaptive","trapezoid
 #'   To recover rotation of the region between f and a shifted horizontal
 #'   axis, explicitly supply g=function(t)axis_at (default g is zero).
 #' @examples
-#' identity |> vc_revolution(c(0,1)) # cone: pi/3
-#' (function(x)sqrt(1-x^2)) |> vc_revolution(c(-1,1)) # sphere: 4*pi/3
-#' @export
-vc_revolution <- function(f,interval,g=NULL,variable=c("x","y"),axis=c("horizontal","vertical"),
+#' identity |> .vc2_revolution(c(0,1)) # cone: pi/3
+#' (function(x)sqrt(1-x^2)) |> .vc2_revolution(c(-1,1)) # sphere: 4*pi/3
+#' @keywords internal
+#' @noRd
+.vc2_revolution <- function(f,interval,g=NULL,variable=c("x","y"),axis=c("horizontal","vertical"),
                           axis_at=0,breaks=NULL,quadrature=c("adaptive","trapezoid","simpson"),
                           n=32L,abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L) {
   if(!is.function(f)) stop("'f' must be a function.")
@@ -139,7 +141,7 @@ vc_revolution <- function(f,interval,g=NULL,variable=c("x","y"),axis=c("horizont
     i <- match(t,locations)
     if(!is.na(i)) return(derivatives[[i]]$estimate)
     .vc_value(f,t)
-    d <- if(is.null(df)) vc_derivative(f,t,h=h,warn=FALSE) else
+    d <- if(is.null(df)) .vc2_derivative(f,t,h=h,warn=FALSE) else
       list(estimate=.vc_value(df,t),reliable=NA)
     locations <<- c(locations,t)
     derivatives[[length(derivatives)+1L]] <<- d
@@ -164,9 +166,9 @@ vc_revolution <- function(f,interval,g=NULL,variable=c("x","y"),axis=c("horizont
 }
 
 #' Approximate the length of a graph
-#' @inheritParams vc_area
+#' @inheritParams .vc2_area
 #' @param df Optional scalar derivative function, assumed mathematically
-#'   correct. NULL reuses vc_derivative() with central differences.
+#'   correct. NULL reuses .vc2_derivative() with central differences.
 #' @param h Optional positive finite numerical derivative step.
 #' @return Plain list with type, sorted interval, breaks, method, estimate,
 #'   integral (full quadrature diagnostics), derivative_source,
@@ -180,22 +182,23 @@ vc_revolution <- function(f,interval,g=NULL,variable=c("x","y"),axis=c("horizont
 #'   Quadrature error estimates do not include numerical derivative error;
 #'   derivative_sensitivity_ok is a separate heuristic, not a bound.
 #' @examples
-#' identity |> vc_arc_length(c(0,1),df=function(x)1)
-#' @export
-vc_arc_length <- function(f,interval,df=NULL,h=NULL,breaks=NULL,
+#' identity |> .vc2_arc_length(c(0,1),df=function(x)1)
+#' @keywords internal
+#' @noRd
+.vc2_arc_length <- function(f,interval,df=NULL,h=NULL,breaks=NULL,
                           method=c("adaptive","trapezoid","simpson"),n=32L,
                           abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L) {
   .vc_curve_application(f,interval,df,h,NULL,breaks,match.arg(method),n,abs_tol,rel_tol,subdivisions)
 }
 
 #' Approximate the lateral area generated by revolving a graph
-#' @inheritParams vc_arc_length
+#' @inheritParams .vc2_arc_length
 #' @param axis_at Finite position of the parallel rotation axis in the dependent
 #'   coordinate: y=axis_at for y=f(x), or x=axis_at for x=f(y).
 #' @param end_caps Logical; add two circular end disks with endpoint radii
 #'   abs(f(t)-axis_at). This assumes the filled region between this graph and
 #'   its axis. It is not the cap rule for a two-graph annular region.
-#' @return A surface_area list with the same diagnostics as vc_arc_length()
+#' @return A surface_area list with the same diagnostics as .vc2_arc_length()
 #'   and axis_at, lateral_area, cap_area, end_caps. Estimate is lateral area
 #'   plus requested caps; integral diagnostics describe only the lateral part.
 #' @details Integrates `2*pi*abs(f(t)-axis_at)*sqrt(1+f'(t)^2)`. This is the
@@ -205,9 +208,10 @@ vc_arc_length <- function(f,interval,df=NULL,h=NULL,breaks=NULL,
 #'   excluded by default. Equal bounds give zero lateral and cap areas without
 #'   evaluating endpoints; coincident end disks are not counted twice.
 #' @examples
-#' identity |> vc_surface_area(c(0,1),df=function(x)1) # pi*sqrt(2)
-#' @export
-vc_surface_area <- function(f,interval,axis_at=0,df=NULL,h=NULL,breaks=NULL,end_caps=FALSE,
+#' identity |> .vc2_surface_area(c(0,1),df=function(x)1) # pi*sqrt(2)
+#' @keywords internal
+#' @noRd
+.vc2_surface_area <- function(f,interval,axis_at=0,df=NULL,h=NULL,breaks=NULL,end_caps=FALSE,
                             method=c("adaptive","trapezoid","simpson"),n=32L,
                             abs_tol=1e-8,rel_tol=1e-8,subdivisions=100L) {
   .vc_finite(axis_at,"axis_at")

@@ -13,7 +13,7 @@
 }
 
 #' Assess an equality-constrained candidate using Lagrange multipliers
-#' @inheritParams vc_classify_stationary
+#' @inheritParams .vc2_classify_stationary
 #' @param g Equality constraints g=0, either a deterministic vector-valued
 #'   function accepting one coordinate vector, or a nonempty list of scalar
 #'   functions. Optional constraint names must be fixed, unique and nonempty.
@@ -37,8 +37,8 @@
 #'   minimum, maximum, saddle, inconclusive, infeasible or not_stationary.
 #'   Multipliers at deficient rank are minimum-norm diagnostics, not unique.
 #' @details Evaluates a supplied candidate; it does not search for candidates.
-#'   Uses L=f-sum(lambda_i*g_i), so grad f=transpose(J)*lambda. vc_gradient,
-#'   vc_jacobian and direct vc_hessian engines are reused unchanged. The SVD
+#'   Uses L=f-sum(lambda_i*g_i), so grad f=transpose(J)*lambda. .vc2_gradient,
+#'   .vc2_jacobian and direct .vc2_hessian engines are reused unchanged. The SVD
 #'   of J solves for multipliers without forming the normal equations J*J^T.
 #'   Stored raw sensitivity flags remain unchanged. First-order evidence uses
 #'   stable central estimates and BOTH small finest coordinate-side Lagrange
@@ -65,9 +65,10 @@
 #' @examples
 #' f <- function(v)sum(v^2)
 #' g <- function(v)sum(v)-1
-#' f |> vc_lagrange(g=g,point=c(.5,.5),assume_c2=TRUE,hessian_h=.01)
-#' @export
-vc_lagrange <- function(f,g,point,assume_c2=FALSE,h=NULL,hessian_h=NULL,
+#' f |> .vc2_lagrange(g=g,point=c(.5,.5),assume_c2=TRUE,hessian_h=.01)
+#' @keywords internal
+#' @noRd
+.vc2_lagrange <- function(f,g,point,assume_c2=FALSE,h=NULL,hessian_h=NULL,
     tol_feasible=1e-8,tol_stationary=1e-5,rank_tol=1e-8,tol_eigen=1e-6,
     atol=1e-8,rtol=1e-4,warn=TRUE) {
   point <- .vc_point(point);n <- length(point)
@@ -96,8 +97,8 @@ vc_lagrange <- function(f,g,point,assume_c2=FALSE,h=NULL,hessian_h=NULL,
     return(finish(out))
   }
   safe <- function(expr)tryCatch(suppressWarnings(expr),error=function(e)list(error=conditionMessage(e)))
-  grad <- safe(vc_gradient(f,point,h=h,atol=atol,rtol=rtol,warn=FALSE))
-  jac <- safe(vc_jacobian(constraints$evaluate,point,h=h,atol=atol,rtol=rtol,warn=FALSE))
+  grad <- safe(.vc2_gradient(f,point,h=h,atol=atol,rtol=rtol,warn=FALSE))
+  jac <- safe(.vc2_jacobian(constraints$evaluate,point,h=h,atol=atol,rtol=rtol,warn=FALSE))
   out$gradient <- grad;out$jacobian <- jac
   if(!is.null(grad$error)||!is.null(jac$error)) {
     out$reason <- "First derivative stencils unavailable; inspect gradient/jacobian."
@@ -141,8 +142,8 @@ vc_lagrange <- function(f,g,point,assume_c2=FALSE,h=NULL,hessian_h=NULL,
     out$reason <- "Lagrange residual or coordinate-side/stability checks failed."
     return(finish(out))
   }
-  Hf <- safe(vc_hessian(f,point,h=hessian_h,atol=atol,rtol=rtol,warn=FALSE))
-  Hg <- lapply(seq_len(m),function(i)safe(vc_hessian(function(p)constraints$evaluate(p)[i],
+  Hf <- safe(.vc2_hessian(f,point,h=hessian_h,atol=atol,rtol=rtol,warn=FALSE))
+  Hg <- lapply(seq_len(m),function(i)safe(.vc2_hessian(function(p)constraints$evaluate(p)[i],
     point,h=hessian_h,atol=atol,rtol=rtol,warn=FALSE)))
   out$hessians <- list(objective=Hf,constraints=Hg)
   if(!is.null(Hf$error)||any(vapply(Hg,function(z)!is.null(z$error),logical(1)))) {

@@ -4,12 +4,12 @@
 #' @param interval Two finite, strictly increasing x endpoints.
 #' @param lower_derivative,upper_derivative Optional derivatives of the y graphs.
 #' @param rotation Optional scalar function of c(x,y) giving dQ/dx - dP/dy.
-#'   Defaults to numerical partial derivatives from vc_jacobian().
+#'   Defaults to numerical partial derivatives from .vc2_jacobian().
 #' @param orientation Boundary traversal. Clockwise negates the boundary
 #'   circulation and the oriented interior integral.
-#' @param boundary_method Rule for vc_line_integral().
+#' @param boundary_method Rule for .vc2_line_integral().
 #' @param n_boundary Initial fixed-rule cell count per boundary edge.
-#' @inheritParams vc_double_integrate
+#' @inheritParams .vc2_double_integrate
 #' @return List with circulation, signed interior integral, signed difference
 #'   (circulation minus interior), comparison tolerance, both quadrature
 #'   results, a summed error indicator, and separate derivative diagnostics.
@@ -22,11 +22,12 @@
 #'   Central stencils may leave the domain. Numerical agreement and error
 #'   indicators are diagnostic only. Regions with holes need decomposition.
 #' @examples
-#' vc_green(function(p)c(-p[2],p[1]),function(x)0,function(x)1,c(0,1),
+#' .vc2_green(function(p)c(-p[2],p[1]),function(x)0,function(x)1,c(0,1),
 #'   lower_derivative=function(x)0,upper_derivative=function(x)0,
 #'   rotation=function(p)2,n_boundary=4,n_outer=2,n_inner=2)$circulation
-#' @export
-vc_green <- function(field,lower,upper,interval,lower_derivative=NULL,upper_derivative=NULL,
+#' @keywords internal
+#' @noRd
+.vc2_green <- function(field,lower,upper,interval,lower_derivative=NULL,upper_derivative=NULL,
     rotation=NULL,orientation=c("counterclockwise","clockwise"),
     boundary_method=c("simpson","trapezoid","adaptive"),n_boundary=16L,
     method=c("simpson","trapezoid"),n_outer=8L,n_inner=8L,abs_tol=1e-8,rel_tol=1e-8) {
@@ -59,7 +60,7 @@ vc_green <- function(field,lower,upper,interval,lower_derivative=NULL,upper_deri
   right <- heights(b)
   edge <- function(curve,range,velocity=NULL) {
     if (clockwise) range <- rev(range)
-    vc_line_integral(evaluate,curve,range,"work",velocity=velocity,
+    .vc2_line_integral(evaluate,curve,range,"work",velocity=velocity,
       method=boundary_method,n=n_boundary,abs_tol=abs_tol,rel_tol=rel_tol)
   }
   graph_velocity <- function(derivative) {
@@ -80,12 +81,12 @@ vc_green <- function(field,lower,upper,interval,lower_derivative=NULL,upper_deri
     if (!is.null(rotation)) return(direction*.vc_finite(rotation(p),"Planar rotation"))
     key <- paste(sprintf("%a",p),collapse=";")
     if (exists(key,envir=flags,inherits=FALSE)) return(get(key,envir=flags)$value)
-    j <- vc_jacobian(evaluate,p,warn=FALSE)
+    j <- .vc2_jacobian(evaluate,p,warn=FALSE)
     value <- .vc_finite(direction*(j$estimate[2,1]-j$estimate[1,2]),"Planar rotation")
     assign(key,list(value=value,reliable=j$reliable[2,1]&&j$reliable[1,2]),envir=flags)
     value
   }
-  interior <- vc_double_integrate(curl_at,interval,lower,upper,method=method,
+  interior <- .vc2_double_integrate(curl_at,interval,lower,upper,method=method,
     n_outer=n_outer,n_inner=n_inner,abs_tol=abs_tol,rel_tol=rel_tol)
   entries <- as.list(flags,all.names=TRUE)
   sensitivity <- if(length(entries)) all(vapply(entries,function(r)r$reliable,logical(1))) else NA
@@ -103,8 +104,8 @@ vc_green <- function(field,lower,upper,interval,lower_derivative=NULL,upper_deri
 }
 
 #' Display the stored region and oriented boundary for a Green comparison
-#' @param result Result of vc_green().
-#' @param region Result of vc_region() sampled from the same graphs and interval.
+#' @param result Result of .vc2_green().
+#' @param region Result of .vc2_region() sampled from the same graphs and interval.
 #' @param title Optional character title.
 #' @return Plotly widget showing the region, sampled orientation arrows and
 #'   both integral estimates. No field or boundary is reevaluated.
@@ -112,17 +113,18 @@ vc_green <- function(field,lower,upper,interval,lower_derivative=NULL,upper_deri
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   lo <- function(x)0
 #'   hi <- function(x)1
-#'   result <- vc_green(function(p)c(-p[2],p[1]),lo,hi,c(0,1),
+#'   result <- .vc2_green(function(p)c(-p[2],p[1]),lo,hi,c(0,1),
 #'     rotation=function(p)2,n_outer=2,n_inner=2)
-#'   vc_plot_green(result,vc_region(lo,hi,c(0,1)))
+#'   .vc2_plot_green(result,.vc2_region(lo,hi,c(0,1)))
 #' }
-#' @export
-vc_plot_green <- function(result,region,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_green <- function(result,region,title=NULL) {
   if (!is.list(result) || !identical(result$type,"green")) stop("Invalid Green comparison.")
   if (!is.list(region) || !identical(region$type,"region")) stop("Invalid region sample.")
   if (!all(range(region$sections$outer)==result$interval))
     stop("Region and Green intervals must match.")
-  p <- vc_plot_region(region,view="2d",show_grid=FALSE,
+  p <- .vc2_plot_region(region,view="2d",show_grid=FALSE,
     title=if(is.null(title))"Green circulation comparison" else title)
   arrows <- list()
   for (edge in result$boundary) {

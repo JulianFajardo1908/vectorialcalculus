@@ -24,7 +24,7 @@
 }
 
 .vc_first <- function(f,x,h=NULL,atol=1e-8,rtol=1e-4) {
-  tryCatch(suppressWarnings(vc_derivative(f,x,h=h,atol=atol,rtol=rtol,warn=FALSE)),error=function(e) NULL)
+  tryCatch(suppressWarnings(.vc2_derivative(f,x,h=h,atol=atol,rtol=rtol,warn=FALSE)),error=function(e) NULL)
 }
 
 .vc_second <- function(f,x,h2=NULL,atol=1e-8,rtol=1e-4) {

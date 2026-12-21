@@ -1,13 +1,13 @@
 #' Compare circulation and curl flux in Stokes' theorem
-#' @inheritParams vc_surface_integral
+#' @inheritParams .vc2_surface_integral
 #' @param field Spatial vector field accepting one Cartesian vector.
 #' @param curl Optional function of position giving the three Cartesian curl
-#'   components. Defaults to vc_curl().
+#'   components. Defaults to .vc2_curl().
 #' @param u_range,v_range Finite strictly increasing parameter endpoint pairs.
 #' @param orientation Forward uses the u derivative crossed with the v
 #'   derivative. Reverse negates the normal and reverses the boundary.
 #' @param curl_h Optional numerical step or three coordinate steps for curl.
-#' @inheritParams vc_green
+#' @inheritParams .vc2_green
 #' @return List with boundary circulation, curl flux, signed difference,
 #'   comparison tolerance, both quadrature results and derivative diagnostics.
 #' @details The boundary follows the four edges of the parameter rectangle.
@@ -18,10 +18,11 @@
 #'   Central stencils can leave the supplied domains. Agreement is diagnostic.
 #' @examples
 #' patch <- function(p)c(p[1],p[2],p[1]+p[2])
-#' vc_stokes(function(p)c(-p[2],p[1],0),patch,c(0,1),c(0,1),
+#' .vc2_stokes(function(p)c(-p[2],p[1],0),patch,c(0,1),c(0,1),
 #'   n_boundary=4,n_outer=2,n_inner=2)$curl_flux
-#' @export
-vc_stokes <- function(field,surface,u_range,v_range,jacobian=NULL,curl=NULL,
+#' @keywords internal
+#' @noRd
+.vc2_stokes <- function(field,surface,u_range,v_range,jacobian=NULL,curl=NULL,
     orientation=c("forward","reverse"),h=NULL,curl_h=NULL,
     boundary_method=c("simpson","trapezoid","adaptive"),n_boundary=16L,
     method=c("simpson","trapezoid"),n_outer=8L,n_inner=8L,abs_tol=1e-8,rel_tol=1e-8) {
@@ -47,7 +48,7 @@ vc_stokes <- function(field,surface,u_range,v_range,jacobian=NULL,curl=NULL,
     if (reverse) range <- rev(range)
     velocity <- if (!is.null(checked_jacobian)) function(t)checked_jacobian(path(t))[,column]
     step <- if (!is.null(h)) h[column]
-    vc_line_integral(function(p).vc_spatial_field(field(p)),
+    .vc2_line_integral(function(p).vc_spatial_field(field(p)),
       function(t).vc_spatial_field(surface(path(t))),range,"work",velocity=velocity,h=step,
       method=boundary_method,n=n_boundary,abs_tol=abs_tol,rel_tol=rel_tol)
   }
@@ -62,11 +63,11 @@ vc_stokes <- function(field,surface,u_range,v_range,jacobian=NULL,curl=NULL,
     "Boundary error indicator")
   curl_flags <- logical()
   rotation <- if (!is.null(curl)) curl else function(p) {
-    r <- vc_curl(field,p,h=curl_h,warn=FALSE)
+    r <- .vc2_curl(field,p,h=curl_h,warn=FALSE)
     curl_flags <<- c(curl_flags,all(r$reliable))
     r$estimate
   }
-  surface_result <- vc_surface_integral(surface,u,v,rotation,"flux",checked_jacobian,
+  surface_result <- .vc2_surface_integral(surface,u,v,rotation,"flux",checked_jacobian,
     orientation,h,method,n_outer,n_inner,abs_tol,rel_tol)
   flux <- surface_result$estimate
   difference <- .vc_finite(circulation-flux,"Stokes discrepancy")
@@ -83,25 +84,26 @@ vc_stokes <- function(field,surface,u_range,v_range,jacobian=NULL,curl=NULL,
 }
 
 #' Display stored Stokes circulation and curl flux
-#' @param result Result of vc_stokes().
-#' @param patch Result of vc_surface_sample() for the same surface and ranges.
+#' @param result Result of .vc2_stokes().
+#' @param patch Result of .vc2_surface_sample() for the same surface and ranges.
 #' @param title Optional character title.
 #' @return Plotly widget with the patch, oriented boundary and both estimates.
 #'   No field or surface is reevaluated.
 #' @examples
 #' if (requireNamespace("plotly",quietly=TRUE)) {
 #'   patch <- function(p)c(p[1],p[2],p[1]+p[2])
-#'   result <- vc_stokes(function(p)c(-p[2],p[1],0),patch,c(0,1),c(0,1),
+#'   result <- .vc2_stokes(function(p)c(-p[2],p[1],0),patch,c(0,1),c(0,1),
 #'     n_boundary=4,n_outer=2,n_inner=2)
-#'   vc_plot_stokes(result,vc_surface_sample(patch,c(0,1),c(0,1)))
+#'   .vc2_plot_stokes(result,.vc2_surface_sample(patch,c(0,1),c(0,1)))
 #' }
-#' @export
-vc_plot_stokes <- function(result,patch,title=NULL) {
+#' @keywords internal
+#' @noRd
+.vc2_plot_stokes <- function(result,patch,title=NULL) {
   if (!is.list(result) || !identical(result$type,"stokes")) stop("Invalid Stokes comparison.")
   if (!is.list(patch) || !identical(patch$type,"surface3d")) stop("Invalid surface patch.")
   if (!all(range(patch$u)==result$u_range) || !all(range(patch$v)==result$v_range))
     stop("Surface and Stokes parameter ranges must match.")
-  p <- vc_plot_surface(patch,show_curve=FALSE,title=if(is.null(title))"Stokes comparison" else title)
+  p <- .vc2_plot_surface(patch,show_curve=FALSE,title=if(is.null(title))"Stokes comparison" else title)
   for (name in names(result$boundary)) {
     d <- result$boundary[[name]]$samples
     p <- plotly::add_trace(p,x=d$x,y=d$y,z=d$z,type="scatter3d",mode="lines",

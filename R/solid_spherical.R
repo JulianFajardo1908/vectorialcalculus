@@ -6,9 +6,9 @@
 #' @param interval Increasing azimuth theta bounds in radians; span at most
 #'   `2*pi`. NULL with partition supplied.
 #' @param n,n_u,n_v Positive subdivisions in theta, polar blend and radius blend.
-#' @param partition Optional vc_partition result for custom theta strips.
+#' @param partition Optional .vc2_partition result for custom theta strips.
 #' @return Plain list of type solid_spherical with parameter (unchanged
-#'   vc_solid_cartesian result in theta,phi,rho coordinates), Cartesian faces
+#'   .vc2_solid_cartesian result in theta,phi,rho coordinates), Cartesian faces
 #'   theta_min,theta_max,polar_lower,polar_upper,radial_inner,radial_outer,
 #'   full_turn metadata (exact numeric span equals `2*pi`) and note.
 #' @details Reuses the Cartesian parameter sampler and accepted spherical
@@ -21,17 +21,18 @@
 #'   are interpolated approximations. Original radial surface examples use
 #'   constant polar bounds; theta-dependent polar bounds are also supported.
 #' @examples
-#' vc_solid_spherical(function(t)0,function(t)pi,function(v)1,function(v)2,
+#' .vc2_solid_spherical(function(t)0,function(t)pi,function(v)1,function(v)2,
 #'   c(0,2*pi),n=12,n_u=8,n_v=3)
-#' @export
-vc_solid_spherical <- function(polar_lower,polar_upper,radial_lower,radial_upper,
+#' @keywords internal
+#' @noRd
+.vc2_solid_spherical <- function(polar_lower,polar_upper,radial_lower,radial_upper,
                                interval=NULL,n=24L,n_u=16L,n_v=8L,partition=NULL) {
   if(!all(vapply(list(polar_lower,polar_upper,radial_lower,radial_upper),is.function,logical(1))))
     stop("All angular and radial boundaries must be functions.")
   if(!is.null(partition)) {
     if(!is.list(partition)||!identical(partition$type,"partition"))stop("Invalid theta partition.")
-    p <- vc_partition(interval,breaks=partition$breaks)
-  } else p <- vc_partition(interval,n)
+    p <- .vc2_partition(interval,breaks=partition$breaks)
+  } else p <- .vc2_partition(interval,n)
   span <- diff(p$interval)
   if(span>2*pi)stop("Azimuth span must be at most 2*pi.")
   polar <- function(g)function(t) {
@@ -44,7 +45,7 @@ vc_solid_spherical <- function(polar_lower,polar_upper,radial_lower,radial_upper
     if(rho<0)stop("Sampled radius must be nonnegative.")
     rho
   }
-  param <- vc_solid_cartesian(polar(polar_lower),polar(polar_upper),
+  param <- .vc2_solid_cartesian(polar(polar_lower),polar(polar_upper),
     radial(radial_lower),radial(radial_upper),n_u=n_u,n_v=n_v,partition=p)
   faces <- lapply(param$faces,function(f) {
     xyz <- .vc_spherical_xyz(as.numeric(f$x),as.numeric(f$y),as.numeric(f$z))
@@ -58,8 +59,8 @@ vc_solid_spherical <- function(polar_lower,polar_upper,radial_lower,radial_upper
 }
 
 #' Display stored spherical shells and optional angular cuts
-#' @param result Result of vc_solid_spherical().
-#' @inheritParams vc_plot_solid_cartesian
+#' @param result Result of .vc2_solid_spherical().
+#' @inheritParams .vc2_plot_solid_cartesian
 #' @param faces Named selection; default inner and outer radial shells.
 #'   Use all stored names explicitly to include angular cut patches.
 #' @return Plotly widget using unchanged Cartesian face/wire rendering, without
@@ -70,15 +71,16 @@ vc_solid_spherical <- function(polar_lower,polar_upper,radial_lower,radial_upper
 #'   angular cuts explicitly. No automatic exterior-boundary union is computed.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   s <- vc_solid_spherical(function(t)0,function(t)pi,function(v)1,function(v)2,
+#'   s <- .vc2_solid_spherical(function(t)0,function(t)pi,function(v)1,function(v)2,
 #'     c(0,2*pi),n=12,n_u=8,n_v=2)
-#'   vc_plot_solid_spherical(s,mode="both")
+#'   .vc2_plot_solid_spherical(s,mode="both")
 #' }
-#' @export
-vc_plot_solid_spherical <- function(result,mode=c("faces","wireframe","both"),
+#' @keywords internal
+#' @noRd
+.vc2_plot_solid_spherical <- function(result,mode=c("faces","wireframe","both"),
     faces=c("radial_inner","radial_outer"),opacity=.4,wire_step=2L,title=NULL) {
   if(!is.list(result)||!identical(result$type,"solid_spherical"))stop("Invalid spherical solid.")
   if(is.null(title))title <- "Spherical solid: sampled shells and cuts"
-  vc_plot_solid_cartesian(list(type="solid_cartesian",faces=result$faces),
+  .vc2_plot_solid_cartesian(list(type="solid_cartesian",faces=result$faces),
     mode=match.arg(mode),faces=faces,opacity=opacity,wire_step=wire_step,title=title)
 }

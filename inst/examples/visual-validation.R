@@ -37,14 +37,14 @@ run_visual_validation <- function(package_dir = NULL, display = interactive(),
     if (length(matches)) package_dir <- matches[1]
   }
   if (is.null(package_dir)) {
-    needed <- c("vc_derivative","vc_secant","vc_tangent","vc_differential",
-                "vc_plot_secant","vc_plot_tangent","vc_plot_differential",
-                "vc_taylor","vc_plot_taylor","vc_critical_points","vc_plot_critical_points",
-                "vc_concavity","vc_plot_concavity","vc_newton","vc_plot_newton",
-                "vc_limit","vc_plot_limit")
+    needed <- c(".vc2_derivative",".vc2_secant",".vc2_tangent",".vc2_differential",
+                ".vc2_plot_secant",".vc2_plot_tangent",".vc2_plot_differential",
+                ".vc2_taylor",".vc2_plot_taylor",".vc2_critical_points",".vc2_plot_critical_points",
+                ".vc2_concavity",".vc2_plot_concavity",".vc2_newton",".vc2_plot_newton",
+                ".vc2_limit",".vc2_plot_limit")
     if (!requireNamespace("vectorialcalculus", quietly=TRUE) ||
         utils::packageVersion("vectorialcalculus") < "2.0.0" ||
-        !all(needed %in% getNamespaceExports("vectorialcalculus")))
+        !all(needed %in% ls(asNamespace("vectorialcalculus"), all.names = TRUE)))
       stop("Supply package_dir pointing to the package root or install the reconstruction.")
     env <- asNamespace("vectorialcalculus")
   } else {
@@ -59,22 +59,22 @@ run_visual_validation <- function(package_dir = NULL, display = interactive(),
   concavity_function <- function(x) x^3
   root_function <- function(x) x^2-2
   limit_function <- function(x) sin(x)/x
-  results <- list(secant = env$vc_secant(quad, 1, 2),
-                  tangent = env$vc_tangent(sin, 0),
-                  differential = env$vc_differential(quad, 1, 0.2),
-                  taylor = env$vc_taylor(exp, 0, order=2, x=seq(-1,1,length.out=21)),
-                  critical_points=env$vc_critical_points(critical_function,c(-2,2),n=81),
-                  concavity=env$vc_concavity(concavity_function,c(-1,1),n=81),
-                  newton=env$vc_newton(root_function,1),limit=env$vc_limit(limit_function,0))
-  plots <- list(secant = env$vc_plot_secant(results$secant, quad, xlim = c(0,3)),
-                tangent = env$vc_plot_tangent(results$tangent, sin, xlim = c(-2,2)),
-                differential = env$vc_plot_differential(results$differential, quad,
+  results <- list(secant = env$.vc2_secant(quad, 1, 2),
+                  tangent = env$.vc2_tangent(sin, 0),
+                  differential = env$.vc2_differential(quad, 1, 0.2),
+                  taylor = env$.vc2_taylor(exp, 0, order=2, x=seq(-1,1,length.out=21)),
+                  critical_points=env$.vc2_critical_points(critical_function,c(-2,2),n=81),
+                  concavity=env$.vc2_concavity(concavity_function,c(-1,1),n=81),
+                  newton=env$.vc2_newton(root_function,1),limit=env$.vc2_limit(limit_function,0))
+  plots <- list(secant = env$.vc2_plot_secant(results$secant, quad, xlim = c(0,3)),
+                tangent = env$.vc2_plot_tangent(results$tangent, sin, xlim = c(-2,2)),
+                differential = env$.vc2_plot_differential(results$differential, quad,
                                                         xlim = c(0.5,1.5)),
-                taylor = env$vc_plot_taylor(results$taylor, exp, xlim=c(-1,1)),
-                critical_points=env$vc_plot_critical_points(results$critical_points,critical_function),
-                concavity=env$vc_plot_concavity(results$concavity,concavity_function),
-                newton=env$vc_plot_newton(results$newton,root_function),
-                limit=env$vc_plot_limit(results$limit,limit_function))
+                taylor = env$.vc2_plot_taylor(results$taylor, exp, xlim=c(-1,1)),
+                critical_points=env$.vc2_plot_critical_points(results$critical_points,critical_function),
+                concavity=env$.vc2_plot_concavity(results$concavity,concavity_function),
+                newton=env$.vc2_plot_newton(results$newton,root_function),
+                limit=env$.vc2_plot_limit(results$limit,limit_function))
   built <- lapply(plots, plotly::plotly_build)
   near <- function(a,b,tol = 1e-7) stopifnot(isTRUE(all.equal(as.numeric(a), as.numeric(b), tolerance = tol)))
   # Analytic references: secant y=3*x-2; tangent to sin at zero y=x;
@@ -120,8 +120,8 @@ run_visual_validation <- function(package_dir = NULL, display = interactive(),
   near(built$limit$x$data[[4]]$y,results$limit$estimate)
   # Additional signed and degenerate increment geometry.
   for (dx in c(-.2, 0)) {
-    a <- env$vc_differential(quad, 1, dx)
-    b <- plotly::plotly_build(env$vc_plot_differential(a, quad))
+    a <- env$.vc2_differential(quad, 1, dx)
+    b <- plotly::plotly_build(env$.vc2_plot_differential(a, quad))
     near(b$x$data[[5]]$y, c(1,1+2*dx))
     near(b$x$data[[6]]$y, c(1,(1+dx)^2))
   }

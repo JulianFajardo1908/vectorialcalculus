@@ -2,14 +2,14 @@
 #'
 #' Construct P(x) = f(x0) + d1*(x-x0) + d2*(x-x0)^2/2 (order two),
 #' or omit the quadratic term for order one. Derivatives are numerical.
-#' @inheritParams vc_tangent
+#' @inheritParams .vc2_tangent
 #' @param order Integer 1 or 2. Higher orders are not implemented.
 #' @param x Optional nonempty finite real vector at which to compare f and P.
 #'   NULL leaves comparison empty; the returned polynomial is still evaluable.
 #' @param h2 Positive finite initial step for the second derivative. NULL uses
 #'   max(1, abs(x0)) * .Machine$double.eps^(1/4). Ignored for order one,
 #'   but a supplied value must still be valid. h controls only the first derivative.
-#' @details The first derivative reuses vc_derivative() with its selected
+#' @details The first derivative reuses .vc2_derivative() with its selected
 #'   method and diagnostics. Order two uses a direct three-point stencil,
 #'   never repeated numerical differentiation. With actual representable
 #'   displacements a = x0-left and b = right-x0, the second derivative is
@@ -19,7 +19,7 @@
 #'   rounded stencils can reduce that order.
 #'
 #'   Second-derivative steps h2, h2/2, h2/4 are compared using the same
-#'   absolute/relative tolerance rule as vc_derivative(). An additional
+#'   absolute/relative tolerance rule as .vc2_derivative(). An additional
 #'   roundoff indicator is 4*epsilon*max(abs(stencil values))/min(a,b)^2.
 #'   The finest indicator must not exceed atol + rtol*abs(d2). This is a
 #'   conservative floating-point scale heuristic, not a rigorous error bound.
@@ -39,7 +39,7 @@
 #'   Such results are retained with failed diagnostics, not declared invalid.
 #' @return Plain list with type, x0, y0, order, coefficients (in powers of
 #'   x-x0, including the constant), polynomial (a vectorized function),
-#'   derivative (full vc_derivative result), second_derivative (diagnostics
+#'   derivative (full .vc2_derivative result), second_derivative (diagnostics
 #'   list or NULL), comparison (data frame or NULL), reliable and note.
 #'   The comparison columns are x, distance, value, approximation, error,
 #'   abs_error and status. reliable means only that applicable numerical checks
@@ -49,19 +49,20 @@
 #'   and reliable. stable compares successive estimates; resolved checks the
 #'   finest roundoff indicator; reliable is their conjunction.
 #' @examples
-#' a <- vc_taylor(exp, 0, order = 2, x = c(-0.2, 0, 0.2))
+#' a <- .vc2_taylor(exp, 0, order = 2, x = c(-0.2, 0, 0.2))
 #' a$comparison
 #' a$polynomial(c(0, 0.1))
-#' sin |> vc_taylor(x0 = 0, order = 1, x = c(0, 0.2))
-#' @export
-vc_taylor <- function(f, x0, order = 2L, x = NULL,
+#' sin |> .vc2_taylor(x0 = 0, order = 1, x = c(0, 0.2))
+#' @keywords internal
+#' @noRd
+.vc2_taylor <- function(f, x0, order = 2L, x = NULL,
                       method = c("central", "forward", "backward"),
                       h = NULL, h2 = NULL, atol = 1e-8, rtol = 1e-4, warn = TRUE) {
   if (!.vc_scalar(order) || !(order %in% c(1,2))) stop("'order' must be 1 or 2.")
   if (!is.null(h2) && (!.vc_scalar(h2) || h2 <= 0)) stop("'h2' must be positive and finite.")
   if (!is.null(x)) .vc_taylor_points(x)
   # Validate warn/tolerances via the approved first-derivative engine.
-  d1 <- vc_derivative(f, x0, method = match.arg(method), h = h,
+  d1 <- .vc2_derivative(f, x0, method = match.arg(method), h = h,
                        atol = atol, rtol = rtol, warn = warn)
   y0 <- .vc_value(f, x0)
   d2 <- NULL

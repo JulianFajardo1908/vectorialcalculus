@@ -1,5 +1,5 @@
 #' Animate two-dimensional Newton system iterates and zero contours
-#' @param result Two-dimensional vc_newton_system result, including failed runs.
+#' @param result Two-dimensional .vc2_newton_system result, including failed runs.
 #' @param f The same vector-valued function used in the calculation.
 #' @param xlim,ylim Optional finite increasing display bounds. NULL covers
 #'   accepted iterates plus a margin; rejected trials do not expand the view.
@@ -25,20 +25,21 @@
 #'   roots, not proofs of existence or uniqueness. Rejected-trial markers,
 #'   when requested, are a static overlay of all rejections and do not imply
 #'   they occurred at each playback time. Only 2D systems are drawn; the engine
-#'   supports higher dimensions, whose Jacobians can use vc_plot_matrix.
+#'   supports higher dimensions, whose Jacobians can use .vc2_plot_matrix.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)c(v[1]^2+v[2]^2-1,v[1]-v[2])
-#'   f |> vc_newton_system(c(.8,.2)) |> vc_plot_newton_system(f=f)
+#'   f |> .vc2_newton_system(c(.8,.2)) |> .vc2_plot_newton_system(f=f)
 #' }
-#' @export
-vc_plot_newton_system <- function(result,f,xlim=NULL,ylim=NULL,n=81L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_newton_system <- function(result,f,xlim=NULL,ylim=NULL,n=81L,
     colors=c(first="#188367",second="#8250a3",path="#24476b",current="#c44736",rejected="#dd8800"),
     line_width=2,marker_size=9,alpha=.45,show_rejected=FALSE,animate=TRUE,
     frame_ms=600,title=NULL,xlab="x",ylab="y") {
   .vc_application_style(colors,c("first","second","path","current","rejected"),alpha,line_width,title)
   if(!is.list(result)||!identical(result$type,"newton_system")||length(result$x0)!=2)
-    stop("A two-dimensional vc_newton_system result is required.")
+    stop("A two-dimensional .vc2_newton_system result is required.")
   .vc_integer(n,"n",2);.vc_positive(marker_size,"marker_size");.vc_positive(frame_ms,"frame_ms")
   .vc_flag(show_rejected,"show_rejected");.vc_flag(animate,"animate")
   if(!is.character(xlab)||length(xlab)!=1||is.na(xlab)||!is.character(ylab)||length(ylab)!=1||is.na(ylab))

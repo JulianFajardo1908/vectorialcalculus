@@ -32,10 +32,11 @@
 #'   slope. No smoothness assumption is needed. Floating-point cancellation
 #'   can affect the result; this operation does not estimate numerical error.
 #' @examples
-#' vc_secant(function(x) x^2, 1, 2)
-#' sin |> vc_secant(x0 = 0, x1 = 0.1)
-#' @export
-vc_secant <- function(f, x0, x1) {
+#' .vc2_secant(function(x) x^2, 1, 2)
+#' sin |> .vc2_secant(x0 = 0, x1 = 0.1)
+#' @keywords internal
+#' @noRd
+.vc2_secant <- function(f, x0, x1) {
   y0 <- .vc_value(f, x0)
   y1 <- .vc_value(f, x1)
   if (x0 == x1) stop("'x0' and 'x1' must be distinct.")
@@ -49,28 +50,29 @@ vc_secant <- function(f, x0, x1) {
 
 #' Construct an approximate tangent line
 #'
-#' Use vc_derivative() to construct the local line y0 + slope * (x - x0).
+#' Use .vc2_derivative() to construct the local line y0 + slope * (x - x0).
 #' The numerical line is not proof that a mathematical tangent exists.
-#' @inheritParams vc_secant
-#' @inheritParams vc_derivative
+#' @inheritParams .vc2_secant
+#' @inheritParams .vc2_derivative
 #' @param x0 Finite real scalar evaluation point of the local model.
 #' @param h Positive finite real initial derivative step, or NULL for the
-#'   heuristic used by vc_derivative(), evaluated with x = x0.
+#'   heuristic used by .vc2_derivative(), evaluated with x = x0.
 #' @return Plain list with type ("tangent"), x0, y0, slope, derivative
-#'   (the full vc_derivative result), and note. Inspect derivative$reliable
+#'   (the full .vc2_derivative result), and note. Inspect derivative$reliable
 #'   and its diagnostics before interpreting the slope. Failed diagnostics
 #'   retain the approximation, with a warning unless warn = FALSE.
 #' @details A two-sided tangent requires differentiability at x0. One-sided
 #'   methods instead construct a one-sided approximation, which may differ
-#'   from a two-sided tangent. All limitations of vc_derivative apply.
+#'   from a two-sided tangent. All limitations of .vc2_derivative apply.
 #' @examples
-#' vc_tangent(function(x) x^2, 1)
-#' sin |> vc_tangent(x0 = 0)
-#' vc_tangent(abs, 0, warn = FALSE)$derivative$reliable
-#' @export
-vc_tangent <- function(f, x0, method = c("central", "forward", "backward"),
+#' .vc2_tangent(function(x) x^2, 1)
+#' sin |> .vc2_tangent(x0 = 0)
+#' .vc2_tangent(abs, 0, warn = FALSE)$derivative$reliable
+#' @keywords internal
+#' @noRd
+.vc2_tangent <- function(f, x0, method = c("central", "forward", "backward"),
                        h = NULL, atol = 1e-8, rtol = 1e-4, warn = TRUE) {
-  derivative <- vc_derivative(f, x = x0, method = match.arg(method),
+  derivative <- .vc2_derivative(f, x = x0, method = match.arg(method),
                               h = h, atol = atol, rtol = rtol, warn = warn)
   list(type = "tangent", x0 = x0, y0 = .vc_value(f, x0),
        slope = derivative$estimate, derivative = derivative,
@@ -82,11 +84,11 @@ vc_tangent <- function(f, x0, method = c("central", "forward", "backward"),
 #' Approximate dy = f'(x0) * dx and compare it with the actual sampled
 #' change delta_y = f(x0 + dx) - f(x0). The differential is a local linear
 #' approximation; it is generally different from the finite change.
-#' @inheritParams vc_tangent
+#' @inheritParams .vc2_tangent
 #' @param dx Finite real scalar displacement. Zero and negative values are
 #'   allowed. For nonzero dx, x0 + dx must be finite and distinct from x0.
 #' @return Plain list with type ("differential"), x0, y0, x1, y1, dx, dy,
-#'   delta_y, remainder (delta_y - dy), tangent (full vc_tangent result),
+#'   delta_y, remainder (delta_y - dy), tangent (full .vc2_tangent result),
 #'   and note. dx is the requested displacement; actual_dx is the representable
 #'   x1 - x0, also returned. The difference can matter at floating-point scale.
 #' @details In exact mathematics, differentiability implies
@@ -96,14 +98,15 @@ vc_tangent <- function(f, x0, method = c("central", "forward", "backward"),
 #'   finite at x0 + dx, as well as at the derivative stencil. One-sided
 #'   derivative choices do not certify a two-sided differential.
 #' @examples
-#' vc_differential(function(x) x^2, 1, dx = 0.1)
-#' sin |> vc_differential(x0 = 0, dx = -0.1)
-#' @export
-vc_differential <- function(f, x0, dx,
+#' .vc2_differential(function(x) x^2, 1, dx = 0.1)
+#' sin |> .vc2_differential(x0 = 0, dx = -0.1)
+#' @keywords internal
+#' @noRd
+.vc2_differential <- function(f, x0, dx,
                             method = c("central", "forward", "backward"),
                             h = NULL, atol = 1e-8, rtol = 1e-4, warn = TRUE) {
   if (!.vc_scalar(dx)) stop("'dx' must be a finite real scalar.")
-  tangent <- vc_tangent(f, x0, method = match.arg(method), h = h,
+  tangent <- .vc2_tangent(f, x0, method = match.arg(method), h = h,
                         atol = atol, rtol = rtol, warn = warn)
   x1 <- .vc_finite(as.double(x0) + as.double(dx), "Endpoint")
   if (dx != 0 && x1 == x0) stop("Displacement collapsed; change 'dx'.")

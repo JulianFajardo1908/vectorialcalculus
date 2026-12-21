@@ -3,12 +3,12 @@
 #' @param bottom,top Scalar z-boundary functions accepting one x,y vector.
 #' @param interval Finite increasing x bounds, or NULL with partition supplied.
 #' @param n,n_u,n_v Positive subdivisions in x, across y and across z.
-#' @param partition Optional vc_partition result for custom x strips.
-#' @return Plain list with type solid_cartesian, base (full vc_region result),
+#' @param partition Optional .vc2_partition result for custom x strips.
+#' @return Plain list with type solid_cartesian, base (full .vc2_region result),
 #'   bottom/top matrices, v fractions and faces: x_min, x_max, y_lower,
 #'   y_upper, z_lower, z_upper. Each face has finite x,y,z matrices with
 #'   matching dimensions. No area, volume, normals or quadrature computed.
-#' @details Reuses vc_region unchanged. Samples z bounds at every base grid
+#' @details Reuses .vc2_region unchanged. Samples z bounds at every base grid
 #'   node and retains exact shared endpoints on all face seams. Ordered bounds
 #'   are checked at samples, not between nodes. Interpolated parametric faces
 #'   may miss crossings or folds; this is not a certified watertight manifold.
@@ -16,15 +16,16 @@
 #'   Disconnected sections need justified decomposition. No unused slice
 #'   arguments are copied from the original API; it did not implement slices.
 #' @examples
-#' vc_solid_cartesian(function(x)0,function(x)1-x,function(v)0,
+#' .vc2_solid_cartesian(function(x)0,function(x)1-x,function(v)0,
 #'   function(v)1-sum(v),c(0,1),n=4,n_u=4,n_v=4)
-#' @export
-vc_solid_cartesian <- function(lower,upper,bottom,top,interval=NULL,
+#' @keywords internal
+#' @noRd
+.vc2_solid_cartesian <- function(lower,upper,bottom,top,interval=NULL,
                                n=20L,n_u=12L,n_v=12L,partition=NULL) {
   if(!is.function(bottom)||!is.function(top))stop("Both height boundaries must be functions.")
   .vc_integer(n_v,"n_v",1)
   if(n_v>=.Machine$integer.max)stop("Vertical blending resolution too large.")
-  base <- vc_region(lower,upper,interval,n,n_u,partition)
+  base <- .vc2_region(lower,upper,interval,n,n_u,partition)
   x <- base$grid$x;y <- base$grid$y
   evaluate <- function(g)matrix(vapply(seq_along(x),function(i)
     .vc_field_value(g,c(x[i],y[i])),numeric(1)),nrow=nrow(x))
@@ -51,7 +52,7 @@ vc_solid_cartesian <- function(lower,upper,bottom,top,interval=NULL,
 }
 
 #' Display stored Cartesian solid faces or wireframes
-#' @param result Result of vc_solid_cartesian().
+#' @param result Result of .vc2_solid_cartesian().
 #' @param mode Faces, wireframe or both.
 #' @param faces Nonempty unique character subset of stored face names.
 #' @param opacity Surface opacity between zero and one.
@@ -64,12 +65,13 @@ vc_solid_cartesian <- function(lower,upper,bottom,top,interval=NULL,
 #'   orientation, manifold structure and exact closure are not certified.
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
-#'   s <- vc_solid_cartesian(function(x)0,function(x)1,function(v)0,
+#'   s <- .vc2_solid_cartesian(function(x)0,function(x)1,function(v)0,
 #'     function(v)1,c(0,1),n=2,n_u=2,n_v=2)
-#'   vc_plot_solid_cartesian(s,mode="both")
+#'   .vc2_plot_solid_cartesian(s,mode="both")
 #' }
-#' @export
-vc_plot_solid_cartesian <- function(result,mode=c("faces","wireframe","both"),
+#' @keywords internal
+#' @noRd
+.vc2_plot_solid_cartesian <- function(result,mode=c("faces","wireframe","both"),
     faces=names(result$faces),opacity=.4,wire_step=2L,title=NULL) {
   if(!requireNamespace("plotly",quietly=TRUE))stop("Plotly is required only for graphics.")
   if(!is.list(result)||!identical(result$type,"solid_cartesian"))stop("Invalid Cartesian solid.")

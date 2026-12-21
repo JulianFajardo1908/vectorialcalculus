@@ -1,5 +1,5 @@
 #' Inspect a numerical derivative matrix and its stored refinements
-#' @param result A vc_jacobian() or vc_hessian() result.
+#' @param result A .vc2_jacobian() or .vc2_hessian() result.
 #' @param colors Named negative, zero, positive and unresolved Plotly/CSS colors.
 #' @param alpha Finite heatmap opacity between zero and one.
 #' @param digits Integer significant digits in displayed cell labels, 1 to 15;
@@ -24,10 +24,11 @@
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)v[1]^2+v[1]*v[2]+2*v[2]^2
-#'   f |> vc_hessian(c(1,1),h=.01) |> vc_plot_matrix()
+#'   f |> .vc2_hessian(c(1,1),h=.01) |> .vc2_plot_matrix()
 #' }
-#' @export
-vc_plot_matrix <- function(result,colors=c(negative="#24476b",zero="#ffffff",positive="#c44736",unresolved="#dd8800"),
+#' @keywords internal
+#' @noRd
+.vc2_plot_matrix <- function(result,colors=c(negative="#24476b",zero="#ffffff",positive="#c44736",unresolved="#dd8800"),
                            alpha=.95,digits=5L,show_values=TRUE,show_diagnostics=TRUE,slider=TRUE,title=NULL) {
   .vc_application_style(colors,c("negative","zero","positive","unresolved"),alpha,1,title)
   if(!is.list(result)||!result$type%in%c("jacobian","hessian")||!is.matrix(result$estimate)||

@@ -1,6 +1,6 @@
 #' Plot a candidate tangent plane, coordinate tangents and linearization error
-#' @param result Two-dimensional vc_linearization() result.
-#' @inheritParams vc_plot_gradient
+#' @param result Two-dimensional .vc2_linearization() result.
+#' @inheritParams .vc2_plot_gradient
 #' @param xlim,ylim Optional finite increasing bounds containing the point;
 #'   NULL covers the point and successfully evaluated probe endpoints.
 #' @param n Integer number of surface/plane samples per coordinate, at least two.
@@ -31,10 +31,11 @@
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)v[1]^2+2*v[2]^2
-#'   f |> vc_linearization(c(1,1),dx=c(.1,.2)) |> vc_plot_linearization(f=f)
+#'   f |> .vc2_linearization(c(1,1),dx=c(.1,.2)) |> .vc2_plot_linearization(f=f)
 #' }
-#' @export
-vc_plot_linearization <- function(result,f,xlim=NULL,ylim=NULL,n=61L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_linearization <- function(result,f,xlim=NULL,ylim=NULL,n=61L,
     colors=c(surface="#24476b",plane="#188367",x_tangent="#c44736",y_tangent="#8250a3",
              normal="#555555",increment="#dd8800",point="#222222"),
     alpha=.5,plane_alpha=.35,line_width=3,t_len=.5,show_surface=TRUE,show_plane=TRUE,

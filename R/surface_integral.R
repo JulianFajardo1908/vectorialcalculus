@@ -7,11 +7,11 @@
 #'   three-component vector field for flux. Functions accept one Cartesian vector.
 #' @param type Scalar integration or oriented flux.
 #' @param jacobian Optional function of c(u,v) returning a finite real 3 by 2
-#'   matrix, with surface derivatives as columns. Defaults to vc_jacobian().
+#'   matrix, with surface derivatives as columns. Defaults to .vc2_jacobian().
 #' @param orientation Forward uses the u derivative crossed with the v
 #'   derivative. Reverse negates flux. It has no effect on scalar integration.
 #' @param h Optional numerical Jacobian step or two coordinate steps.
-#' @inheritParams vc_double_integrate
+#' @inheritParams .vc2_double_integrate
 #' @return List with estimate, full nested quadrature diagnostics, sample
 #'   parameters, positions, area factors, signed integrands and numerical
 #'   derivative sensitivity. Supplied derivatives have NA sensitivity.
@@ -22,10 +22,11 @@
 #'   quadrature diagnostics omit derivative error. Samples do not establish
 #'   smoothness, regularity, injectivity or a globally consistent orientation.
 #' @examples
-#' vc_surface_integral(function(p)c(p[1],p[2],p[1]+p[2]),c(0,1),c(0,1),
+#' .vc2_surface_integral(function(p)c(p[1],p[2],p[1]+p[2]),c(0,1),c(0,1),
 #'   n_outer=2,n_inner=2)$estimate
-#' @export
-vc_surface_integral <- function(surface,u_range,v_range,f=NULL,type=c("scalar","flux"),
+#' @keywords internal
+#' @noRd
+.vc2_surface_integral <- function(surface,u_range,v_range,f=NULL,type=c("scalar","flux"),
     jacobian=NULL,orientation=c("forward","reverse"),h=NULL,
     method=c("simpson","trapezoid"),n_outer=8L,n_inner=8L,abs_tol=1e-8,rel_tol=1e-8) {
   if (!is.function(surface)) stop("'surface' must be a function.")
@@ -47,7 +48,7 @@ vc_surface_integral <- function(surface,u_range,v_range,f=NULL,type=c("scalar","
     if (exists(key,envir=cache,inherits=FALSE)) return(get(key,envir=cache)$integrand)
     reliable <- NA
     if (is.null(jacobian)) {
-      derivative <- vc_jacobian(position,p,h=h,warn=FALSE)
+      derivative <- .vc2_jacobian(position,p,h=h,warn=FALSE)
       xyz <- derivative$value
       j <- derivative$estimate
       reliable <- derivative$all_reliable
@@ -68,7 +69,7 @@ vc_surface_integral <- function(surface,u_range,v_range,f=NULL,type=c("scalar","
     keys <<- c(keys,key)
     value
   }
-  integral <- vc_double_integrate(integrand,u_range,function(u)v_range[1],
+  integral <- .vc2_double_integrate(integrand,u_range,function(u)v_range[1],
     function(u)v_range[2],method=method,n_outer=n_outer,n_inner=n_inner,
     abs_tol=abs_tol,rel_tol=rel_tol)
   samples <- data.frame(u=numeric(),v=numeric(),x=numeric(),y=numeric(),z=numeric(),
@@ -87,13 +88,14 @@ vc_surface_integral <- function(surface,u_range,v_range,f=NULL,type=c("scalar","
 #' @param gradient Optional function of c(x,y) returning the two height partials.
 #' @param orientation Up uses the normal with positive z component. Down
 #'   negates flux. Scalar integration is unchanged.
-#' @inheritParams vc_surface_integral
-#' @return The vc_surface_integral() result with up/down orientation.
+#' @inheritParams .vc2_surface_integral
+#' @return The .vc2_surface_integral() result with up/down orientation.
 #' @examples
-#' vc_surface_graph_integral(function(p)sum(p),c(0,1),c(0,1),
+#' .vc2_surface_graph_integral(function(p)sum(p),c(0,1),c(0,1),
 #'   f=function(p)c(0,0,1),type="flux",n_outer=2,n_inner=2)$estimate
-#' @export
-vc_surface_graph_integral <- function(graph,x_range,y_range,f=NULL,type=c("scalar","flux"),
+#' @keywords internal
+#' @noRd
+.vc2_surface_graph_integral <- function(graph,x_range,y_range,f=NULL,type=c("scalar","flux"),
     gradient=NULL,orientation=c("up","down"),h=NULL,
     method=c("simpson","trapezoid"),n_outer=8L,n_inner=8L,abs_tol=1e-8,rel_tol=1e-8) {
   if (!is.function(graph)) stop("'graph' must be a function.")
@@ -104,7 +106,7 @@ vc_surface_graph_integral <- function(graph,x_range,y_range,f=NULL,type=c("scala
     if (length(g)!=2L) stop("Gradient output must have two components.")
     rbind(diag(2),g)
   }
-  result <- vc_surface_integral(function(p)c(p,.vc_finite(graph(p),"Graph height")),
+  result <- .vc2_surface_integral(function(p)c(p,.vc_finite(graph(p),"Graph height")),
     x_range,y_range,f,match.arg(type),j,if(orientation=="up")"forward" else "reverse",
     h,match.arg(method),n_outer,n_inner,abs_tol,rel_tol)
   result$orientation <- orientation

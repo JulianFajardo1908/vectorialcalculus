@@ -1,5 +1,5 @@
 #' Inspect two-dimensional stationary candidates and search evaluations
-#' @param result Result of vc_stationary_points with two input coordinates.
+#' @param result Result of .vc2_stationary_points with two input coordinates.
 #' @param f Same scalar field used in the search, accepting one vector.
 #' @param xlim,ylim Finite increasing display bounds; NULL uses the search
 #'   window, or the range of starts/candidates enlarged by one coordinate unit.
@@ -29,18 +29,19 @@
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(v)v[1]^2+2*v[2]^2
-#'   r <- vc_stationary_points(f,c(.1,.2),assume_c2=TRUE)
-#'   r |> vc_plot_stationary(f=f)
+#'   r <- .vc2_stationary_points(f,c(.1,.2),assume_c2=TRUE)
+#'   r |> .vc2_plot_stationary(f=f)
 #' }
-#' @export
-vc_plot_stationary <- function(result,f,xlim=NULL,ylim=NULL,n=61L,run=1L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_stationary <- function(result,f,xlim=NULL,ylim=NULL,n=61L,run=1L,
     show_history=TRUE,animate=TRUE,max_frames=40L,frame_ms=300,
     colors=c(minimum="#188367",maximum="#c44736",saddle="#8250a3",
       inconclusive="#dd8800",history="#24476b"),colorscale="Viridis",alpha=.6,
     marker_size=10,line_width=2,title=NULL,xlab="x",ylab="y") {
   .vc_application_style(colors,c("minimum","maximum","saddle","inconclusive","history"),alpha,line_width,title)
   if(!is.list(result)||!identical(result$type,"stationary_points")||ncol(result$starts)!=2)
-    stop("A two-dimensional vc_stationary_points result is required.")
+    stop("A two-dimensional .vc2_stationary_points result is required.")
   if(!is.function(f)) stop("'f' must be the same scalar field.")
   .vc_integer(n,"n",2);.vc_integer(run,"run",1);.vc_integer(max_frames,"max_frames",2)
   if(run>length(result$runs)) stop("Invalid 'run' index.")

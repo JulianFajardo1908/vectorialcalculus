@@ -1,35 +1,36 @@
 #' Tabulate secants at decreasing steps
-#' @inheritParams vc_tangent
+#' @inheritParams .vc2_tangent
 #' @param steps Nonempty strictly decreasing positive finite real step vector.
 #'   A single step is allowed. Steps are not silently sorted or deduplicated.
-#' @return Plain list with type, x0, y0, method, steps, results (vc_secant
-#'   objects), tangent (vc_tangent with full derivative diagnostics), table
+#' @return Plain list with type, x0, y0, method, steps, results (.vc2_secant
+#'   objects), tangent (.vc2_tangent with full derivative diagnostics), table
 #'   (step, left, right, slope, slope_difference), and note. slope_difference
 #'   compares with a numerical tangent slope, not an exact derivative error.
 #' @details Recovers the decreasing-step procedure of legacy secant_tangent.
 #'   Forward/backward secants join x0 to x0 plus/minus each step. Central
 #'   secants join x0-step and x0+step: their lines pass through both endpoints,
-#'   not generally through (x0,f(x0)). Reuses vc_secant and vc_tangent without
+#'   not generally through (x0,f(x0)). Reuses .vc2_secant and .vc2_tangent without
 #'   changing their algorithms. Collapsed/nonfinite endpoints are errors.
 #'   Numerical sequences and apparent agreement do not prove differentiability
 #'   or convergence. Failed tangent diagnostics are retained without warnings.
 #' @examples
-#' (function(x)x^2) |> vc_secant_convergence(x0=1)
-#' abs |> vc_secant_convergence(x0=0,method="central")
-#' @export
-vc_secant_convergence <- function(f,x0,steps=2^(-(1:8)),method=c("forward","backward","central"),
+#' (function(x)x^2) |> .vc2_secant_convergence(x0=1)
+#' abs |> .vc2_secant_convergence(x0=0,method="central")
+#' @keywords internal
+#' @noRd
+.vc2_secant_convergence <- function(f,x0,steps=2^(-(1:8)),method=c("forward","backward","central"),
                                    h=NULL,atol=1e-8,rtol=1e-4) {
   method <- match.arg(method)
   x0 <- .vc_finite(x0,"x0")
   if(!is.numeric(steps)||is.complex(steps)||!is.null(dim(steps))||!length(steps)||
      any(!is.finite(steps))||any(steps<=0)||any(diff(steps)>=0)) stop("'steps' must be strictly decreasing positive finite values.")
   steps <- as.double(steps)
-  tangent <- vc_tangent(f,x0,method=method,h=h,atol=atol,rtol=rtol,warn=FALSE)
+  tangent <- .vc2_tangent(f,x0,method=method,h=h,atol=atol,rtol=rtol,warn=FALSE)
   results <- lapply(steps,function(s) {
     left <- if(method=="forward")x0 else .vc_finite(x0-s,"Left endpoint")
     right <- if(method=="backward")x0 else .vc_finite(x0+s,"Right endpoint")
     if((method!="forward"&&left>=x0)||(method!="backward"&&right<=x0)) stop("Secant endpoint collapsed; enlarge the step.")
-    vc_secant(f,left,right)
+    .vc2_secant(f,left,right)
   })
   slopes <- vapply(results,function(z)z$slope,numeric(1))
   delta <- slopes-tangent$slope
@@ -41,8 +42,8 @@ vc_secant_convergence <- function(f,x0,steps=2^(-(1:8)),method=c("forward","back
 }
 
 #' Animate stored secants approaching a numerical tangent
-#' @param result Result from vc_secant_convergence().
-#' @inheritParams vc_plot_secant
+#' @param result Result from .vc2_secant_convergence().
+#' @inheritParams .vc2_plot_secant
 #' @param animate Logical; multiple stored steps get playback/slider. FALSE
 #'   displays the last step; one step is always static.
 #' @param frame_ms Positive finite frame duration in milliseconds. Transition
@@ -57,10 +58,11 @@ vc_secant_convergence <- function(f,x0,steps=2^(-(1:8)),method=c("forward","back
 #' @examples
 #' if(requireNamespace("plotly",quietly=TRUE)) {
 #'   f <- function(x)x^2
-#'   f |> vc_secant_convergence(1) |> vc_plot_secant_convergence(f=f)
+#'   f |> .vc2_secant_convergence(1) |> .vc2_plot_secant_convergence(f=f)
 #' }
-#' @export
-vc_plot_secant_convergence <- function(result,f,xlim=NULL,n=401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_secant_convergence <- function(result,f,xlim=NULL,n=401L,
     colors=c(curve="#24476b",line="#c44736",point="#222222",differential="#188367",change="#8250a3"),
     title=NULL,xlab="x",ylab="y",animate=TRUE,frame_ms=400,line_width=3) {
   if(!is.list(result)||!identical(result$type,"secant_convergence")||!length(result$results)) stop("Invalid secant sequence.")

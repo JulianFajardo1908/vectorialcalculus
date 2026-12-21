@@ -3,8 +3,8 @@
 #' Show the sampled function and polynomial above a signed/absolute error
 #' panel. Hover reports distance from the expansion point; zoom, pan and
 #' the horizontal range slider explore behavior away from that point.
-#' @param result Plain result from vc_taylor().
-#' @inheritParams vc_plot_secant
+#' @param result Plain result from .vc2_taylor().
+#' @inheritParams .vc2_plot_secant
 #' @param xlim Optional increasing finite pair containing the expansion point.
 #'   NULL uses the range of result$comparison$x together with x0, padded by
 #'   ten percent; without a nonzero comparison range it uses x0 +/- 1.
@@ -20,11 +20,12 @@
 #'   subtitle displays diagnostic status and the number of evaluable errors.
 #' @examples
 #' if (requireNamespace("plotly", quietly = TRUE)) {
-#'   exp |> vc_taylor(x0 = 0, x = seq(-1,1,length.out=21)) |>
-#'     vc_plot_taylor(f = exp)
+#'   exp |> .vc2_taylor(x0 = 0, x = seq(-1,1,length.out=21)) |>
+#'     .vc2_plot_taylor(f = exp)
 #' }
-#' @export
-vc_plot_taylor <- function(result, f, xlim = NULL, n = 401L,
+#' @keywords internal
+#' @noRd
+.vc2_plot_taylor <- function(result, f, xlim = NULL, n = 401L,
                            colors = c(curve = "#24476b", polynomial = "#c44736",
                                       error = "#188367", point = "#222222"),
                            title = NULL, xlab = "x", ylab = "y") {
@@ -71,7 +72,7 @@ vc_plot_taylor <- function(result, f, xlim = NULL, n = 401L,
       !.vc_scalar(result$order) || !(result$order %in% c(1,2)) ||
       !is.function(result$polynomial) || !is.logical(result$reliable) ||
       length(result$reliable) != 1L || is.na(result$reliable))
-    stop("'result' must be a valid vc_taylor() result.")
+    stop("'result' must be a valid .vc2_taylor() result.")
   if (!identical(.vc_value(f, result$x0), as.double(result$y0)))
     stop("'f' does not match the stored expansion value.")
   if (!.vc_scalar(n) || n < 2 || n != floor(n) || n > .Machine$integer.max)
