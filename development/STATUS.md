@@ -1,5 +1,25 @@
 # Current development status
 
+## Version 3.0 object API (in progress)
+
+The 2.0 functions are now an internal engine (`.vc2_*`, unexported, math and
+tests unchanged). The public API is being rebuilt in five stages around S3
+objects that chain with `|>` (design: the "Propuesta de API" document).
+
+- Stage 1 (PR #8): vc_scalar_field, vc_vector_field, vc_curve, vc_surface,
+  vc_control, nine region constructors with vc_contains/vc_measure/
+  vc_boundary, vector helpers and vc_evaluate.
+- Stage 2: vc_partial, vc_derivative, vc_gradient, vc_directional,
+  vc_hessian, vc_laplacian, vc_jacobian, vc_divergence, vc_curl, the
+  vc_result class (print, summary, as.data.frame, as_tibble, vc_value,
+  vc_steps). Single-expression fields are differentiated exactly with
+  stats::D(); everything else uses the 2.0 finite-difference engine, with
+  one-sided stencils at domain borders.
+- Pending: stage 3 (curves, integrals, Green/Stokes/Gauss), stage 4 (plot()
+  returning editable plotly, vc_add_* layers, steps = TRUE), stage 5
+  (1.0.5 aliases, README, vignettes, CRAN). The single human review stays
+  pending until stage 4.
+
 ## Phase IV J: Gauss divergence theorem
 
 vc_gauss compares the six outward face fluxes on an axis-aligned box

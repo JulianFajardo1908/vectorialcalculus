@@ -76,10 +76,11 @@ vc_scalar_field <- function(f, vars = NULL, domain = NULL, grad = NULL,
     grad <- .vc3_vectorize_input(grad, sig)
   }
   obj <- structure(list(f = f, fn = fn, n = sig$n, m = 1L, vars = sig$vars,
-                        input = sig$input, domain = dom,
+                        input = sig$input, domain = dom, exact = .vc3_symbolic(f, sig),
                         derivatives = list(grad = grad), symbol = "f"),
                    class = c("vc_scalar_field", "vc_object"))
   m <- .vc3_probe(obj)
+  obj$exact <- .vc3_sym_check(obj$exact, 1L)
   if (!is.na(m) && m != 1L) {
     .vc3_stop("'f' devuelve %d valores; para eso use vc_vector_field().",
               "'f' returns %d values; use vc_vector_field() for that.", m)
@@ -106,10 +107,11 @@ vc_vector_field <- function(F, vars = NULL, domain = NULL, jacobian = NULL,
     jacobian <- .vc3_vectorize_input(jacobian, sig)
   }
   obj <- structure(list(f = F, fn = fn, n = sig$n, m = NA_integer_, vars = sig$vars,
-                        input = sig$input, domain = dom,
+                        input = sig$input, domain = dom, exact = .vc3_symbolic(F, sig),
                         derivatives = list(jacobian = jacobian), symbol = "F"),
                    class = c("vc_vector_field", "vc_object"))
   obj$m <- .vc3_probe(obj)
+  obj$exact <- .vc3_sym_check(obj$exact, obj$m)
   if (identical(obj$m, 1L)) {
     .vc3_stop("'F' devuelve un solo valor; para eso use vc_scalar_field().",
               "'F' returns a single value; use vc_scalar_field() for that.")
@@ -144,11 +146,13 @@ vc_curve <- function(r, t_range = NULL, d1 = NULL, d2 = NULL, d3 = NULL) {
   }
   tvar <- if (length(fm$names)) fm$names[1] else "t"
   obj <- structure(list(f = r, fn = function(p) r(p[[1]]), n = 1L, m = NA_integer_,
-                        vars = tvar, t_range = t_range,
+                        vars = tvar, t_range = t_range, input = "coordinates",
+                        exact = .vc3_symbolic(r, list(input = "coordinates", n = 1L)),
                         derivatives = list(d1 = d1, d2 = d2, d3 = d3),
                         breaks = NULL, symbol = "r"),
                    class = c("vc_curve", "vc_object"))
   obj$m <- .vc3_probe(obj)
+  obj$exact <- .vc3_sym_check(obj$exact, obj$m)
   if (identical(obj$m, 1L)) {
     .vc3_stop(paste("Una curva necesita al menos dos componentes.",
                     "Para la gr\u00e1fica de y = g(x) use vc_scalar_field(g)."),
@@ -261,6 +265,7 @@ vc_surface <- function(s, u_range, v_range, input = c("auto", "coordinates", "ve
 }
 
 .vc3_component_names <- function(obj, m) {
+  if (!is.null(obj$components) && length(obj$components) == m) return(obj$components)
   if (inherits(obj, "vc_vector_field")) {
     if (m <= 3L) c("P", "Q", "R")[seq_len(m)] else paste0("F", seq_len(m))
   } else {
@@ -295,12 +300,18 @@ vc_surface <- function(s, u_range, v_range, input = c("auto", "coordinates", "ve
 
 .vc3_rule_text <- function(obj) {
   args <- if (obj$input == "vector") "p" else paste(obj$vars, collapse = ", ")
-  paste0(obj$symbol, "(", args, ") = ", .vc3_body_text(obj$f) %||% "<funci\u00f3n>")
+  lhs <- paste0(obj$symbol, "(", args, ")")
+  if (!is.null(obj$history)) {
+    if (!is.null(obj$exact)) return(paste0(lhs, " = ", .vc3_sym_text(obj$exact)))
+    return(paste0(lhs, .vc3_txt(" \u2248 aproximaci\u00f3n num\u00e9rica (motor 2.0)",
+                                " \u2248 numerical approximation (2.0 engine)")))
+  }
+  paste0(lhs, " = ", .vc3_body_text(obj$f) %||% "<funci\u00f3n>")
 }
 
 #' @export
 print.vc_scalar_field <- function(x, ...) {
-  cat(.vc3_txt("Campo escalar ", "Scalar field "), "f: ", .vc3_space(x$n), " \u2192 \u211d\n", sep = "")
+  cat(.vc3_txt("Campo escalar ", "Scalar field "), x$symbol, ": ", .vc3_space(x$n), " \u2192 \u211d\n", sep = "")
   cat("  ", .vc3_rule_text(x), "\n", sep = "")
   if (x$input == "vector") cat("  ", .vc3_txt("variables: ", "variables: "),
                                paste(x$vars, collapse = ", "), "\n", sep = "")
@@ -311,7 +322,7 @@ print.vc_scalar_field <- function(x, ...) {
 
 #' @export
 print.vc_vector_field <- function(x, ...) {
-  cat(.vc3_txt("Campo vectorial ", "Vector field "), "F: ", .vc3_space(x$n), " \u2192 ",
+  cat(.vc3_txt("Campo vectorial ", "Vector field "), x$symbol, ": ", .vc3_space(x$n), " \u2192 ",
       .vc3_space(x$m), "\n", sep = "")
   cat("  ", .vc3_rule_text(x), "\n", sep = "")
   if (x$input == "vector") cat("  variables: ", paste(x$vars, collapse = ", "), "\n", sep = "")
@@ -325,9 +336,11 @@ print.vc_curve <- function(x, ...) {
   tr <- x$t_range
   span <- if (all(is.infinite(tr))) "\u211d" else
     paste0("[", .vc3_num(tr[1]), ", ", .vc3_num(tr[2]), "]")
-  cat(.vc3_txt("Curva ", "Curve "), "r: ", span, " \u2192 ", .vc3_space(x$m), "\n", sep = "")
+  cat(.vc3_txt("Curva ", "Curve "), x$symbol, ": ", span, " \u2192 ", .vc3_space(x$m), "\n", sep = "")
   if (!is.null(x$label)) {
     cat("  ", x$label, "\n", sep = "")
+  } else if (!is.null(x$history)) {
+    cat("  ", .vc3_rule_text(x), "\n", sep = "")
   } else {
     cat("  r(", x$vars, ") = ", .vc3_body_text(x$f) %||% "<funci\u00f3n>", "\n", sep = "")
   }

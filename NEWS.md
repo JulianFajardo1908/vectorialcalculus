@@ -1,5 +1,26 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Stage 2: differential operations and results
+
+* Chainable operations: `vc_partial()`, `vc_derivative()` (order 1 to 3, for
+  one-variable fields and curves), `vc_gradient()`, `vc_directional()`,
+  `vc_hessian()`, `vc_laplacian()`, `vc_jacobian()`, `vc_divergence()` and
+  `vc_curl()` (2D and 3D). Without `at` they return the derived object;
+  with `at` they return a `vc_result`.
+* Fields written as one expression are differentiated exactly with
+  `stats::D()` and each step is shown as a formula. Other functions use the
+  2.0 finite-difference engine, which switches to one-sided differences at
+  the border of a domain. Exact derivatives given by the user (`grad`,
+  `jacobian`, `d1`...) are used when there is no expression.
+* `vc_result` methods: `print()`, `summary()` (steps and 2.0 diagnostics),
+  `as.data.frame()`, `as_tibble()`, `vc_value()` and `vc_steps()`.
+  `vc_steps()` also lists the steps of a chain of operations on an object.
+* `at` accepts a point, a matrix or a data frame; several points give one
+  row each.
+* `vc_control()` now leaves `tol` and `rel_tol` as `NULL` (each operation's
+  default) and `warn = FALSE`, since results print the outcome of their
+  checks.
+
 ## Stage 1: objects, regions and vectors
 
 * New S3 objects: `vc_scalar_field()`, `vc_vector_field()`, `vc_curve()` and
