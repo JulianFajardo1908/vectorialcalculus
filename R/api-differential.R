@@ -108,9 +108,10 @@ NULL
 
 # Build the derived object (no 'at') or evaluate at points (with 'at').
 .vc3_apply <- function(x, at, ctl, op, label, pointwise, out_class, sym = NULL,
-                       m = NA_integer_, dims = NULL, names = NULL) {
+                       m = NA_integer_, dims = NULL, names = NULL, step = NULL) {
   args <- if (inherits(x, "vc_curve") || x$input != "vector") paste(x$vars, collapse = ", ") else "p"
-  step <- .vc3_op_step(label, args, sym)
+  rule <- step
+  step <- step %||% .vc3_op_step(label, args, sym)
   history <- c(x$history %||% .vc3_define_step(x), step)
   if (is.null(at)) {
     fn <- function(p) {
@@ -121,8 +122,15 @@ NULL
                  input = if (inherits(x, "vc_curve")) "coordinates" else x$input,
                  domain = x$domain, exact = sym, derivatives = list(), symbol = label,
                  history = history, parent = x, operation = op, dims = dims,
-                 components = names)
-    if (inherits(x, "vc_curve")) base$t_range <- x$t_range
+                 components = names, rule = rule)
+    if (inherits(x, "vc_curve")) {
+      if (out_class == "vc_curve") {
+        base$t_range <- x$t_range
+      } else {
+        I <- vc_interval(x$t_range[1], x$t_range[2])
+        base$domain <- list(type = "region", region = I, test = function(p) .vc3_inside(I, p))
+      }
+    }
     return(structure(base, class = c(out_class, "vc_object")))
   }
   pts <- .vc3_points(at, x$vars)

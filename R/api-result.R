@@ -34,6 +34,17 @@
 #' @name vc_result
 NULL
 
+# A result with no evaluation points (integrals, theorems, arc length).
+.vc3_value_result <- function(op, label, object, value, reliable, method, raw, steps,
+                              error = NULL, region_text = NULL, extra_class = NULL) {
+  r <- .vc3_result(op, label, object, NULL, list(value), isTRUE(reliable), method,
+                   list(raw), steps, TRUE)
+  r$error <- error
+  r$region_text <- region_text
+  if (!is.null(extra_class)) class(r) <- c(class(r)[1], extra_class, class(r)[-1])
+  r
+}
+
 .vc3_result <- function(op, label, object, points, values, reliable, methods, raw,
                         steps, single, names = NULL) {
   structure(list(operation = op, label = label, object = object, points = points,
@@ -47,6 +58,13 @@ NULL
   switch(method,
     symbolic = .vc3_txt("simb\u00f3lico (derivada exacta)", "symbolic (exact derivative)"),
     exact = .vc3_txt("exacto (derivada dada por el usuario)", "exact (derivative supplied by the user)"),
+    formula = .vc3_txt("f\u00f3rmula con derivadas exactas", "formula with exact derivatives"),
+    adaptive = .vc3_txt("cuadratura adaptativa (motor 2.0)", "adaptive quadrature (2.0 engine)"),
+    composed = .vc3_txt("integral de l\u00ednea sobre la frontera e integral doble del rotacional (motor 2.0)",
+                        "line integral on the boundary and double integral of the curl (2.0 engine)"),
+    evaluation = .vc3_txt("evaluaci\u00f3n directa", "direct evaluation"),
+    nested = .vc3_txt("regla de Simpson anidada con refinamiento (motor 2.0)",
+                      "nested Simpson rule with refinement (2.0 engine)"),
     central = .vc3_txt("diferencias finitas centrales (motor 2.0)", "central finite differences (2.0 engine)"),
     forward = .vc3_txt("diferencias finitas progresivas, por el borde del dominio (motor 2.0)",
                        "forward finite differences, at the domain border (2.0 engine)"),
@@ -63,7 +81,13 @@ NULL
 
 #' @export
 print.vc_result <- function(x, ...) {
-  if (x$single) {
+  if (is.null(x$points)) {
+    cat(x$label, "\n", sep = "")
+    if (!is.null(x$region_text)) cat("  ", x$region_text, "\n", sep = "")
+    cat("  ", .vc3_txt("valor:  ", "value:  "), .vc3_format_value(x$value), "\n", sep = "")
+    if (!is.null(x$error)) cat("  ", .vc3_txt("error estimado: ", "estimated error: "),
+                               format(signif(x$error, 3)), "\n", sep = "")
+  } else if (x$single) {
     p <- x$points[1, ]
     cat(x$label, .vc3_txt(" en ", " at "), .vc3_format_point(p), "\n", sep = "")
     v <- x$value
@@ -103,6 +127,17 @@ print.summary.vc_result <- function(x, ...) {
   print(r)
   cat("\n", .vc3_txt("Pasos:", "Steps:"), "\n", sep = "")
   for (i in seq_len(nrow(x$steps))) cat("  ", i, ". ", x$steps$description[i], "\n", sep = "")
+  if (is.null(r$points)) {
+    raw <- r$raw[[1]]
+    if (!is.null(raw)) {
+      cat("\n", .vc3_txt("Diagn\u00f3sticos del motor 2.0:", "2.0 engine diagnostics:"), "\n", sep = "")
+      keys <- intersect(c("estimate", "error_estimate", "error_indicator", "tolerance",
+                          "tolerance_met", "within_tolerance", "status", "difference"), names(raw))
+      for (k in keys) cat("  ", k, ": ", paste(format(raw[[k]]), collapse = ", "), "\n", sep = "")
+      if (!is.null(raw$note)) cat("  ", raw$note, "\n", sep = "")
+    }
+    return(invisible(x))
+  }
   numeric_points <- which(!vapply(r$raw, is.null, logical(1)))
   if (length(numeric_points)) {
     cat("\n", .vc3_txt("Diagn\u00f3sticos del motor 2.0:", "2.0 engine diagnostics:"), "\n", sep = "")
@@ -134,7 +169,7 @@ vc_value.default <- function(x, ...) x
 
 #' @export
 vc_value.vc_result <- function(x, ...) {
-  if (x$single) return(x$value)
+  if (x$single || is.null(x$points)) return(x$value)
   v1 <- x$values[[1]]
   if (is.matrix(v1)) return(x$values)
   if (length(v1) == 1L) return(vapply(x$values, function(v) unname(v), numeric(1)))
@@ -157,6 +192,12 @@ vc_value.vc_result <- function(x, ...) {
 #' @param row.names,optional Ignored; present for compatibility with the generic.
 #' @export
 as.data.frame.vc_result <- function(x, row.names = NULL, optional = FALSE, ...) {
+  if (is.null(x$points)) {
+    v <- x$value
+    out <- as.data.frame(as.list(if (length(v) == 1L) c(value = unname(v)) else v))
+    out$reliable <- all(x$reliable)
+    return(out)
+  }
   pts <- as.data.frame(x$points)
   vals <- do.call(rbind, lapply(x$values, function(v) as.vector(v)))
   colnames(vals) <- .vc3_flatten_names(x, x$values[[1]])

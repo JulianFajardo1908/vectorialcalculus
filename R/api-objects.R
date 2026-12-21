@@ -191,6 +191,7 @@ vc_surface <- function(s, u_range, v_range, input = c("auto", "coordinates", "ve
                         symbol = "s"),
                    class = c("vc_surface", "vc_object"))
   obj$m <- .vc3_probe(obj)
+  obj$exact <- .vc3_sym_check(.vc3_symbolic(s, sig), obj$m)
   if (!is.na(obj$m) && obj$m != 3L) {
     .vc3_stop("Una superficie debe devolver puntos de R^3 (3 valores); devuelve %d.",
               "A surface must return points of R^3 (3 values); it returns %d.", obj$m)
@@ -301,6 +302,7 @@ vc_surface <- function(s, u_range, v_range, input = c("auto", "coordinates", "ve
 .vc3_rule_text <- function(obj) {
   args <- if (obj$input == "vector") "p" else paste(obj$vars, collapse = ", ")
   lhs <- paste0(obj$symbol, "(", args, ")")
+  if (!is.null(obj$rule)) return(obj$rule)
   if (!is.null(obj$history)) {
     if (!is.null(obj$exact)) return(paste0(lhs, " = ", .vc3_sym_text(obj$exact)))
     return(paste0(lhs, .vc3_txt(" \u2248 aproximaci\u00f3n num\u00e9rica (motor 2.0)",
