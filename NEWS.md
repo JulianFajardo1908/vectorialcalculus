@@ -16,6 +16,6 @@
   `vc_boundary()` (plane regions and intervals for now).
 * Vectors: `vc_dot()`, `vc_cross()`, `vc_norm()`, `vc_unit()`, `vc_angle()`.
 * `vc_control()` groups tolerances, steps and sample sizes.
-* Messages in Spanish or English (`options(vectorialcalculus.lang = "es")`).
+* Messages are in English by default; `options(vectorialcalculus.lang = "es")` switches them to Spanish.
 * The 107 functions of 2.0 are no longer exported. They are the internal
   engine, renamed `.vc2_*`, and their mathematics and tests are unchanged.

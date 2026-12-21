@@ -21,7 +21,7 @@
 > r |> vc_evaluate(at = pi)
 > ```
 >
-> Messages are available in Spanish and English:
+> Messages are in English; for Spanish use
 > `options(vectorialcalculus.lang = "es")`.
 
 The reconstruction covers the core capabilities of all 47 original
