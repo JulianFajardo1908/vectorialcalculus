@@ -81,6 +81,7 @@ NULL
 
 .vc3_format_value <- function(v) {
   if (is.matrix(v)) return(NULL)
+  if (is.logical(v)) return(paste(ifelse(v, .vc3_txt("s\u00ed", "yes"), "no"), collapse = ", "))
   vals <- format(signif(unname(v), 7), trim = TRUE)
   if (length(v) == 1L) vals else paste0("(", paste(vals, collapse = ", "), ")")
 }

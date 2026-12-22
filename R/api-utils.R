@@ -218,7 +218,7 @@
 }
 
 .vc3_bound_text <- function(b) {
-  if (is.function(b)) .vc3_body_text(b) %||% "<funci\u00f3n>" else format(b)
+  if (is.function(b)) .vc3_body_text(b) %||% .vc3_txt("<funci\u00f3n>", "<function>") else format(b)
 }
 
 .vc3_tol <- function(x) 1e-10 * max(1, abs(x))

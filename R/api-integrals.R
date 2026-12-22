@@ -201,9 +201,9 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method
 # ---- surfaces ------------------------------------------------------------------
 
 .vc3_surface_jacobian <- function(s) {
-  if (is.null(s$exact)) return(NULL)
+  if (is.null(s$exact)) return(s$derivatives$jacobian)
   sym <- .vc3_sym_stack(list(.vc3_sym_d(s$exact, 1L), .vc3_sym_d(s$exact, 2L)))
-  if (is.null(sym)) return(NULL)
+  if (is.null(sym)) return(s$derivatives$jacobian)
   f <- .vc3_sym_fn(sym)
   function(p) matrix(f(p), 3L, 2L)
 }
@@ -214,7 +214,7 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method
               "To integrate over a surface, %s must be a field of (x, y, z).", x$symbol)
   }
   q <- .vc3_quad_args(ctl)
-  n <- ctl$n %||% 8L
+  n <- ctl$n %||% 16L
   res <- .vc2_surface_integral(function(p) S$fn(p), S$u_range, S$v_range,
                                f = function(v) x$fn(stats::setNames(v, x$vars)), type = "scalar",
                                jacobian = .vc3_surface_jacobian(S), h = ctl$h,
@@ -231,7 +231,8 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method
 
 .vc3_surface_text <- function(S) {
   args <- if (S$input == "vector") "p" else paste(S$vars, collapse = ", ")
-  paste0("s(", args, ") = ", .vc3_body_text(S$f) %||% "<funci\u00f3n>", ", ",
+  if (!is.null(S$rule)) return(S$rule)
+  paste0("s(", args, ") = ", .vc3_body_text(S$f) %||% .vc3_txt("<funci\u00f3n>", "<function>"), ", ",
          format(S$domain$region, plain = TRUE))
 }
 
@@ -329,5 +330,5 @@ vc_line_integral <- function(field, along, control = NULL, ...) {
 
 .vc3_rule_text_curve <- function(C) {
   if (!is.null(C$history)) return(.vc3_rule_text(C))
-  paste0(C$symbol, "(", C$vars, ") = ", .vc3_body_text(C$f) %||% "<funci\u00f3n>")
+  paste0(C$symbol, "(", C$vars, ") = ", .vc3_body_text(C$f) %||% .vc3_txt("<funci\u00f3n>", "<function>"))
 }

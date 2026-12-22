@@ -308,7 +308,7 @@ vc_surface <- function(s, u_range, v_range, input = c("auto", "coordinates", "ve
     return(paste0(lhs, .vc3_txt(" \u2248 aproximaci\u00f3n num\u00e9rica (motor 2.0)",
                                 " \u2248 numerical approximation (2.0 engine)")))
   }
-  paste0(lhs, " = ", .vc3_body_text(obj$f) %||% "<funci\u00f3n>")
+  paste0(lhs, " = ", .vc3_body_text(obj$f) %||% .vc3_txt("<funci\u00f3n>", "<function>"))
 }
 
 #' @export
@@ -344,7 +344,7 @@ print.vc_curve <- function(x, ...) {
   } else if (!is.null(x$history)) {
     cat("  ", .vc3_rule_text(x), "\n", sep = "")
   } else {
-    cat("  r(", x$vars, ") = ", .vc3_body_text(x$f) %||% "<funci\u00f3n>", "\n", sep = "")
+    cat("  r(", x$vars, ") = ", .vc3_body_text(x$f) %||% .vc3_txt("<funci\u00f3n>", "<function>"), "\n", sep = "")
   }
   if (!is.null(x$breaks)) {
     cat("  ", .vc3_txt("por tramos: ", "piecewise: "), length(x$breaks) - 1L,
@@ -361,6 +361,7 @@ print.vc_surface <- function(x, ...) {
   cat(.vc3_txt("Superficie ", "Surface "), "s: ", format(x$domain$region, plain = TRUE),
       " \u2192 ", .vc3_space(3L), "\n", sep = "")
   args <- if (x$input == "vector") "p" else paste(x$vars, collapse = ", ")
-  cat("  s(", args, ") = ", .vc3_body_text(x$f) %||% "<funci\u00f3n>", "\n", sep = "")
+  if (!is.null(x$rule)) cat("  ", x$rule, "\n", sep = "")
+  else cat("  s(", args, ") = ", .vc3_body_text(x$f) %||% .vc3_txt("<funci\u00f3n>", "<function>"), "\n", sep = "")
   invisible(x)
 }
