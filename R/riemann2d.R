@@ -160,7 +160,7 @@
     p <- plotly::add_trace(p,x=x,y=y,z=heights,type="mesh3d",inherit=FALSE,
       i=c(0,0,4,4,0,0,1,1,2,2,3,3),j=c(1,2,5,6,1,5,2,6,3,7,0,4),
       k=c(2,3,6,7,5,4,6,5,7,6,4,7),
-      color=if(z$value<0)"#c44736" else "#188367",opacity=.55,showlegend=FALSE,
+      facecolor=rep(if(z$value<0)"#c44736" else "#188367",12),flatshading=TRUE,opacity=.55,showlegend=FALSE,
       name=paste("Cell",k),text=paste(result$method,"signed contribution",format(z$contribution)))
   }
   plotly::layout(p,title=if(is.null(title))paste("Signed prisms:",result$method) else title,

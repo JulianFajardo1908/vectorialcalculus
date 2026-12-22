@@ -10,9 +10,14 @@
 #'   the origin).
 #' * Vector fields: arrows in the plane, cones in space.
 #' * Curves, surfaces and regions: their geometry (solids by their faces).
-#' * Results: the picture of the operation, using the plots of version 2.0
-#'   (Newton iterations, Riemann rectangles, critical points, integration
-#'   regions, theorems, ...). With `steps = TRUE` the operations that have a
+#' * Results: the picture of the operation (Newton iterations, Riemann
+#'   rectangles, critical points, integration regions, theorems, ...). Triple
+#'   integrals, work along a curve and Gauss' theorem have their own pictures;
+#'   the others reuse the version 2.0 drawings. Every plot gets the same finish:
+#'   title on the left with any caveat as a grey subtitle, legend at the side
+#'   with each entry once, equal axes that fill the panel and 3D boxes whose
+#'   proportions are compressed when one axis is much longer than the others.
+#'   With `steps = TRUE` the operations that have a
 #'   sequence (Newton, Riemann sums, secants, accumulation, stationary point
 #'   search, solids of revolution) are animated step by step.
 #'
@@ -75,7 +80,7 @@ utils::globalVariables(c("x", "y", "z", "xend", "yend", "mag"))
   if (!is.null(x$parent) && inherits(x$parent, "vc_curve") && all(is.finite(x$parent$t_range))) {
     lim <- x$parent$t_range
   }
-  if (!is.finite(lim[1]) && !is.finite(lim[2])) lim <- c(-5, 5)
+  if (!is.finite(lim[1]) && !is.finite(lim[2])) lim <- c(-3, 3)
   if (!is.finite(lim[1])) lim[1] <- lim[2] - 10
   if (!is.finite(lim[2])) lim[2] <- lim[1] + 10
   lim
@@ -121,6 +126,11 @@ utils::globalVariables(c("x", "y", "z", "xend", "yend", "mag"))
 #' @export
 plot.vc_scalar_field <- function(x, y = NULL, region = NULL, type = c("surface", "contour", "heatmap"),
                                  n = NULL, color = .vc3_pal[["main"]], opacity = 0.9, ...) {
+  .vc3_finish(.vc3_draw_scalar_field(x, region = region, type = type, n = n, color = color, opacity = opacity))
+}
+
+.vc3_draw_scalar_field <- function(x, y = NULL, region = NULL, type = c("surface", "contour", "heatmap"),
+                                   n = NULL, color = .vc3_pal[["main"]], opacity = 0.9, ...) {
   .vc3_need_plotly()
   type <- match.arg(type)
   f <- .vc3_safe(x$fn)
@@ -162,8 +172,12 @@ plot.vc_scalar_field <- function(x, y = NULL, region = NULL, type = c("surface",
 
 #' @export
 plot.vc_taylor <- function(x, y = NULL, region = NULL, n = NULL, ...) {
+  .vc3_finish(.vc3_draw_taylor(x, region = region, n = n, ...))
+}
+
+.vc3_draw_taylor <- function(x, y = NULL, region = NULL, n = NULL, ...) {
   .vc3_need_plotly()
-  if (x$n != 1L) return(NextMethod())
+  if (x$n != 1L) return(.vc3_draw_scalar_field(x, region = region, n = n))
   lim <- if (is.null(region)) x$center[[1]] + c(-2, 2) else .vc3_window1(x, region)
   xs <- seq(lim[1], lim[2], length.out = n %||% 401L)
   f <- .vc3_safe(x$parent$fn)
@@ -194,6 +208,10 @@ plot.vc_taylor <- function(x, y = NULL, region = NULL, n = NULL, ...) {
 #' @rdname vc_plot
 #' @export
 plot.vc_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .vc3_pal[["main"]], ...) {
+  .vc3_finish(.vc3_draw_vector_field(x, region = region, n = n, color = color))
+}
+
+.vc3_draw_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .vc3_pal[["main"]], ...) {
   .vc3_need_plotly()
   m <- .vc3_square(x, "plot()")
   title <- .vc3_rule_text(x)
@@ -250,6 +268,10 @@ plot.vc_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .
 #' @rdname vc_plot
 #' @export
 plot.vc_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal[["main"]], ...) {
+  .vc3_finish(.vc3_draw_curve(x, region = region, n = n, color = color))
+}
+
+.vc3_draw_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal[["main"]], ...) {
   .vc3_need_plotly()
   .vc3_require_curve(x, "plot()")
   S <- .vc3_curve_points(x, n, if (is.numeric(region)) region else NULL)
@@ -282,8 +304,9 @@ plot.vc_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal
   list(x = X, y = Y, z = Z)
 }
 
-.vc3_add_patch <- function(p, G, color, opacity, name, showscale = FALSE) {
+.vc3_add_patch <- function(p, G, color, opacity, name, showscale = FALSE, legend = TRUE) {
   plotly::add_trace(p, x = G$x, y = G$y, z = G$z, type = "surface", opacity = opacity, name = name,
+                    showlegend = legend, legendgroup = name,
                     showscale = showscale, colorscale = list(c(0, color), c(1, color)),
                     surfacecolor = matrix(0, nrow(G$z), ncol(G$z)), hoverinfo = "x+y+z+name",
                     inherit = FALSE)
@@ -292,6 +315,10 @@ plot.vc_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal
 #' @rdname vc_plot
 #' @export
 plot.vc_surface <- function(x, y = NULL, n = 40L, color = NULL, opacity = 0.85, ...) {
+  .vc3_finish(.vc3_draw_surface(x, n = n, color = color, opacity = opacity))
+}
+
+.vc3_draw_surface <- function(x, y = NULL, n = 40L, color = NULL, opacity = 0.85, ...) {
   .vc3_need_plotly()
   G <- .vc3_param_grid(function(p) x$fn(p), x$u_range, x$v_range, n, n)
   title <- x$rule %||% .vc3_surface_text(x)
@@ -305,6 +332,10 @@ plot.vc_surface <- function(x, y = NULL, n = 40L, color = NULL, opacity = 0.85, 
 #' @rdname vc_plot
 #' @export
 plot.vc_region <- function(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opacity = 0.35, ...) {
+  .vc3_finish(.vc3_draw_region(x, n = n, color = color, opacity = opacity))
+}
+
+.vc3_draw_region <- function(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opacity = 0.35, ...) {
   .vc3_need_plotly()
   title <- format(x, plain = TRUE)
   if (x$dim == 1L) {
@@ -323,7 +354,15 @@ plot.vc_region <- function(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opa
                           yaxis = list(title = "y", scaleanchor = "x")))
   }
   p <- plotly::plot_ly()
-  for (G in .vc3_solid_faces(x, n)) p <- .vc3_add_patch(p, G, color, opacity, title)
+  faces <- .vc3_solid_faces(x, n)
+  for (i in seq_along(faces)) p <- .vc3_add_patch(p, faces[[i]], color, opacity, title, legend = FALSE)
+  edge <- function(G, a) {
+    rows <- list(G[[a]][1, ], G[[a]][nrow(G[[a]]), ], G[[a]][, 1], G[[a]][, ncol(G[[a]])])
+    unlist(lapply(rows, function(v) c(v, NA)))
+  }
+  ex <- unlist(lapply(faces, edge, "x")); ey <- unlist(lapply(faces, edge, "y")); ez <- unlist(lapply(faces, edge, "z"))
+  p <- plotly::add_trace(p, x = ex, y = ey, z = ez, type = "scatter3d", mode = "lines", showlegend = FALSE,
+                         line = list(color = color, width = 3), hoverinfo = "skip", inherit = FALSE)
   .vc3_axes3(p, title)
 }
 
@@ -397,9 +436,11 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   raw <- if (length(x$raw)) x$raw[[1]] else NULL
   type <- if (is.list(raw)) raw$type %||% "" else ""
   f1 <- function(z) obj$fn(z)
+  native <- .vc3_plot_native(x, raw, type)
+  if (!is.null(native)) return(.vc3_finish(native))
   out <- switch(type,
     newton = .vc2_plot_newton(raw, f1, animate = steps, ...),
-    newton_system = if (obj$n == 2L) .vc2_plot_newton_system(raw, .vc3_fv(obj), ...),
+    newton_system = if (obj$n == 2L) .vc2_plot_newton_system(raw, .vc3_fv(obj), animate = steps, ...),
     critical_points = .vc2_plot_critical_points(raw, f1, ...),
     stationary_points = if (obj$n == 2L) .vc2_plot_stationary(raw, .vc3_fv(obj), animate = steps, ...),
     concavity = .vc2_plot_concavity(raw, f1, ...),
@@ -422,10 +463,175 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
     spherical_integral = .vc2_plot_spherical_integral(raw, ...),
     line_integral = .vc2_plot_line_integral(raw, ...),
     gauss = .vc2_plot_gauss(raw, ...),
-    revolution = .vc2_plot_revolution(raw, f1, x$inner_fn, animate = steps, ...),
+    revolution = plotly::layout(.vc2_plot_revolution(raw, f1, x$inner_fn, animate = steps, ...),
+                                title = paste0("V = ", .vc3_num(x$value[[1]]), " (", raw$method %||% "", ")")),
     NULL)
-  if (!is.null(out)) return(out)
-  .vc3_plot_fallback(x)
+  if (!is.null(out)) return(.vc3_finish(out))
+  .vc3_finish(.vc3_plot_fallback(x))
+}
+
+# Native pictures for results whose 2.0 plot is hard to read.
+.vc3_plot_native <- function(x, raw, type) {
+  if (type %in% c("triple_integral", "cylindrical_integral", "spherical_integral") ||
+      (identical(x$operation, "integral") && inherits(x$domain, "vc_region") && x$domain$dim == 3L)) {
+    if (!inherits(x$domain, "vc_region")) return(NULL)
+    p <- .vc3_draw_region(x$domain, opacity = 0.45)
+    return(plotly::layout(p, title = paste0(x$label, " \u2248 ", .vc3_num(x$value))))
+  }
+  if (type == "line_integral" && identical(raw$kind, "work") && inherits(x$curve, "vc_curve")) {
+    return(.vc3_plot_work(x))
+  }
+  if (type == "gauss" && inherits(x$geometry, "vc_cuboid")) return(.vc3_plot_gauss(x, raw))
+  NULL
+}
+
+
+.vc3_plot_work <- function(x) {
+  C <- x$curve
+  F <- x$object
+  p <- .vc3_draw_curve(C)
+  S <- .vc3_curve_points(C, 25L)
+  P <- S$P[-nrow(S$P), , drop = FALSE]
+  Fs <- .vc3_safe(F$fn)
+  V <- t(vapply(seq_len(nrow(P)), function(i) {
+    v <- Fs(P[i, ]); if (length(v) == ncol(P)) v else rep(NA_real_, ncol(P))
+  }, numeric(ncol(P))))
+  ok <- stats::complete.cases(V) & stats::complete.cases(P)
+  P <- P[ok, , drop = FALSE]; V <- V[ok, , drop = FALSE]
+  diam <- max(apply(S$P, 2, function(z) diff(range(z, na.rm = TRUE))))
+  mag <- sqrt(rowSums(V^2))
+  scale <- if (any(mag > 0)) 0.18 * diam / max(mag) else 1
+  name <- paste0(F$symbol, .vc3_txt(" sobre C", " on C"))
+  if (ncol(P) == 2L) {
+    a <- .vc3_arrows2(P, V, scale)
+    p <- plotly::add_trace(p, x = a$x, y = a$y, type = "scatter", mode = "lines", name = name,
+                           line = list(color = .vc3_pal[["accent"]], width = 2), hoverinfo = "skip",
+                           inherit = FALSE)
+  } else {
+    E <- P + V * scale
+    p <- plotly::add_trace(p, x = as.vector(rbind(P[, 1], E[, 1], NA)), y = as.vector(rbind(P[, 2], E[, 2], NA)),
+                           z = as.vector(rbind(P[, 3], E[, 3], NA)), type = "scatter3d", mode = "lines",
+                           name = name, line = list(color = .vc3_pal[["accent"]], width = 4), inherit = FALSE)
+  }
+  plotly::layout(p, title = paste0(x$label, " = ", .vc3_num(x$value)))
+}
+
+.vc3_plot_gauss <- function(x, raw) {
+  R <- x$geometry
+  p <- .vc3_draw_region(R, opacity = 0.18)
+  r <- list(R$xlim, R$ylim, R$zlim)
+  center <- vapply(r, mean, numeric(1))
+  A <- matrix(rep(center, each = 6), 6, 3)
+  for (axis in 1:3) A[2 * axis + c(-1, 0), axis] <- r[[axis]]
+  len <- 0.35 * min(vapply(r, diff, numeric(1)))
+  E <- A + len * raw$normals
+  flux <- unlist(raw$face_flux)
+  p <- plotly::add_trace(p, x = as.vector(rbind(A[, 1], E[, 1], NA)), y = as.vector(rbind(A[, 2], E[, 2], NA)),
+                         z = as.vector(rbind(A[, 3], E[, 3], NA)), type = "scatter3d", mode = "lines",
+                         name = .vc3_txt("normales exteriores", "outward normals"),
+                         line = list(color = .vc3_pal[["accent"]], width = 5), hoverinfo = "skip", inherit = FALSE)
+  p <- plotly::add_trace(p, x = E[, 1], y = E[, 2], z = E[, 3], type = "scatter3d", mode = "markers",
+                         marker = list(color = .vc3_pal[["accent"]], size = 4, symbol = "diamond"),
+                         text = paste0(names(raw$face_flux), ": ", .vc3_txt("flujo = ", "flux = "), format(signif(flux, 6))),
+                         hoverinfo = "text", showlegend = FALSE, inherit = FALSE)
+  lab <- x$side_labels %||% c("flux", "div")
+  plotly::layout(p, title = paste0(lab[1], " = ", format(signif(raw$outward_flux, 6)), "<br>",
+                                   lab[2], " = ", format(signif(raw$volume_divergence, 6))))
+}
+
+# Common finish for every plot: readable title and subtitle, legend at the
+# side, no repeated legend entries, equal axes that fill the panel and a 3D
+# box that is not stretched. Only layout and legend settings change.
+.vc3_finish <- function(p) {
+  force(p)
+  b <- tryCatch(suppressWarnings(plotly::plotly_build(p)), error = function(e) NULL)
+  if (is.null(b)) return(p)
+  L <- b$x$layout
+  tt <- L$title
+  txt <- if (is.list(tt)) tt$text else tt
+  has_sub <- FALSE
+  if (is.character(txt) && length(txt) == 1L && nzchar(txt)) {
+    parts <- strsplit(txt, "<br>", fixed = TRUE)[[1]]
+    main <- gsub("<[^>]+>", "", parts[1])
+    sub <- gsub("<[^>]+>", "", paste(parts[-1], collapse = " "))
+    if (nchar(main) > 70L) {
+      w <- strwrap(main, width = 70L)
+      main <- w[1]
+      sub <- trimws(paste(c(w[-1], sub), collapse = " "))
+    }
+    b$x$layout$title <- list(text = main, x = 0.02, xanchor = "left", xref = "paper",
+                             y = 0.98, yanchor = "top", yref = "container", font = list(size = 16))
+    if (nzchar(sub)) {
+      has_sub <- TRUE
+      ann <- list(text = .vc3_wrap(sub, 100L), x = 0, xref = "paper", xanchor = "left", y = 1,
+                  yref = "paper", yanchor = "bottom", yshift = 10, showarrow = FALSE, align = "left",
+                  font = list(size = 12, color = "#666666"))
+      b$x$layout$annotations <- c(b$x$layout$annotations %||% list(), list(ann))
+    }
+  }
+  mar <- L$margin %||% list()
+  mar$t <- if (has_sub) 85 else 60
+  if (!is.null(mar$b) && mar$b > 80) mar$b <- 70
+  b$x$layout$margin <- mar
+  lg <- L$legend %||% list()
+  if (identical(lg$orientation, "h") && is.numeric(lg$y) && (lg$y > 1 || lg$y < 0)) lg <- list()
+  b$x$layout$legend <- utils::modifyList(lg, list(font = list(size = 11), bgcolor = "rgba(255,255,255,0.7)"))
+  b$x$layout$font <- utils::modifyList(list(family = "Arial, sans-serif", color = "#2b2b2b"), L$font %||% list())
+  seen <- character(0)
+  for (i in seq_along(b$x$data)) {
+    tr <- b$x$data[[i]]
+    nm <- tr$name
+    if (is.null(nm) || !nzchar(nm)) {
+      b$x$data[[i]]$showlegend <- FALSE
+      next
+    }
+    if (!isFALSE(tr$showlegend) && nm %in% seen && is.null(tr$legendgroup)) b$x$data[[i]]$showlegend <- FALSE
+    seen <- c(seen, nm)
+  }
+  for (ax in grep("^yaxis[0-9]*$", names(L), value = TRUE)) {
+    if (identical(L[[ax]]$scaleanchor, "x")) {
+      b$x$layout[[ax]]$constrain <- "domain"
+      b$x$layout$xaxis$constrain <- "domain"
+    }
+  }
+  if (length(b$x$layout$sliders)) {
+    for (k in seq_along(b$x$layout$sliders)) {
+      b$x$layout$sliders[[k]]$currentvalue$font <- list(color = "#444444", size = 12)
+    }
+  }
+  for (sc in grep("^scene[0-9]*$", names(L), value = TRUE)) {
+    b$x$layout[[sc]] <- .vc3_scene_aspect(b$x$layout[[sc]], b$x$data, sc)
+  }
+  b
+}
+
+.vc3_wrap <- function(s, width) {
+  if (nchar(s) <= width) return(s)
+  paste(strwrap(s, width = width), collapse = "<br>")
+}
+
+# aspectmode "data" keeps true proportions; when one axis is far longer than
+# the others the box becomes a needle, so the ratio is compressed instead.
+.vc3_scene_aspect <- function(scene, data, id) {
+  if (!identical(scene$aspectmode %||% "data", "data")) return(scene)
+  rng <- list(x = numeric(0), y = numeric(0), z = numeric(0))
+  for (tr in data) {
+    if (!identical(tr$scene %||% "scene", id)) next
+    for (a in names(rng)) {
+      v <- suppressWarnings(as.numeric(unlist(tr[[a]])))
+      rng[[a]] <- c(rng[[a]], v[is.finite(v)])
+    }
+  }
+  if (any(lengths(rng) == 0L)) return(scene)
+  d <- vapply(rng, function(v) diff(range(v)), numeric(1))
+  if (any(d <= 0) || max(d) / min(d) <= 2.5) {
+    scene$aspectmode <- "data"
+    return(scene)
+  }
+  r <- pmax((d / max(d))^0.35, 0.3)
+  scene$aspectmode <- "manual"
+  scene$aspectratio <- list(x = r[["x"]], y = r[["y"]], z = r[["z"]])
+  scene
 }
 
 .vc3_riemann2d_last <- function(x) {
@@ -451,7 +657,7 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   obj <- x$object
   geo <- x$surface %||% x$curve %||% x$geometry
   if (inherits(x, "vc_osculating")) {
-    p <- plot(obj)
+    p <- .vc3_draw_curve(obj)
     return(vc_add_curve(p, x$circle, color = .vc3_pal[["accent"]], name = .vc3_txt("c\u00edrculo osculador", "osculating circle")) |>
              vc_add_point(x$value[-1], label = .vc3_txt("centro", "center")))
   }
@@ -481,8 +687,16 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   if (inherits(obj, "vc_scalar_field") && obj$n == 2L) {
     pts <- x$points
     region <- if (!is.null(pts)) {
-      c0 <- colMeans(pts); half <- max(1, apply(pts, 2, function(z) diff(range(z))))
-      vc_rectangle(c0[1] + c(-1.5, 1.5) * half, c0[2] + c(-1.5, 1.5) * half)
+      tips <- pts
+      if (x$operation %in% c("gradient", "directional")) {
+        tips <- rbind(pts, do.call(rbind, lapply(seq_len(nrow(pts)), function(i) {
+          g <- x$values[[i]]
+          if (is.numeric(g) && length(g) == 2L) pts[i, ] + g else pts[i, ]
+        })))
+      }
+      c0 <- colMeans(apply(tips, 2, range))
+      half <- max(1, apply(tips, 2, function(z) diff(range(z))) / 2)
+      vc_rectangle(c0[1] + c(-1.3, 1.3) * half, c0[2] + c(-1.3, 1.3) * half)
     }
     p <- plot(obj, region = region, type = "contour")
   } else if (inherits(obj, "vc_scalar_field") && obj$n == 1L && !is.null(x$points)) {
@@ -560,9 +774,16 @@ vc_add_point <- function(p, at, label = NULL, color = "#222222", name = NULL) {
                              textposition = "top center", name = name, marker = list(color = color, size = 5),
                              inherit = FALSE))
   }
-  plotly::add_trace(p, x = q[1], y = q[2], type = "scatter", mode = if (is.null(label)) "markers" else "markers+text",
-                    text = label, textposition = "top center", name = name,
-                    marker = list(color = color, size = 10), inherit = FALSE)
+  p <- plotly::add_trace(p, x = q[1], y = q[2], type = "scatter", mode = "markers", name = name,
+                         text = label %||% name, hoverinfo = "x+y+text",
+                         marker = list(color = color, size = 10, line = list(color = "white", width = 1.5)),
+                         inherit = FALSE)
+  if (is.null(label)) return(p)
+  b <- plotly::plotly_build(p)
+  ann <- list(x = q[1], y = q[2], xref = "x", yref = "y", text = label, showarrow = FALSE, yshift = 16,
+              bgcolor = "rgba(255,255,255,0.85)", borderpad = 2, font = list(size = 12, color = color))
+  b$x$layout$annotations <- c(b$x$layout$annotations %||% list(), list(ann))
+  b
 }
 
 #' @rdname vc_layers

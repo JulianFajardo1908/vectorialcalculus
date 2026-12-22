@@ -37,8 +37,11 @@ test_that("regions and solids", {
                  vc_solid(vc_region_x(c(0, 1), 0, \(x) x), 0, \(x, y) x + y),
                  vc_solid_cylindrical(vc_region_polar(c(0, 2 * pi), 0, 1), 0, \(r, t) 1 - r),
                  vc_solid_spherical(rho_inner = 0.5, rho_outer = 1, phi = c(0, pi / 2)))
-  for (R in solids) expect_true(all(types(plot(R)) == "surface"))
-  expect_length(types(plot(solids[[4]])), 2L)        # outer and inner shells
+  for (R in solids) {
+    tp <- types(plot(R))
+    expect_true(all(tp %in% c("surface", "scatter3d")) && sum(tp == "scatter3d") == 1L)  # faces + edges
+  }
+  expect_equal(sum(types(plot(solids[[4]])) == "surface"), 2L)        # outer and inner shells
 })
 
 test_that("results reuse the 2.0 plots, with steps", {

@@ -68,9 +68,14 @@ with \code{htmlwidgets::saveWidget()}.
 the origin).
 \item Vector fields: arrows in the plane, cones in space.
 \item Curves, surfaces and regions: their geometry (solids by their faces).
-\item Results: the picture of the operation, using the plots of version 2.0
-(Newton iterations, Riemann rectangles, critical points, integration
-regions, theorems, ...). With \code{steps = TRUE} the operations that have a
+\item Results: the picture of the operation (Newton iterations, Riemann
+rectangles, critical points, integration regions, theorems, ...). Triple
+integrals, work along a curve and Gauss' theorem have their own pictures;
+the others reuse the version 2.0 drawings. Every plot gets the same finish:
+title on the left with any caveat as a grey subtitle, legend at the side
+with each entry once, equal axes that fill the panel and 3D boxes whose
+proportions are compressed when one axis is much longer than the others.
+With \code{steps = TRUE} the operations that have a
 sequence (Newton, Riemann sums, secants, accumulation, stationary point
 search, solids of revolution) are animated step by step.
 }

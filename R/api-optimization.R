@@ -61,6 +61,9 @@ NULL
 #' @rdname vc_optimization
 #' @export
 vc_newton <- function(x, at, control = NULL, ...) {
+  if (missing(at)) {
+    .vc3_stop("Falta 'at': el punto inicial de Newton.", "Missing 'at': the starting point for Newton.")
+  }
   x <- .vc3_as_field(x)
   ctl <- .vc3_control(control)
   tol <- ctl$tol %||% 1e-8
@@ -282,6 +285,9 @@ vc_concavity <- function(f, region, control = NULL, ...) {
 #' @rdname vc_optimization
 #' @export
 vc_lagrange <- function(f, g, at, assume_c2 = NULL, control = NULL, ...) {
+  if (missing(at)) {
+    .vc3_stop("Falta 'at': el punto candidato que se va a evaluar.", "Missing 'at': the candidate point to assess.")
+  }
   x <- .vc3_as_field(f)
   .vc3_require(x, "vc_scalar_field", "vc_lagrange()")
   G <- .vc3_constraint_fn(g, x$vars)

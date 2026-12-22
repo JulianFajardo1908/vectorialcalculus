@@ -1,5 +1,23 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Plot review
+
+* Every `plot()` gets the same finish: title on the left with the caveat as
+  a grey subtitle (no longer overlapping the legend), legend at the side
+  with each entry once, equal axes that fill the panel, and 3D boxes that
+  are not stretched into needles.
+* New pictures for triple integrals in any coordinates (the solid), work
+  along a curve (the field drawn on the curve) and Gauss' theorem (the box
+  with its outward normals and face fluxes). Volumes of revolution show
+  `V = ...` in the title.
+* Point labels have a white background; the gradient arrow stays in view;
+  solids are drawn with their edges; double Riemann prisms are colored by
+  sign (the 2.0 plot mapped them to a random palette and warned).
+* The default window for one-variable fields is [-3, 3].
+* Derivatives stop with a clear error where the function is not defined
+  (for example `log(x)` at `-1`); missing `at` in `vc_newton()` and
+  `vc_lagrange()` gives a clear error.
+
 ## Stage 7: migration and documentation
 
 * The 47 names of version 1.0.5 (`gradient_scalar()`, `arc_length3d()`,

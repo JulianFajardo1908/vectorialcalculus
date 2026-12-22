@@ -38,11 +38,24 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
 - Stage 6: plot() methods (plotly, editable) for every object, region,
   solid and result; results dispatch on the 2.0 engine result type to the
   2.0 plots, steps = TRUE animates; vc_add_* layers, vc_theme, autoplot.
-  The 2.0 riemann2d palette warning (RColorBrewer, < 3 levels) remains.
+  The 2.0 riemann2d palette warning was fixed in the plot review below.
 - Stage 7: 47 deprecated 1.0.5 wrappers (R/api-legacy.R), new README
   (2.0 README archived in development/README-2.0.md), vignettes
   differential-calculus, integral-calculus, vector-calculus; exact Newton
   path for vc_critical_points on expressions.
+- Plot review (2026-12-22, automated): 55 example plots rendered headless and
+  inspected. Fixes, graphics only (no engine math touched): common finish
+  (.vc3_finish) with left title and grey caveat subtitle, side legend
+  without duplicates, constrain = "domain" on equal axes, compressed 3D
+  aspect when one axis dominates; own pictures for triple/cylindrical/
+  spherical integrals (the solid), work along a curve (field arrows) and
+  Gauss (box + outward normals); readable point labels; gradient arrow kept
+  in view; region solids with edges; the 2.0 riemann2d prism colors fixed
+  (facecolor instead of a palette mapping, which also removes the
+  RColorBrewer warning). Default 1D window now [-3, 3]. Derivatives now stop
+  where the function itself is not finite (exact derivatives ignored that).
+  Gallery: https://claude.ai/artifact/8y2FFdqVLZHPzP7uQxMSM1 (human visual
+  review still pending).
 - Pending before CRAN (needs the maintainer): version number (3.0.0),
   the one consolidated human review (plots included), R CMD check on
   Windows/macOS and R 4.1, the fate of the 2.0.0 CRAN submission, and

@@ -163,8 +163,10 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method
              if (!is.null(jac)) paste0(.vc3_txt("Cambio de variables: ", "Change of variables: "), jac),
              paste0(label, " = ", format(signif(res$estimate, 7))))
   method <- if (R$kind == "interval") (method %||% "adaptive") else "nested"
-  .vc3_value_result("integral", label, x, res$estimate, isTRUE(res$tolerance_met), method, res,
-                    steps, error = res$error_estimate, region_text = format(R))
+  r <- .vc3_value_result("integral", label, x, res$estimate, isTRUE(res$tolerance_met), method, res,
+                         steps, error = res$error_estimate, region_text = format(R))
+  r$domain <- R
+  r
 }
 
 .vc3_integral_compare <- function(x, R, methods, ctl) {
