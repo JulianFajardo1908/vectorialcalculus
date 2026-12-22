@@ -53,7 +53,7 @@ test_that("plots share a clean finish: title, legend, axes", {
   nw <- fin(plot(vc_newton(\(x) x^2 - 2, at = 3)))
   expect_equal(nw$layout$title$xanchor, "left")
   expect_false(grepl("<br>", nw$layout$title$text, fixed = TRUE))   # subtitle moved out of the title
-  expect_true(any(vapply(nw$layout$annotations, function(a) grepl("not a mathematical guarantee", a$text), logical(1))))
+  expect_true(any(vapply(nw$layout$annotations, function(a) grepl("not a proof", a$text), logical(1))))
   expect_null(nw$layout$legend$orientation)                         # legend at the side, not over the title
   ct <- fin(plot(vc_scalar_field(\(x, y) x * y), type = "contour"))
   expect_equal(ct$layout$xaxis$constrain, "domain")
@@ -101,4 +101,29 @@ test_that("labels of points are readable and layers still work after the finish"
   expect_length(a, 1L)
   expect_match(a[[1]]$bgcolor, "rgba")
   expect_equal(fin(plotly::layout(p, title = "mine"))$layout$title, "mine")
+})
+
+test_that("one-variable teaching plots are single, labelled panels", {
+  local_lang("en")
+  nw <- vc_newton(\(x) x^2 - 2, at = 3)
+  b <- fin(plot(nw))
+  expect_null(b$layout$xaxis2)                                        # one panel, no residual subplot
+  tan <- Filter(function(tr) identical(tr$name, "tangent down to the axis"), b$data)[[1]]
+  expect_equal(tan$x[2], nw$raw[[1]]$iterations$x[2])                 # tangent from x0 lands on x1
+  expect_equal(tan$y[2], 0)
+  expect_match(b$layout$title$text, "1.414214")
+  expect_true(length(fin(plot(nw, steps = TRUE))$frames) >= 5L)
+  lb <- fin(plot(vc_limit(\(x) sin(x) / x, at = 0)))
+  hole <- Filter(function(tr) identical(tr$name, "limit value (not f(a))"), lb$data)[[1]]
+  expect_equal(c(hole$x, hole$y), c(0, 1), tolerance = 1e-6)
+  sd <- fin(plot(vc_limit(\(x) abs(x) / x, at = 0)))
+  expect_match(sd$layout$title$text, "differ")
+  cb <- fin(plot(vc_concavity(\(x) x^3 - 3 * x, vc_interval(-2, 2))))
+  nm <- vapply(Filter(function(tr) !isFALSE(tr$showlegend), cb$data), function(tr) tr$name, "")
+  expect_setequal(nm, c("concave down", "concave up", "inflection point"))
+  kb <- fin(plot(vc_critical_points(\(x) x^3 - 3 * x, vc_interval(-2, 2))))
+  labs <- vapply(kb$layout$annotations, function(a) a$text, "")
+  expect_true(all(c("maximum (-1)", "minimum (1)") %in% labs))
+  local_lang("es")
+  expect_match(fin(plot(nw))$layout$title$text, "pasos")
 })

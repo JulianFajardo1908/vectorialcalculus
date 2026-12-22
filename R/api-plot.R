@@ -436,7 +436,7 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   raw <- if (length(x$raw)) x$raw[[1]] else NULL
   type <- if (is.list(raw)) raw$type %||% "" else ""
   f1 <- function(z) obj$fn(z)
-  native <- .vc3_plot_native(x, raw, type)
+  native <- .vc3_plot_native(x, raw, type, steps)
   if (!is.null(native)) return(.vc3_finish(native))
   out <- switch(type,
     newton = .vc2_plot_newton(raw, f1, animate = steps, ...),
@@ -471,7 +471,7 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
 }
 
 # Native pictures for results whose 2.0 plot is hard to read.
-.vc3_plot_native <- function(x, raw, type) {
+.vc3_plot_native <- function(x, raw, type, steps = FALSE) {
   if (type %in% c("triple_integral", "cylindrical_integral", "spherical_integral") ||
       (identical(x$operation, "integral") && inherits(x$domain, "vc_region") && x$domain$dim == 3L)) {
     if (!inherits(x$domain, "vc_region")) return(NULL)
@@ -482,7 +482,194 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
     return(.vc3_plot_work(x))
   }
   if (type == "gauss" && inherits(x$geometry, "vc_cuboid")) return(.vc3_plot_gauss(x, raw))
+  obj <- x$object
+  one <- inherits(obj, "vc_scalar_field") && obj$n == 1L
+  if (one && type == "newton") return(.vc3_plot_newton1(x, raw, steps))
+  if (one && type == "limit") return(.vc3_plot_limit(x, raw))
+  if (one && type == "concavity") return(.vc3_plot_concavity(x, raw))
+  if (one && type == "critical_points") return(.vc3_plot_critical1(x, raw))
   NULL
+}
+
+.vc3_caveat <- function(es, en) paste0("<br>", .vc3_txt(es, en))
+
+.vc3_curve1 <- function(obj, lim, n = 401L, drop = NULL) {
+  xs <- seq(lim[1], lim[2], length.out = n)
+  if (!is.null(drop)) xs <- xs[abs(xs - drop) > 1e-12]
+  f <- .vc3_safe(obj$fn)
+  list(x = xs, y = vapply(xs, function(z) f(z), numeric(1)))
+}
+
+.vc3_base1 <- function(obj, lim, drop = NULL, name = NULL) {
+  S <- .vc3_curve1(obj, lim, drop = drop)
+  p <- plotly::plot_ly(x = S$x, y = S$y, type = "scatter", mode = "lines", name = name %||% .vc3_rule_text(obj),
+                       line = list(color = .vc3_pal[["main"]], width = 3), hoverinfo = "x+y")
+  plotly::layout(p, xaxis = list(title = obj$vars, zeroline = TRUE), yaxis = list(title = obj$symbol, zeroline = TRUE))
+}
+
+# Newton in one variable: each step is the tangent line followed down to the
+# x axis, then up to the curve again.
+.vc3_plot_newton1 <- function(x, raw, steps = FALSE) {
+  obj <- x$object
+  it <- raw$iterations
+  xs <- it$x; fx <- it$fx
+  k <- length(xs)
+  span <- range(c(xs, raw$estimate))
+  pad <- max(0.25 * diff(span), 0.5)
+  p <- .vc3_base1(obj, span + c(-pad, pad))
+  seg <- function(i) {
+    # tangent from (x_i, f_i) to (x_{i+1}, 0), then vertical up to the curve
+    list(tx = c(xs[i], xs[i + 1], NA), ty = c(fx[i], 0, NA),
+         vx = c(xs[i + 1], xs[i + 1], NA), vy = c(0, fx[i + 1], NA))
+  }
+  lab <- paste0("x", seq_len(k) - 1L)
+  far <- c(TRUE, abs(diff(xs)) > 0.04 * diff(span + c(-pad, pad)))
+  lab[!far | seq_len(k) > 4L] <- ""
+  hov <- sprintf("x%d = %.8g<br>f(x%d) = %.3g", seq_len(k) - 1L, xs, seq_len(k) - 1L, fx)
+  tan_name <- .vc3_txt("tangente hasta el eje", "tangent down to the axis")
+  it_name <- .vc3_txt("iteraciones", "iterates")
+  if (steps && k > 1L) {
+    d <- do.call(rbind, lapply(seq_len(k - 1L), function(j) {
+      S <- lapply(seq_len(j), seg)
+      data.frame(tx = unlist(lapply(S, `[[`, "tx")), ty = unlist(lapply(S, `[[`, "ty")),
+                 vx = unlist(lapply(S, `[[`, "vx")), vy = unlist(lapply(S, `[[`, "vy")), frame = j)
+    }))
+    pts <- do.call(rbind, lapply(seq_len(k - 1L), function(j)
+      data.frame(x = xs[seq_len(j + 1L)], y = fx[seq_len(j + 1L)], text = hov[seq_len(j + 1L)],
+                 lab = lab[seq_len(j + 1L)], frame = j)))
+    p <- plotly::add_trace(p, data = d, x = ~tx, y = ~ty, frame = ~frame, type = "scatter", mode = "lines",
+                           name = tan_name, line = list(color = .vc3_pal[["accent"]], width = 2), inherit = FALSE)
+    p <- plotly::add_trace(p, data = d, x = ~vx, y = ~vy, frame = ~frame, type = "scatter", mode = "lines",
+                           name = .vc3_txt("de vuelta a la curva", "back to the curve"), hoverinfo = "skip",
+                           line = list(color = .vc3_pal[["grid"]], width = 1.5, dash = "dot"), inherit = FALSE)
+    p <- plotly::add_trace(p, data = pts, x = ~x, y = ~y, text = ~lab, hovertext = ~text, frame = ~frame,
+                           type = "scatter", mode = "markers+text", textposition = "top center", hoverinfo = "text",
+                           name = it_name, marker = list(color = .vc3_pal[["accent"]], size = 9), inherit = FALSE)
+    p <- plotly::animation_opts(p, frame = 900, transition = 0, redraw = FALSE)
+    p <- plotly::animation_slider(p, currentvalue = list(prefix = .vc3_txt("Paso ", "Step ")))
+  } else {
+    S <- lapply(seq_len(max(k - 1L, 0L)), seg)
+    if (length(S)) {
+      p <- plotly::add_trace(p, x = unlist(lapply(S, `[[`, "tx")), y = unlist(lapply(S, `[[`, "ty")),
+                             type = "scatter", mode = "lines", name = tan_name,
+                             line = list(color = .vc3_pal[["accent"]], width = 2), inherit = FALSE)
+      p <- plotly::add_trace(p, x = unlist(lapply(S, `[[`, "vx")), y = unlist(lapply(S, `[[`, "vy")),
+                             type = "scatter", mode = "lines", hoverinfo = "skip",
+                             name = .vc3_txt("de vuelta a la curva", "back to the curve"),
+                             line = list(color = .vc3_pal[["grid"]], width = 1.5, dash = "dot"), inherit = FALSE)
+    }
+    p <- plotly::add_trace(p, x = xs, y = fx, text = lab, hovertext = hov,
+                           type = "scatter", mode = "markers+text", textposition = "top center", hoverinfo = "text",
+                           name = it_name, marker = list(color = .vc3_pal[["accent"]], size = 9), inherit = FALSE)
+  }
+  if (isTRUE(raw$converged)) {
+    p <- plotly::add_trace(p, x = raw$estimate, y = 0, type = "scatter", mode = "markers",
+                           name = .vc3_txt("ra\u00edz aproximada", "approximate root"),
+                           marker = list(color = .vc3_pal[["good"]], size = 12, symbol = "diamond"), inherit = FALSE)
+  }
+  ttl <- if (isTRUE(raw$converged)) {
+    paste0("Newton: x \u2248 ", format(signif(raw$estimate, 8)), .vc3_txt(" en ", " after "), k - 1L,
+           .vc3_txt(" pasos", " steps"))
+  } else paste0("Newton: ", .vc3_txt("sin convergencia", "no convergence"), " (", raw$status, ")")
+  plotly::layout(p, title = paste0(ttl, .vc3_caveat("Criterio num\u00e9rico de parada; no prueba que sea una ra\u00edz.",
+                                                      "Numerical stopping rule; not a proof of a root.")))
+}
+
+.vc3_plot_limit <- function(x, raw) {
+  obj <- x$object
+  a <- raw$x0
+  d <- raw$samples
+  w <- 3 * max(d$distance)
+  p <- .vc3_base1(obj, a + c(-w, w), drop = a)
+  L <- raw$left$estimate; R <- raw$right$estimate
+  for (side in c("left", "right")) {
+    s <- d[d$side == side, , drop = FALSE]
+    if (!nrow(s)) next
+    p <- plotly::add_trace(p, x = s$x, y = s$value, type = "scatter", mode = "markers",
+                           name = if (side == "left") .vc3_txt("por la izquierda", "from the left") else
+                             .vc3_txt("por la derecha", "from the right"),
+                           text = sprintf("x = %.6g<br>f(x) = %.8g", s$x, s$value), hoverinfo = "text",
+                           marker = list(color = .vc3_pal[[if (side == "left") "good" else "other"]],
+                                         size = pmax(4, 10 - 0.4 * seq_len(nrow(s)))),
+                           inherit = FALSE)
+  }
+  ok <- identical(raw$status, "compatible_finite") && is.finite(raw$estimate)
+  if (ok) {
+    p <- plotly::add_trace(p, x = a + c(-w, w), y = rep(raw$estimate, 2), type = "scatter", mode = "lines",
+                           name = paste0("y = ", format(signif(raw$estimate, 6))), hoverinfo = "skip",
+                           line = list(color = .vc3_pal[["grid"]], dash = "dash", width = 1), inherit = FALSE)
+    p <- plotly::add_trace(p, x = a, y = raw$estimate, type = "scatter", mode = "markers",
+                           name = .vc3_txt("valor l\u00edmite (no es f(a))", "limit value (not f(a))"),
+                           marker = list(color = "white", size = 12, line = list(color = .vc3_pal[["accent"]], width = 2.5)),
+                           inherit = FALSE)
+  }
+  ttl <- if (ok) {
+    paste0("lim f(x) \u2248 ", format(signif(raw$estimate, 8)), .vc3_txt(" cuando x \u2192 ", " as x \u2192 "), .vc3_num(a))
+  } else if (isTRUE(is.finite(L)) && isTRUE(is.finite(R))) {
+    paste0(.vc3_txt("Laterales distintos: ", "One-sided values differ: "), format(signif(L, 6)), " / ", format(signif(R, 6)))
+  } else paste0(.vc3_txt("L\u00edmite: ", "Limit: "), raw$status)
+  plotly::layout(p, title = paste0(ttl, .vc3_caveat("Valores en puntos cada vez m\u00e1s cercanos; no es una demostraci\u00f3n.",
+                                                      "Values at points closer and closer to the point; not a proof.")))
+}
+
+.vc3_plot_concavity <- function(x, raw) {
+  obj <- x$object
+  sc <- raw$scan
+  cls <- sc$classification
+  run <- cumsum(c(TRUE, cls[-1] != cls[-length(cls)]))
+  p <- plotly::plot_ly()
+  info <- list(concave_up = c("good", .vc3_txt("c\u00f3ncava hacia arriba", "concave up")),
+               concave_down = c("accent", .vc3_txt("c\u00f3ncava hacia abajo", "concave down")))
+  shown <- character(0)
+  for (r in unique(run)) {
+    i <- which(run == r)
+    i <- sort(unique(c(max(min(i) - 1L, 1L), i, min(max(i) + 1L, nrow(sc)))))   # join to the neighbours
+    c0 <- cls[which(run == r)[1]]
+    if (!(c0 %in% names(info)) && length(i) <= 3L) next
+    col <- if (c0 %in% names(info)) .vc3_pal[[info[[c0]][1]]] else .vc3_pal[["grid"]]
+    nm <- if (c0 %in% names(info)) info[[c0]][2] else .vc3_txt("sin decidir", "undecided")
+    p <- plotly::add_trace(p, x = sc$x[i], y = sc$value[i], type = "scatter", mode = "lines", name = nm,
+                           legendgroup = nm, showlegend = !(nm %in% shown),
+                           line = list(color = col, width = 4), inherit = FALSE)
+    shown <- c(shown, nm)
+  }
+  inf <- raw$inflections
+  if (NROW(inf)) {
+    p <- plotly::add_trace(p, x = inf$x, y = inf$value, type = "scatter", mode = "markers",
+                           name = .vc3_txt("punto de inflexi\u00f3n", "inflection point"),
+                           text = sprintf("x = %.6g", inf$x), hoverinfo = "text",
+                           marker = list(color = "#222222", size = 11, line = list(color = "white", width = 1.5)),
+                           inherit = FALSE)
+  }
+  plotly::layout(p, xaxis = list(title = obj$vars), yaxis = list(title = obj$symbol),
+                 title = paste0(.vc3_txt("Concavidad de ", "Concavity of "), obj$symbol, .vc3_txt(" en ", " on "),
+                                "[", .vc3_num(raw$interval[1]), ", ", .vc3_num(raw$interval[2]), "]",
+                                .vc3_caveat("Signo de f'' en una malla de puntos; evidencia num\u00e9rica.",
+                                            "Sign of f'' on a grid of points; numerical evidence.")))
+}
+
+.vc3_plot_critical1 <- function(x, raw) {
+  obj <- x$object
+  I <- raw$interval
+  p <- .vc3_base1(obj, I)
+  tb <- raw$points
+  names_es <- c(maximum = "m\u00e1ximo", minimum = "m\u00ednimo", inconclusive = "sin decidir",
+                saddle = "silla")
+  for (i in seq_len(NROW(tb))) {
+    cl <- as.character(x$table$classification[i] %||% "")
+    lab <- if (.vc3_lang() == "es" && cl %in% names(names_es)) names_es[[cl]] else cl
+    col <- switch(cl, maximum = .vc3_pal[["accent"]], minimum = .vc3_pal[["good"]], "#222222")
+    p <- vc_add_point(p, c(tb$x[i], tb$value[i]), label = paste0(lab, " (", .vc3_num(tb$x[i]), ")"), color = col)
+    if (identical(cl, "minimum")) {
+      na <- length(p$x$layout$annotations)
+      p$x$layout$annotations[[na]]$yshift <- -18
+    }
+  }
+  plotly::layout(p, showlegend = FALSE,
+                 title = paste0(.vc3_txt("Puntos cr\u00edticos de ", "Critical points of "), obj$symbol,
+                                .vc3_txt(" en ", " on "), "[", .vc3_num(I[1]), ", ", .vc3_num(I[2]), "]",
+                                .vc3_caveat("B\u00fasqueda en una malla finita; puede no encontrarlos todos.",
+                                            "Search on a finite grid; it may miss some.")))
 }
 
 

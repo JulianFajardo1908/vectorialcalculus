@@ -52,7 +52,8 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
   Gauss (box + outward normals); readable point labels; gradient arrow kept
   in view; region solids with edges; the 2.0 riemann2d prism colors fixed
   (facecolor instead of a palette mapping, which also removes the
-  RColorBrewer warning). Default 1D window now [-3, 3]. Derivatives now stop
+  RColorBrewer warning). Default 1D window now [-3, 3]. Newton 1D, limit, concavity and 1D critical points
+  redrawn as single panels (no 2.0 two-panel layout). Derivatives now stop
   where the function itself is not finite (exact derivatives ignored that).
   Gallery: https://claude.ai/artifact/8y2FFdqVLZHPzP7uQxMSM1 (human visual
   review still pending).

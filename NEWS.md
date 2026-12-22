@@ -14,6 +14,11 @@
   solids are drawn with their edges; double Riemann prisms are colored by
   sign (the 2.0 plot mapped them to a random palette and warned).
 * The default window for one-variable fields is [-3, 3].
+* Newton (one variable), limits, concavity and critical points of one
+  variable have new single-panel pictures: tangents that go down to the
+  axis (animated with `steps = TRUE`), the curve with the hole at the limit
+  and the probes from each side, the curve colored by concavity with the
+  inflection points, and labelled maxima and minima.
 * Derivatives stop with a clear error where the function is not defined
   (for example `log(x)` at `-1`); missing `at` in `vc_newton()` and
   `vc_lagrange()` gives a clear error.
