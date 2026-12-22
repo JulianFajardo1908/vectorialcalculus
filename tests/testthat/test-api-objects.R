@@ -160,7 +160,7 @@ test_that("vc_control validates and prints", {
 test_that("the 2.0 engine stays internal", {
   ns <- getNamespaceExports("vectorialcalculus")
   expect_false(any(grepl("^vc_plot_", ns)))
-  expect_false(any(c("vc_integrate", "vc_double_integrate", "vc_riemann") %in% ns))
+  expect_false(any(c("vc_integrate", "vc_double_integrate", "vc_riemann2d") %in% ns))
   expect_true(all(c("vc_scalar_field", "vc_vector_field", "vc_curve", "vc_surface",
                     "vc_control", "vc_evaluate") %in% ns))
 })
