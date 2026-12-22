@@ -127,3 +127,24 @@ test_that("one-variable teaching plots are single, labelled panels", {
   local_lang("es")
   expect_match(fin(plot(nw))$layout$title$text, "pasos")
 })
+
+test_that("Riemann sums animate as n grows, streamlines show their field", {
+  local_lang("en")
+  r <- vc_riemann(\(x) x^2, vc_interval(0, 1), n = 8)
+  b <- plot(r, steps = TRUE)
+  expect_equal(vapply(b$x$frames, function(f) f$name, ""), as.character(c(1, 2, 4, 8, 16, 32, 64)))
+  txt <- b$x$frames[[4]]$data[[4]]$text
+  expect_match(txt, "n = 8")
+  expect_match(txt, "S = 0.332031")                                    # the midpoint sum for n = 8
+  expect_length(plot(r)$x$frames, 0L)                                  # static without steps
+  expect_length(plot(vc_riemann(\(x) x^2, vc_interval(0, 1), n = c(2, 4, 8)))$x$frames, 3L)
+  b2 <- plot(vc_riemann(\(x, y) x^2 + y^2, vc_rectangle(c(0, 1), c(0, 1)), n = 4), steps = TRUE)
+  expect_equal(vapply(b2$x$frames, function(f) f$name, ""), as.character(c(1, 2, 4, 8, 16)))
+  m <- b2$x$frames[[3]]$data[[1]]
+  expect_equal(length(m$i), 12L * 16L)                                 # 4 x 4 prisms, 12 triangles each
+  G <- vc_vector_field(\(x, y, z) c(-y, x, 0.2))
+  s3 <- fin(plot(vc_streamline(G, from = c(1, 0, 0), t_range = c(0, 2 * pi))))
+  expect_true("cone" %in% vapply(s3$data, function(tr) tr$type, ""))
+  s2 <- fin(plot(vc_streamline(vc_vector_field(\(x, y) c(-y, x)), from = c(1, 0), t_range = c(0, pi))))
+  expect_true(any(vapply(s2$data, function(tr) identical(tr$name, "field F"), logical(1))))
+})

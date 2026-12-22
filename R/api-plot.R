@@ -19,7 +19,12 @@
 #'   proportions are compressed when one axis is much longer than the others.
 #'   With `steps = TRUE` the operations that have a
 #'   sequence (Newton, Riemann sums, secants, accumulation, stationary point
-#'   search, solids of revolution) are animated step by step.
+#'   search, solids of revolution) are animated step by step. For Riemann
+#'   sums the animation refines the partition (n = 1, 2, 4, ..., 64 in one
+#'   variable, up to 16 x 16 in two) and shows the sum next to the integral;
+#'   a Riemann result computed with several `n` animates those values.
+#' * Streamlines ([vc_streamline()], in 2D or 3D) are drawn over their field;
+#'   add more with `vc_add_curve()`.
 #'
 #' @param x The object, region or result to plot.
 #' @param region Plotting window: a region, or for one variable a vector
@@ -282,6 +287,7 @@ plot.vc_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal
                          name = x$symbol, line = list(color = color, width = 3))
     p <- plotly::add_trace(p, x = S$P[1, 1], y = S$P[1, 2], type = "scatter", mode = "markers",
                            name = paste0("t = ", .vc3_num(S$t[1])), marker = list(color = color, size = 9), inherit = FALSE)
+    p <- .vc3_field_behind(p, x, S$P)
     return(plotly::layout(p, title = title, xaxis = list(title = "x"),
                           yaxis = list(title = "y", scaleanchor = "x")))
   }
@@ -289,7 +295,38 @@ plot.vc_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal
                        text = hover, name = x$symbol, line = list(color = color, width = 6))
   p <- plotly::add_trace(p, x = S$P[1, 1], y = S$P[1, 2], z = S$P[1, 3], type = "scatter3d", mode = "markers",
                          name = paste0("t = ", .vc3_num(S$t[1])), marker = list(color = color, size = 4), inherit = FALSE)
+  p <- .vc3_field_behind(p, x, S$P)
   .vc3_axes3(p, title)
+}
+
+# A streamline carries its field: draw the field faintly around it.
+.vc3_field_behind <- function(p, x, P) {
+  F <- x$field
+  if (!inherits(F, "vc_vector_field")) return(p)
+  m <- ncol(P)
+  box <- lapply(seq_len(m), function(j) {
+    r <- range(P[, j], na.rm = TRUE); w <- max(diff(r), 1e-6); r + c(-0.2, 0.2) * w
+  })
+  k <- if (m == 2L) 13L else 5L
+  G <- as.matrix(expand.grid(lapply(box, function(r) seq(r[1], r[2], length.out = k))))
+  Fs <- .vc3_safe(F$fn)
+  V <- t(vapply(seq_len(nrow(G)), function(i) { v <- Fs(G[i, ]); if (length(v) == m) v else rep(NA_real_, m) },
+                numeric(m)))
+  ok <- stats::complete.cases(V)
+  G <- G[ok, , drop = FALSE]; V <- V[ok, , drop = FALSE]
+  if (!nrow(G)) return(p)
+  nm <- paste0(.vc3_txt("campo ", "field "), F$symbol)
+  if (m == 2L) {
+    mag <- sqrt(rowSums(V^2))
+    cell <- min(vapply(box, diff, numeric(1))) / (k - 1)
+    a <- .vc3_arrows2(G, V, if (any(mag > 0)) 0.8 * cell / max(mag) else 1)
+    return(plotly::add_trace(p, x = a$x, y = a$y, type = "scatter", mode = "lines", name = nm, hoverinfo = "skip",
+                             line = list(color = "#9aa5b8", width = 1), inherit = FALSE))
+  }
+  plotly::add_trace(p, type = "cone", x = G[, 1], y = G[, 2], z = G[, 3], u = V[, 1], v = V[, 2], w = V[, 3],
+                    sizemode = "scaled", sizeref = 0.5, anchor = "tail", showscale = FALSE, opacity = 0.35,
+                    colorscale = list(c(0, "#9aa5b8"), c(1, "#9aa5b8")), name = nm, showlegend = TRUE,
+                    hoverinfo = "skip", inherit = FALSE)
 }
 
 .vc3_param_grid <- function(fun, ur, vr, nu = 40L, nv = 40L) {
@@ -484,11 +521,158 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   if (type == "gauss" && inherits(x$geometry, "vc_cuboid")) return(.vc3_plot_gauss(x, raw))
   obj <- x$object
   one <- inherits(obj, "vc_scalar_field") && obj$n == 1L
+  if (type %in% c("riemann", "riemann_convergence") && one) return(.vc3_plot_riemann1(x, steps))
+  if (type %in% c("riemann2d", "riemann2d_convergence") && !is.null(x$grid)) return(.vc3_plot_riemann2(x, steps))
   if (one && type == "newton") return(.vc3_plot_newton1(x, raw, steps))
   if (one && type == "limit") return(.vc3_plot_limit(x, raw))
   if (one && type == "concavity") return(.vc3_plot_concavity(x, raw))
   if (one && type == "critical_points") return(.vc3_plot_critical1(x, raw))
   NULL
+}
+
+# Turn a built plotly object into an animation: 'frames' is a list of lists of
+# traces that replace the traces at positions 'traces' (0-based).
+.vc3_animate <- function(b, frames, labels, traces, prefix, redraw = FALSE, ms = 900) {
+  arr <- function(tr) {
+    for (k in intersect(c("x", "y", "z", "text", "i", "j", "k", "facecolor"), names(tr))) tr[[k]] <- I(tr[[k]])
+    tr
+  }
+  b$x$frames <- lapply(seq_along(frames), function(i)
+    list(name = labels[i], data = lapply(frames[[i]], arr), traces = as.list(traces)))
+  step <- function(lab) list(method = "animate", label = lab,
+                             args = list(list(lab), list(mode = "immediate", frame = list(duration = ms, redraw = redraw),
+                                                         transition = list(duration = 0))))
+  b$x$layout$sliders <- list(list(active = 0, x = 0.16, len = 0.84, y = 0, yanchor = "top", pad = list(t = 40),
+                                  currentvalue = list(prefix = prefix, font = list(color = "#444444", size = 12)),
+                                  steps = lapply(labels, step)))
+  b$x$layout$updatemenus <- list(list(type = "buttons", showactive = FALSE, x = 0, y = 0, xanchor = "left",
+                                      yanchor = "top", pad = list(t = 45, r = 10),
+                                      buttons = list(list(label = "Play", method = "animate",
+                                                          args = list(NULL, list(fromcurrent = TRUE,
+                                                                                 frame = list(duration = ms, redraw = redraw),
+                                                                                 transition = list(duration = 0)))))))
+  b$x$layout$margin$b <- 110
+  b
+}
+
+.vc3_g <- function(v) if (abs(v) < 1e-12) "0" else trimws(formatC(v, digits = 6, format = "g"))
+
+.vc3_riemann_ns <- function(x, steps) {
+  if (length(x$n) > 1L) return(sort(unique(x$n)))
+  if (!steps) return(x$n)
+  ns <- c(1L, 2L, 4L, 8L, 16L, 32L, 64L)
+  sort(unique(c(ns[ns <= max(64L, x$n)], x$n)))
+}
+
+# One-variable Riemann sums: rectangles over the curve; with steps = TRUE (or
+# several n) the number of rectangles grows and the sum approaches the integral.
+.vc3_plot_riemann1 <- function(x, steps = FALSE) {
+  obj <- x$object
+  f1 <- .vc3_f1(obj)
+  I <- x$region$xlim
+  ns <- .vc3_riemann_ns(x, steps)
+  ref <- x$reference
+  sums <- lapply(ns, function(n) .vc2_riemann(f1, I, n = n, method = x$rule))
+  rects <- function(tb, keep) {
+    tb <- tb[keep, , drop = FALSE]
+    if (!nrow(tb)) return(list(x = NA_real_, y = NA_real_))
+    list(x = as.vector(rbind(tb$left, tb$left, tb$right, tb$right, tb$left, NA)),
+         y = as.vector(rbind(0, tb$value, tb$value, 0, 0, NA)))
+  }
+  S <- .vc3_curve1(obj, I)
+  yr <- range(c(0, S$y, unlist(lapply(sums, function(s) s$table$value))), na.rm = TRUE)
+  ytop <- yr[2] + 0.12 * diff(yr)
+  info <- function(i) {
+    paste0("n = ", ns[i], "   S = ", .vc3_g(sums[[i]]$estimate),
+           if (!is.null(ref)) paste0("   \u222b = ", .vc3_g(ref)))
+  }
+  traces_for <- function(i) {
+    tb <- sums[[i]]$table
+    pos <- rects(tb, tb$value >= 0); neg <- rects(tb, tb$value < 0)
+    list(list(x = pos$x, y = pos$y, type = "scatter", mode = "lines", fill = "toself",
+              fillcolor = .vc3_rgba(.vc3_pal[["good"]], 0.35), line = list(color = .vc3_pal[["good"]], width = 1),
+              name = .vc3_txt("aporte positivo", "positive part"), hoverinfo = "skip"),
+         list(x = neg$x, y = neg$y, type = "scatter", mode = "lines", fill = "toself",
+              fillcolor = .vc3_rgba(.vc3_pal[["accent"]], 0.35), line = list(color = .vc3_pal[["accent"]], width = 1),
+              name = .vc3_txt("aporte negativo", "negative part"), hoverinfo = "skip"),
+         list(x = tb$sample, y = tb$value, type = "scatter", mode = "markers",
+              marker = list(color = "#222222", size = if (ns[i] > 32) 3 else 6),
+              name = .vc3_txt("punto de muestra", "sample point"),
+              text = sprintf("f(%.4g) = %.4g", tb$sample, tb$value), hoverinfo = "text"),
+         list(x = I[1], y = ytop, type = "scatter", mode = "text", text = info(i), textposition = "middle right",
+              textfont = list(size = 13, color = "#222222"), showlegend = FALSE, hoverinfo = "skip"))
+  }
+  last <- length(ns)
+  start <- if (length(ns) > 1L) 1L else last
+  p <- plotly::plot_ly(x = S$x, y = S$y, type = "scatter", mode = "lines", name = .vc3_rule_text(obj),
+                       line = list(color = .vc3_pal[["main"]], width = 3))
+  for (tr in traces_for(start)) p <- do.call(plotly::add_trace, c(list(p), tr, list(inherit = FALSE)))
+  p <- plotly::layout(p, xaxis = list(title = obj$vars), yaxis = list(title = obj$symbol, range = c(yr[1], ytop + 0.06 * diff(yr))),
+                      title = paste0(.vc3_txt("Suma de Riemann (", "Riemann sum ("), x$rule, ")",
+                                     if (length(ns) == 1L) paste0(", n = ", ns), 
+                                     .vc3_caveat("Suma con signo: lo que queda bajo el eje resta.",
+                                                 "Signed sum: what lies below the axis subtracts.")))
+  b <- plotly::plotly_build(p)
+  if (length(ns) > 1L) b <- .vc3_animate(b, lapply(seq_along(ns), traces_for), as.character(ns), 1:4, "n = ")
+  b
+}
+
+.vc3_prisms <- function(tb, keep) {
+  tb <- tb[keep, , drop = FALSE]
+  k <- nrow(tb)
+  if (!k) return(list(x = numeric(0), y = numeric(0), z = numeric(0), i = integer(0), j = integer(0), k = integer(0)))
+  X <- Y <- Z <- numeric(0); I <- J <- K <- integer(0)
+  fi <- c(0, 0, 4, 4, 0, 0, 1, 1, 2, 2, 3, 3); fj <- c(1, 2, 5, 6, 1, 5, 2, 6, 3, 7, 0, 4)
+  fk <- c(2, 3, 6, 7, 5, 4, 6, 5, 7, 6, 4, 7)
+  for (r in seq_len(k)) {
+    z <- tb[r, ]
+    off <- 8L * (r - 1L)
+    X <- c(X, rep(c(z$x0, z$x1, z$x1, z$x0), 2)); Y <- c(Y, rep(c(z$y0, z$y0, z$y1, z$y1), 2))
+    Z <- c(Z, rep(0, 4), rep(z$value, 4))
+    I <- c(I, fi + off); J <- c(J, fj + off); K <- c(K, fk + off)
+  }
+  list(x = X, y = Y, z = Z, i = I, j = J, k = K)
+}
+
+.vc3_plot_riemann2 <- function(x, steps = FALSE) {
+  obj <- x$object
+  fv <- .vc3_fv(obj)
+  g <- x$grid
+  ns <- .vc3_riemann_ns(x, steps)
+  if (length(x$n) == 1L && steps) ns <- ns[ns <= max(16L, x$n)]
+  sums <- lapply(ns, function(n) .vc2_riemann2d(fv, g$xlim, g$ylim, nx = n, ny = n, method = x$rule,
+                                                lower = g$lower, upper = g$upper))
+  zr <- range(c(0, unlist(lapply(sums, function(s) s$table$value))), na.rm = TRUE)
+  ref <- x$reference
+  traces_for <- function(i) {
+    tb <- sums[[i]]$table
+    tb <- tb[is.finite(tb$value) & (is.null(tb$inside_fraction) | tb$inside_fraction > 0), , drop = FALSE]
+    P <- .vc3_prisms(tb, rep(TRUE, nrow(tb)))
+    fc <- rep(ifelse(tb$value >= 0, .vc3_pal[["good"]], .vc3_pal[["accent"]]), each = 12L)
+    out <- list(mesh = list(x = P$x, y = P$y, z = P$z, i = P$i, j = P$j, k = P$k, type = "mesh3d",
+                            facecolor = fc, opacity = 0.6, flatshading = TRUE, hoverinfo = "skip",
+                            name = .vc3_txt("prismas (verde +, rojo \u2212)", "prisms (green +, red \u2212)")))
+    out$txt <- list(x = mean(g$xlim), y = mean(g$ylim), z = zr[2] * 1.25 + 1e-9, type = "scatter3d", mode = "text",
+                    text = paste0("n = ", ns[i], " \u00d7 ", ns[i], "   S = ", .vc3_g(sums[[i]]$estimate),
+                                  if (!is.null(ref)) paste0("   \u222c = ", .vc3_g(ref))),
+                    textfont = list(size = 15, color = "#222222"), showlegend = FALSE, hoverinfo = "skip")
+    unname(out)
+  }
+  start <- if (length(ns) > 1L) 1L else length(ns)
+  p <- plotly::plot_ly()
+  for (tr in traces_for(start)) p <- do.call(plotly::add_trace, c(list(p), tr, list(inherit = FALSE)))
+  p <- plotly::layout(p, title = paste0(.vc3_txt("Suma de Riemann doble (", "Double Riemann sum ("), x$rule, ")",
+                                        if (length(ns) == 1L) paste0(", n = ", ns, " \u00d7 ", ns),
+                                        .vc3_caveat("Prismas con signo sobre la malla; no son cotas de Darboux.",
+                                                    "Signed prisms on the grid; not Darboux bounds.")),
+                      scene = list(xaxis = list(title = obj$vars[1]), yaxis = list(title = obj$vars[2]),
+                                   zaxis = list(title = obj$symbol, range = c(zr[1], zr[2] * 1.35 + 1e-9)),
+                                   aspectmode = "cube"))
+  b <- plotly::plotly_build(p)
+  for (i in seq_along(b$x$data)) b$x$data[[i]]$showlegend <- b$x$data[[i]]$type != "scatter3d"
+  if (length(ns) > 1L) b <- .vc3_animate(b, lapply(seq_along(ns), traces_for), as.character(ns), 0:1,
+                                         "n = ", redraw = TRUE, ms = 1100)
+  b
 }
 
 .vc3_caveat <- function(es, en) paste0("<br>", .vc3_txt(es, en))

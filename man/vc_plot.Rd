@@ -77,7 +77,12 @@ with each entry once, equal axes that fill the panel and 3D boxes whose
 proportions are compressed when one axis is much longer than the others.
 With \code{steps = TRUE} the operations that have a
 sequence (Newton, Riemann sums, secants, accumulation, stationary point
-search, solids of revolution) are animated step by step.
+search, solids of revolution) are animated step by step. For Riemann
+sums the animation refines the partition (n = 1, 2, 4, ..., 64 in one
+variable, up to 16 x 16 in two) and shows the sum next to the integral;
+a Riemann result computed with several \code{n} animates those values.
+\item Streamlines (\code{\link[=vc_streamline]{vc_streamline()}}, in 2D or 3D) are drawn over their field;
+add more with \code{vc_add_curve()}.
 }
 }
 \examples{

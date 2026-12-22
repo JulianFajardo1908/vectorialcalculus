@@ -97,6 +97,7 @@ vc_riemann <- function(f, region, n = 10L, method = "midpoint", control = NULL, 
   r$n <- n
   r$region <- region
   r$rule <- method
+  if (x$n == 2L) r$grid <- list(xlim = xlim, ylim = ylim, lower = lower, upper = upper)
   r
 }
 

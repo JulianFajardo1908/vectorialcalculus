@@ -14,6 +14,9 @@
   solids are drawn with their edges; double Riemann prisms are colored by
   sign (the 2.0 plot mapped them to a random palette and warned).
 * The default window for one-variable fields is [-3, 3].
+* `plot(vc_riemann(...), steps = TRUE)` animates the refinement: the number
+  of rectangles (or prisms) grows and the sum is shown next to the integral.
+* Streamlines are drawn over their field (arrows in 2D, cones in 3D).
 * Newton (one variable), limits, concavity and critical points of one
   variable have new single-panel pictures: tangents that go down to the
   axis (animated with `steps = TRUE`), the curve with the hole at the limit
