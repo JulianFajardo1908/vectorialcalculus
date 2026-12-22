@@ -29,8 +29,13 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
   the fundamental theorem) and vc_integral(method =) to compare rules.
   Smoothness hypotheses: assume_c2 / assume_differentiable = NULL means TRUE
   for single-expression fields and FALSE otherwise.
-- Pending: stage 5 (surfaces of revolution/graphs, potentials,
-  vc_latex/vc_as_json), stage 6 (plot() returning editable plotly, vc_add_*
+- Stage 5: vc_graph_surface, vc_revolve (volume via vc_measure, area via
+  vc_surface_area), vc_ruled_surface, vc_surface_area, vc_is_conservative
+  (curl at samples; simple connectivity is the caller's hypothesis),
+  vc_potential (segment line integrals), vc_streamline (RK4, returned as a
+  spline curve), vc_osculating, vc_latex and vc_as_json (no dependency).
+  Derived surfaces use fixed-step central differences for s_u, s_v.
+- Pending: stage 6 (plot() returning editable plotly, vc_add_*
   layers, steps = TRUE), stage 7 (1.0.5 aliases, README, vignettes, CRAN).
   The single human review stays pending until the graphics stage.
 

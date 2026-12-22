@@ -1,5 +1,19 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Stage 5: surfaces, potentials and export
+
+* `vc_graph_surface()` (graph over any plane region, upward normal),
+  `vc_revolve()` (its `vc_measure()` is the volume by washers or shells and
+  `vc_surface_area()` the area of the swept surface), `vc_ruled_surface()`
+  and `vc_surface_area()` for any surface.
+* `vc_is_conservative()` (curl on sample points; zero curl is evidence, and
+  simple connectivity stays a hypothesis), `vc_potential()` (a potential
+  field built from segment line integrals), `vc_streamline()` (RK4
+  trajectory returned as a curve) and `vc_osculating()` (radius, center and
+  the circle as a curve).
+* `vc_latex()` for expressions, objects and values, and `vc_as_json()` for
+  apps (Shiny, webR). JSON is written without new dependencies.
+
 ## Stage 4: teaching operations
 
 * `vc_limit()`, `vc_secant()` (one step or a shrinking sequence),
