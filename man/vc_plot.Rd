@@ -21,15 +21,33 @@
   ...
 )
 
-\method{plot}{vc_vector_field}(x, y = NULL, region = NULL, n = NULL, color = .vc3_pal[["main"]], ...)
+\method{plot}{vc_vector_field}(
+  x,
+  y = NULL,
+  region = NULL,
+  n = NULL,
+  color = .vc3_pal[["main"]],
+  steps = FALSE,
+  speed = 1,
+  ...
+)
 
-\method{plot}{vc_curve}(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal[["main"]], ...)
+\method{plot}{vc_curve}(
+  x,
+  y = NULL,
+  region = NULL,
+  n = 301L,
+  color = .vc3_pal[["main"]],
+  steps = FALSE,
+  speed = 1,
+  ...
+)
 
 \method{plot}{vc_surface}(x, y = NULL, n = 40L, color = NULL, opacity = 0.85, ...)
 
 \method{plot}{vc_region}(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opacity = 0.35, ...)
 
-\method{plot}{vc_result}(x, y = NULL, steps = FALSE, ...)
+\method{plot}{vc_result}(x, y = NULL, steps = FALSE, speed = 1, ...)
 }
 \arguments{
 \item{x}{The object, region or result to plot.}
@@ -50,7 +68,17 @@
 
 \item{...}{Passed to the 2.0 plot used for results (titles, colors, ...).}
 
-\item{steps}{Animate the steps when the operation has them.}
+\item{steps}{\code{TRUE} to animate step by step, or the number of steps of
+the animation (for example \code{steps = 20}). Animated: results of Newton,
+Riemann sums, secants, accumulation, revolution, limits, critical points
+and concavity (a sliding tangent), derivatives in one variable, arc
+length (polygonal lines), work along a curve, Frenet frames and
+osculating circles, divergence (a ring of particles) and curl (a paddle
+wheel) at a point; Taylor polynomials (growing order); curves (a moving
+point); vector fields (particles carried by the flow).}
+
+\item{speed}{Speed of the animation: 1 is about 0.8 seconds per step, 2 is
+twice as fast.}
 }
 \value{
 A plotly object.

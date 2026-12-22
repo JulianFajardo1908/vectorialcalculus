@@ -1,5 +1,24 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Step-by-step animations
+
+* `steps` in `plot()` takes `TRUE` or the number of steps (`steps = 20`), and
+  `speed` sets the pace (2 = twice as fast). This works for every animation,
+  including the existing ones (Newton, Riemann sums, secants, accumulation,
+  revolution).
+* New animations: Taylor polynomials of growing order, limits (probes from
+  both sides), a tangent line sliding along the curve (critical points,
+  concavity, derivatives), arc length (finer and finer polygonal lines),
+  work along a curve (W(t) accumulating), Frenet frame and osculating circle
+  moving along the curve, a particle along any curve or streamline, and
+  particles carried by a vector field in 2D and 3D.
+* Vector calculus connections: the gradient field is drawn over the level
+  curves it crosses at right angles; the divergence at a point shows a ring
+  of particles whose area grows like e^(div t) (source) or shrinks (sink);
+  the curl at a point shows a paddle wheel turning at curl/2.
+* Each step shows its numbers (sum, slope, work, curvature, ...) in a box in
+  the corner of the plot.
+
 ## Plot review
 
 * Every `plot()` gets the same finish: title on the left with the caveat as

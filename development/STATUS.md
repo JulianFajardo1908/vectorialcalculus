@@ -57,6 +57,13 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
   where the function itself is not finite (exact derivatives ignored that).
   Gallery: https://claude.ai/artifact/8y2FFdqVLZHPzP7uQxMSM1 (human visual
   review still pending).
+- Animations (2026-12-22, Julian's request): steps = TRUE or a number of
+  steps, speed; new animations in R/api-animate.R (Taylor, limit, sliding
+  tangent, arc length, work, Frenet/osculating, particles 2D/3D, gradient
+  over level curves, divergence ring, curl paddle wheel). Graphics only;
+  particle paths use a fixed-step RK4 for display. Second batch proposed and
+  not chosen yet: Fubini slices, rotating directional derivative, Lagrange
+  level curves, tangent plane zoom, Green/Stokes boundary circulation.
 - Pending before CRAN (needs the maintainer): version number (3.0.0),
   the one consolidated human review (plots included), R CMD check on
   Windows/macOS and R 4.1, the fate of the 2.0.0 CRAN submission, and

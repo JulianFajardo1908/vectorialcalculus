@@ -32,7 +32,16 @@
 #' @param type For two-variable scalar fields: `"surface"`, `"contour"` or
 #'   `"heatmap"`.
 #' @param n Number of sample points per direction.
-#' @param steps Animate the steps when the operation has them.
+#' @param steps `TRUE` to animate step by step, or the number of steps of
+#'   the animation (for example `steps = 20`). Animated: results of Newton,
+#'   Riemann sums, secants, accumulation, revolution, limits, critical points
+#'   and concavity (a sliding tangent), derivatives in one variable, arc
+#'   length (polygonal lines), work along a curve, Frenet frames and
+#'   osculating circles, divergence (a ring of particles) and curl (a paddle
+#'   wheel) at a point; Taylor polynomials (growing order); curves (a moving
+#'   point); vector fields (particles carried by the flow).
+#' @param speed Speed of the animation: 1 is about 0.8 seconds per step, 2 is
+#'   twice as fast.
 #' @param color Main color.
 #' @param opacity Opacity of surfaces.
 #' @param y Unused (part of the `plot()` generic).
@@ -176,7 +185,9 @@ plot.vc_scalar_field <- function(x, y = NULL, region = NULL, type = c("surface",
 }
 
 #' @export
-plot.vc_taylor <- function(x, y = NULL, region = NULL, n = NULL, ...) {
+plot.vc_taylor <- function(x, y = NULL, region = NULL, n = NULL, steps = FALSE, speed = 1, ...) {
+  k <- .vc3_steps_arg(steps)
+  if (!is.null(k) && x$n == 1L) return(.vc3_finish(.vc3_anim_taylor(x, k, .vc3_speed_ms(speed), region)))
   .vc3_finish(.vc3_draw_taylor(x, region = region, n = n, ...))
 }
 
@@ -212,8 +223,18 @@ plot.vc_taylor <- function(x, y = NULL, region = NULL, n = NULL, ...) {
 
 #' @rdname vc_plot
 #' @export
-plot.vc_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .vc3_pal[["main"]], ...) {
-  .vc3_finish(.vc3_draw_vector_field(x, region = region, n = n, color = color))
+plot.vc_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .vc3_pal[["main"]],
+                                 steps = FALSE, speed = 1, ...) {
+  k <- .vc3_steps_arg(steps)
+  p <- .vc3_draw_vector_field(x, region = region, n = n, color = if (is.null(k)) color else "#9aa5b8")
+  if (!is.null(k)) {
+    m <- .vc3_square(x, "plot()")
+    w <- if (m == 2L) { ww <- .vc3_window2(x, region); list(ww$xlim, ww$ylim) } else
+      if (inherits(region, "vc_region") && region$dim == 3L) list(region$xlim, region$ylim, region$zlim) else
+        rep(list(c(-2, 2)), 3)
+    p <- .vc3_anim_particles(p, x, w, k, .vc3_speed_ms(speed))
+  }
+  .vc3_finish(p)
 }
 
 .vc3_draw_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .vc3_pal[["main"]], ...) {
@@ -238,6 +259,19 @@ plot.vc_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .
     a <- .vc3_arrows2(P, V, scale)
     p <- plotly::plot_ly(x = a$x, y = a$y, type = "scatter", mode = "lines", name = x$symbol,
                          line = list(color = color, width = 1.5), hoverinfo = "skip")
+    par <- x$parent
+    if (identical(x$operation, "gradient") && inherits(par, "vc_scalar_field") && par$n == 2L) {
+      xs <- seq(w$xlim[1], w$xlim[2], length.out = 60); ys <- seq(w$ylim[1], w$ylim[2], length.out = 60)
+      fp <- .vc3_safe(par$fn)
+      Z <- outer(ys, xs, Vectorize(function(b, a) fp(c(a, b))))
+      p <- plotly::add_trace(p, x = xs, y = ys, z = Z, type = "contour", showscale = FALSE, inherit = FALSE,
+                             contours = list(coloring = "lines", showlabels = TRUE), ncontours = 14,
+                             colorscale = list(c(0, .vc3_pal[["other"]]), c(1, .vc3_pal[["other"]])),
+                             line = list(width = 1.2), name = paste0(.vc3_txt("curvas de nivel de ", "level curves of "), par$symbol),
+                             hoverinfo = "skip")
+      title <- paste0(title, .vc3_caveat("El gradiente cruza perpendicularmente las curvas de nivel y apunta hacia donde f crece.",
+                                         "The gradient crosses the level curves at right angles and points where f grows."))
+    }
     p <- plotly::add_trace(p, x = P[, 1], y = P[, 2], type = "scatter", mode = "markers",
                            marker = list(size = 4, color = mag, colorscale = "Viridis", showscale = TRUE,
                                          colorbar = list(title = paste0("|", x$symbol, "|"))),
@@ -272,8 +306,12 @@ plot.vc_vector_field <- function(x, y = NULL, region = NULL, n = NULL, color = .
 
 #' @rdname vc_plot
 #' @export
-plot.vc_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal[["main"]], ...) {
-  .vc3_finish(.vc3_draw_curve(x, region = region, n = n, color = color))
+plot.vc_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal[["main"]],
+                          steps = FALSE, speed = 1, ...) {
+  k <- .vc3_steps_arg(steps)
+  p <- .vc3_draw_curve(x, region = region, n = n, color = color)
+  if (!is.null(k)) p <- .vc3_anim_curve(p, x, k, .vc3_speed_ms(speed))
+  .vc3_finish(p)
 }
 
 .vc3_draw_curve <- function(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal[["main"]], ...) {
@@ -464,33 +502,37 @@ plot.vc_matrix_field <- function(x, ...) {
 
 #' @rdname vc_plot
 #' @export
-plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
+plot.vc_result <- function(x, y = NULL, steps = FALSE, speed = 1, ...) {
   .vc3_need_plotly()
-  if (!is.logical(steps) || length(steps) != 1L || is.na(steps)) {
-    .vc3_stop("'steps' debe ser TRUE o FALSE.", "'steps' must be TRUE or FALSE.")
-  }
+  k <- .vc3_steps_arg(steps)
+  ms <- .vc3_speed_ms(speed)
+  anim <- !is.null(k)
   obj <- x$object
+  if (anim) {
+    special <- .vc3_plot_steps(x, k, ms)
+    if (!is.null(special)) return(.vc3_finish(special))
+  }
   raw <- if (length(x$raw)) x$raw[[1]] else NULL
   type <- if (is.list(raw)) raw$type %||% "" else ""
   f1 <- function(z) obj$fn(z)
-  native <- .vc3_plot_native(x, raw, type, steps)
-  if (!is.null(native)) return(.vc3_finish(native))
+  native <- .vc3_plot_native(x, raw, type, k, ms)
+  if (!is.null(native)) return(.vc3_finish(if (anim) .vc3_retime(native, k, ms) else native))
   out <- switch(type,
-    newton = .vc2_plot_newton(raw, f1, animate = steps, ...),
-    newton_system = if (obj$n == 2L) .vc2_plot_newton_system(raw, .vc3_fv(obj), animate = steps, ...),
+    newton = .vc2_plot_newton(raw, f1, animate = anim, ...),
+    newton_system = if (obj$n == 2L) .vc2_plot_newton_system(raw, .vc3_fv(obj), animate = anim, ...),
     critical_points = .vc2_plot_critical_points(raw, f1, ...),
-    stationary_points = if (obj$n == 2L) .vc2_plot_stationary(raw, .vc3_fv(obj), animate = steps, ...),
+    stationary_points = if (obj$n == 2L) .vc2_plot_stationary(raw, .vc3_fv(obj), animate = anim, ...),
     concavity = .vc2_plot_concavity(raw, f1, ...),
     lagrange = if (obj$n == 2L) .vc2_plot_lagrange(raw, .vc3_fv(obj), .vc3_fv(x$constraint$field), ...),
     related_rates = if (obj$n == 2L) .vc2_plot_related_rates(raw, .vc3_fv(obj), ...),
-    riemann = .vc2_plot_riemann(raw, f1, animate = steps, ...),
+    riemann = .vc2_plot_riemann(raw, f1, animate = anim, ...),
     riemann_convergence = .vc2_plot_riemann(.vc2_riemann(f1, x$region$xlim, n = max(x$n), method = x$rule),
-                                            f1, animate = steps, ...),
+                                            f1, animate = anim, ...),
     riemann2d = .vc2_plot_riemann2d(raw, ...),
     riemann2d_convergence = .vc2_plot_riemann2d(.vc3_riemann2d_last(x), ...),
-    fundamental = .vc3_plot_accumulate(x, raw, f1, steps, ...),
+    fundamental = .vc3_plot_accumulate(x, raw, f1, anim, ...),
     secant = .vc2_plot_secant(raw, f1, ...),
-    secant_convergence = .vc2_plot_secant_convergence(raw, f1, animate = steps, ...),
+    secant_convergence = .vc2_plot_secant_convergence(raw, f1, animate = anim, ...),
     limit = .vc2_plot_limit(raw, f1, ...),
     integral = .vc2_plot_integral(raw, f1, ...),
     double_integral = .vc2_plot_double_integral(raw, ...),
@@ -500,15 +542,37 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
     spherical_integral = .vc2_plot_spherical_integral(raw, ...),
     line_integral = .vc2_plot_line_integral(raw, ...),
     gauss = .vc2_plot_gauss(raw, ...),
-    revolution = plotly::layout(.vc2_plot_revolution(raw, f1, x$inner_fn, animate = steps, ...),
+    revolution = plotly::layout(.vc2_plot_revolution(raw, f1, x$inner_fn, animate = anim,
+                                                     sections = if (anim) seq(raw$interval[1], raw$interval[2],
+                                                                              length.out = .vc3_nsteps(k, 20L)),
+                                                     ...),
                                 title = paste0("V = ", .vc3_num(x$value[[1]]), " (", raw$method %||% "", ")")),
     NULL)
-  if (!is.null(out)) return(.vc3_finish(out))
+  if (!is.null(out)) return(.vc3_finish(if (anim) .vc3_retime(out, k, ms) else out))
   .vc3_finish(.vc3_plot_fallback(x))
 }
 
+# Animations of results that have no static counterpart in the switch below.
+.vc3_plot_steps <- function(x, k, ms) {
+  obj <- x$object
+  if (inherits(x, c("vc_frenet", "vc_osculating")) && inherits(obj, "vc_curve")) return(.vc3_anim_frenet(obj, k, ms))
+  if (identical(x$operation, "arc_length") && inherits(obj, "vc_curve")) return(.vc3_anim_arc(x, k, ms))
+  pts <- x$points
+  if (identical(x$operation, "divergence") && inherits(obj, "vc_vector_field") && !is.null(pts) && nrow(pts) >= 1L) {
+    return(.vc3_anim_divergence(x, k, ms))
+  }
+  if (identical(x$operation, "curl") && inherits(obj, "vc_vector_field") && !is.null(pts) && nrow(pts) >= 1L) {
+    return(.vc3_anim_curl(x, k, ms))
+  }
+  if (identical(x$operation, "derivative") && inherits(obj, "vc_scalar_field") && obj$n == 1L && !is.null(pts)) {
+    lim <- range(pts) + c(-2, 2)
+    return(.vc3_anim_tangent(.vc3_base1(obj, lim), obj, lim, k, ms))
+  }
+  NULL
+}
+
 # Native pictures for results whose 2.0 plot is hard to read.
-.vc3_plot_native <- function(x, raw, type, steps = FALSE) {
+.vc3_plot_native <- function(x, raw, type, steps = NULL, ms = 800) {
   if (type %in% c("triple_integral", "cylindrical_integral", "spherical_integral") ||
       (identical(x$operation, "integral") && inherits(x$domain, "vc_region") && x$domain$dim == 3L)) {
     if (!inherits(x$domain, "vc_region")) return(NULL)
@@ -516,17 +580,22 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
     return(plotly::layout(p, title = paste0(x$label, " \u2248 ", .vc3_num(x$value))))
   }
   if (type == "line_integral" && identical(raw$kind, "work") && inherits(x$curve, "vc_curve")) {
-    return(.vc3_plot_work(x))
+    return(if (is.null(steps)) .vc3_plot_work(x) else .vc3_anim_work(x, steps, ms))
   }
   if (type == "gauss" && inherits(x$geometry, "vc_cuboid")) return(.vc3_plot_gauss(x, raw))
   obj <- x$object
   one <- inherits(obj, "vc_scalar_field") && obj$n == 1L
-  if (type %in% c("riemann", "riemann_convergence") && one) return(.vc3_plot_riemann1(x, steps))
-  if (type %in% c("riemann2d", "riemann2d_convergence") && !is.null(x$grid)) return(.vc3_plot_riemann2(x, steps))
+  if (type %in% c("riemann", "riemann_convergence") && one) return(.vc3_plot_riemann1(x, steps, ms))
+  if (type %in% c("riemann2d", "riemann2d_convergence") && !is.null(x$grid)) return(.vc3_plot_riemann2(x, steps, ms))
   if (one && type == "newton") return(.vc3_plot_newton1(x, raw, steps))
-  if (one && type == "limit") return(.vc3_plot_limit(x, raw))
-  if (one && type == "concavity") return(.vc3_plot_concavity(x, raw))
-  if (one && type == "critical_points") return(.vc3_plot_critical1(x, raw))
+  if (one && type == "limit") {
+    p <- .vc3_plot_limit(x, raw)
+    return(if (is.null(steps)) p else .vc3_anim_limit(p, x, raw, steps, ms))
+  }
+  if (one && type %in% c("concavity", "critical_points")) {
+    p <- if (type == "concavity") .vc3_plot_concavity(x, raw) else .vc3_plot_critical1(x, raw)
+    return(if (is.null(steps)) p else .vc3_anim_tangent(p, obj, raw$interval, steps, ms))
+  }
   NULL
 }
 
@@ -559,14 +628,15 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
 
 .vc3_riemann_ns <- function(x, steps) {
   if (length(x$n) > 1L) return(sort(unique(x$n)))
-  if (!steps) return(x$n)
+  if (is.null(steps)) return(x$n)
+  if (!is.na(steps)) return(seq_len(min(steps, if (x$object$n == 2L) 30L else 200L)))
   ns <- c(1L, 2L, 4L, 8L, 16L, 32L, 64L)
   sort(unique(c(ns[ns <= max(64L, x$n)], x$n)))
 }
 
 # One-variable Riemann sums: rectangles over the curve; with steps = TRUE (or
 # several n) the number of rectangles grows and the sum approaches the integral.
-.vc3_plot_riemann1 <- function(x, steps = FALSE) {
+.vc3_plot_riemann1 <- function(x, steps = NULL, ms = 800) {
   obj <- x$object
   f1 <- .vc3_f1(obj)
   I <- x$region$xlim
@@ -613,7 +683,7 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
                                      .vc3_caveat("Suma con signo: lo que queda bajo el eje resta.",
                                                  "Signed sum: what lies below the axis subtracts.")))
   b <- plotly::plotly_build(p)
-  if (length(ns) > 1L) b <- .vc3_animate(b, lapply(seq_along(ns), traces_for), as.character(ns), 1:4, "n = ")
+  if (length(ns) > 1L) b <- .vc3_animate(b, lapply(seq_along(ns), traces_for), as.character(ns), 1:4, "n = ", ms = ms)
   b
 }
 
@@ -634,12 +704,12 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   list(x = X, y = Y, z = Z, i = I, j = J, k = K)
 }
 
-.vc3_plot_riemann2 <- function(x, steps = FALSE) {
+.vc3_plot_riemann2 <- function(x, steps = NULL, ms = 800) {
   obj <- x$object
   fv <- .vc3_fv(obj)
   g <- x$grid
   ns <- .vc3_riemann_ns(x, steps)
-  if (length(x$n) == 1L && steps) ns <- ns[ns <= max(16L, x$n)]
+  if (length(x$n) == 1L && identical(steps, NA_integer_)) ns <- ns[ns <= max(16L, x$n)]
   sums <- lapply(ns, function(n) .vc2_riemann2d(fv, g$xlim, g$ylim, nx = n, ny = n, method = x$rule,
                                                 lower = g$lower, upper = g$upper))
   zr <- range(c(0, unlist(lapply(sums, function(s) s$table$value))), na.rm = TRUE)
@@ -671,7 +741,7 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   b <- plotly::plotly_build(p)
   for (i in seq_along(b$x$data)) b$x$data[[i]]$showlegend <- b$x$data[[i]]$type != "scatter3d"
   if (length(ns) > 1L) b <- .vc3_animate(b, lapply(seq_along(ns), traces_for), as.character(ns), 0:1,
-                                         "n = ", redraw = TRUE, ms = 1100)
+                                         "n = ", redraw = TRUE, ms = ms)
   b
 }
 
@@ -693,7 +763,7 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
 
 # Newton in one variable: each step is the tangent line followed down to the
 # x axis, then up to the curve again.
-.vc3_plot_newton1 <- function(x, raw, steps = FALSE) {
+.vc3_plot_newton1 <- function(x, raw, steps = NULL) {
   obj <- x$object
   it <- raw$iterations
   xs <- it$x; fx <- it$fx
@@ -712,7 +782,7 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
   hov <- sprintf("x%d = %.8g<br>f(x%d) = %.3g", seq_len(k) - 1L, xs, seq_len(k) - 1L, fx)
   tan_name <- .vc3_txt("tangente hasta el eje", "tangent down to the axis")
   it_name <- .vc3_txt("iteraciones", "iterates")
-  if (steps && k > 1L) {
+  if (!is.null(steps) && k > 1L) {
     d <- do.call(rbind, lapply(seq_len(k - 1L), function(j) {
       S <- lapply(seq_len(j), seg)
       data.frame(tx = unlist(lapply(S, `[[`, "tx")), ty = unlist(lapply(S, `[[`, "ty")),
