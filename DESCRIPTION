@@ -69,7 +69,8 @@ Description: Independent reconstruction of numerical tools for teaching
 License: MIT + file LICENSE
 Depends: R (>= 4.1.0)
 Imports: stats
-Suggests: testthat (>= 3.0.0), plotly, tibble, jsonlite, ggplot2
+Suggests: testthat (>= 3.0.0), plotly, tibble, jsonlite, ggplot2, knitr, rmarkdown
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

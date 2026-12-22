@@ -39,7 +39,15 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
   solid and result; results dispatch on the 2.0 engine result type to the
   2.0 plots, steps = TRUE animates; vc_add_* layers, vc_theme, autoplot.
   The 2.0 riemann2d palette warning (RColorBrewer, < 3 levels) remains.
-- Pending: stage 7 (1.0.5 aliases, README, vignettes, CRAN).
+- Stage 7: 47 deprecated 1.0.5 wrappers (R/api-legacy.R), new README
+  (2.0 README archived in development/README-2.0.md), vignettes
+  differential-calculus, integral-calculus, vector-calculus; exact Newton
+  path for vc_critical_points on expressions.
+- Pending before CRAN (needs the maintainer): version number (3.0.0),
+  the one consolidated human review (plots included), R CMD check on
+  Windows/macOS and R 4.1, the fate of the 2.0.0 CRAN submission, and
+  whether AGENTS.md, development/ and project-review/ move to an archive
+  branch as the design proposes.
   The single human review (all plots included) stays pending until the end.
 
 ## Phase IV J: Gauss divergence theorem

@@ -1,5 +1,18 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Stage 7: migration and documentation
+
+* The 47 names of version 1.0.5 (`gradient_scalar()`, `arc_length3d()`,
+  `integrate_double_xy()`, ...) work again as deprecated wrappers around the
+  3.0 API; each warns with its replacement (see `?vc_deprecated`). They
+  return 3.0 objects and results and ignore the old styling arguments.
+* New README and three vignettes that follow the courses: differential
+  calculus, integral calculus, and multivariable and vector calculus.
+* `vc_critical_points()` on single-expression fields of several variables
+  now solves the exact gradient with Newton's method (2.0 solver) and
+  classifies with the exact Hessian: faster and without rounding noise.
+* The README of version 2.0 is kept in `development/README-2.0.md`.
+
 ## Stage 6: graphics
 
 * `plot()` for scalar fields (curve, surface, contour or heat map), vector

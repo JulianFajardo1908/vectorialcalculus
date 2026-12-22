@@ -466,6 +466,15 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, ...) {
     return(p)
   }
   if (!is.null(geo)) return(plot(geo))
+  if (inherits(x, "vc_critical_points") && inherits(obj, "vc_scalar_field") && obj$n == 2L &&
+      !is.null(x$table) && all(obj$vars %in% names(x$table))) {
+    tb <- x$table
+    w <- if (nrow(tb)) range(tb[[1]]) + c(-1, 1) else c(-2, 2)
+    h <- if (nrow(tb)) range(tb[[2]]) + c(-1, 1) else c(-2, 2)
+    p <- plot(obj, region = vc_rectangle(w, h), type = "contour")
+    for (i in seq_len(nrow(tb))) p <- vc_add_point(p, c(tb[[1]][i], tb[[2]][i]), label = tb$classification[i])
+    return(p)
+  }
   if (is.null(obj) || !inherits(obj, "vc_object")) {
     .vc3_stop("Este resultado no tiene un gr\u00e1fico.", "This result has no plot.")
   }

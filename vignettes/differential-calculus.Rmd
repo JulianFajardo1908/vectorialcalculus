@@ -1,0 +1,92 @@
+---
+title: "Differential calculus"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Differential calculus}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This vignette follows a first course: functions of one variable are scalar
+fields with one variable, and every operation is a step that can be printed,
+inspected or plotted.
+
+```{r}
+library(vectorialcalculus)
+f <- vc_scalar_field(\(x) x^3 - 3 * x)
+f
+```
+
+## Limits and the derivative as a limit of secants
+
+```{r}
+vc_limit(\(x) sin(x) / x, at = 0)
+vc_secant(\(x) x^2, at = 1, h = c(0.5, 0.1, 0.01, 0.001))
+```
+
+The slopes approach the derivative \(f'(1) = 2\). `plot()` of the result
+shows the secant lines; `steps = TRUE` animates them.
+
+## Derivatives
+
+A function written as one expression is differentiated exactly, so the
+derivative is a new field that prints as a formula and can be piped on.
+
+```{r}
+df <- f |> vc_derivative()
+df
+df |> vc_derivative()
+f |> vc_derivative(at = c(-1, 0, 1))
+```
+
+## Critical points, extrema and concavity
+
+```{r}
+cp <- f |> vc_critical_points(vc_interval(-2, 2))
+cp
+vc_steps(cp)
+vc_concavity(f, vc_interval(-2, 2))
+```
+
+The classification uses the second derivative test, which needs the function
+to be \(C^2\). For a single expression that hypothesis is taken; otherwise it
+must be stated with `assume_c2 = TRUE`, or the candidates stay inconclusive.
+
+## Newton's method
+
+```{r}
+nw <- vc_newton(\(x) x^2 - 2, at = 1)
+nw
+```
+
+`plot(nw, steps = TRUE)` shows each tangent line and the next iterate.
+
+## Tangent line, differential and Taylor polynomials
+
+```{r}
+vc_taylor(\(x) cos(x), at = 0, order = 4)
+p <- vc_taylor(\(x) exp(x), at = 0, order = 5)
+vc_evaluate(p, 1) - exp(1)
+vc_latex(p)
+```
+
+## Related rates
+
+A ladder of length 5 slides with \(x' = 2\) when \(x = 3\), \(y = 4\):
+
+```{r}
+vc_related_rates(\(x, y) x^2 + y^2 - 25, at = c(3, 4), rates = c(2, NA))
+```
+
+## Plots
+
+```{r, eval = FALSE}
+plot(f)
+plot(cp)
+plot(vc_taylor(\(x) exp(x), at = 0, order = 3))
+plot(nw, steps = TRUE)
+```

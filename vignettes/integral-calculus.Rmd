@@ -1,0 +1,77 @@
+---
+title: "Integral calculus"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Integral calculus}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r}
+library(vectorialcalculus)
+```
+
+## Riemann sums
+
+One value of `n` gives the table of rectangles; several values show the
+sums approaching the integral.
+
+```{r}
+vc_riemann(\(x) x^2, vc_interval(0, 1), n = 4)
+vc_riemann(\(x) x^2, vc_interval(0, 1), n = c(4, 8, 16, 32, 64))
+```
+
+## Definite integrals and quadrature rules
+
+```{r}
+sin |> vc_integral(vc_interval(0, pi))
+vc_integral(sin, vc_interval(0, pi), method = c("trapezoid", "simpson", "adaptive"))
+```
+
+## The fundamental theorem of calculus
+
+`vc_accumulate()` builds \(A(x) = \int_a^x f(s)\,ds\) as a new field, or
+checks \(A'(x) = f(x)\) at given points.
+
+```{r}
+A <- vc_accumulate(\(x) x^2, from = 0)
+vc_evaluate(A, c(1, 2, 3))
+vc_accumulate(\(x) cos(x), from = 0, at = c(0.5, 1))
+```
+
+## Areas and volumes
+
+The area between two curves is the measure of a plane region:
+
+```{r}
+vc_measure(vc_region_x(c(0, 1), \(x) x^2, \(x) sqrt(x)))
+```
+
+Solids of revolution remember their generating region: `vc_measure()` gives
+the volume (washers or shells) and `vc_surface_area()` the area of the
+surface.
+
+```{r}
+cone <- vc_revolve(\(x) x, c(0, 1))
+vc_measure(cone)
+vc_surface_area(cone)
+vc_measure(vc_revolve(\(x) x^2, c(0, 1), axis = "y"))
+```
+
+## Arc length
+
+```{r}
+vc_curve(\(t) c(t, t^2), c(0, 1)) |> vc_arc_length()
+```
+
+## Plots
+
+```{r, eval = FALSE}
+plot(vc_riemann(\(x) x^2, vc_interval(0, 1), n = 8))
+plot(vc_accumulate(\(x) cos(x), from = 0, at = c(0.5, 1)), steps = TRUE)
+plot(vc_measure(cone), steps = TRUE)
+```
