@@ -167,9 +167,12 @@ vc_measure.vc_revolution <- function(region, control = NULL, ...) {
                     else .vc3_txt("arandelas (discos)", "washers (disks)")),
              formula,
              paste0("V = ", format(signif(res$estimate, 7))))
-  .vc3_value_result("volume", .vc3_txt("Volumen del s\u00f3lido de revoluci\u00f3n", "Volume of the solid of revolution"),
-                    x, res$estimate, isTRUE(res$integral$tolerance_met %||% TRUE), "adaptive", res, steps,
-                    error = res$integral$error_estimate, region_text = region$rule)
+  r <- .vc3_value_result("volume", .vc3_txt("Volumen del s\u00f3lido de revoluci\u00f3n",
+                                             "Volume of the solid of revolution"),
+                         x, res$estimate, isTRUE(res$integral$tolerance_met %||% TRUE), "adaptive", res, steps,
+                         error = res$integral$error_estimate, region_text = region$rule)
+  r$inner_fn <- rv$g
+  r
 }
 
 #' @rdname vc_surfaces

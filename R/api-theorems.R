@@ -36,12 +36,13 @@
 NULL
 
 .vc3_theorem <- function(op, label, F, sides, side_labels, difference, tolerance, reliable,
-                         method, raw, steps, where) {
+                         method, raw, steps, where, geometry = NULL) {
   r <- .vc3_value_result(op, label, F, sides, reliable, method, raw, steps,
                          region_text = where, extra_class = "vc_theorem")
   r$side_labels <- side_labels
   r$difference <- difference
   r$tolerance <- tolerance
+  r$geometry <- geometry
   r
 }
 
@@ -106,7 +107,7 @@ vc_green <- function(field, region, control = NULL, ...) {
              paste0(.vc3_txt("Diferencia: ", "Difference: "), format(signif(diff, 3))))
   .vc3_theorem("green", .vc3_txt("Teorema de Green", "Green's theorem"), F, sides, labels, diff,
                NULL, line$reliable && dbl$reliable, "composed",
-               list(line_integral = line, double_integral = dbl), steps, format(region))
+               list(line_integral = line, double_integral = dbl), steps, format(region), geometry = region)
 }
 
 #' @rdname vc_theorems
@@ -137,7 +138,7 @@ vc_stokes <- function(field, surface, orientation = c("forward", "reverse"), con
              paste0(.vc3_txt("Diferencia: ", "Difference: "), format(signif(res$difference, 3))))
   .vc3_theorem("stokes", .vc3_txt("Teorema de Stokes", "Stokes' theorem"), F, sides, labels,
                res$difference, res$tolerance, isTRUE(res$within_tolerance), "nested", res, steps,
-               .vc3_surface_text(surface))
+               .vc3_surface_text(surface), geometry = surface)
 }
 
 #' @rdname vc_theorems
@@ -168,5 +169,5 @@ vc_gauss <- function(field, region, control = NULL, ...) {
              paste0(.vc3_txt("Diferencia: ", "Difference: "), format(signif(res$difference, 3))))
   .vc3_theorem("gauss", .vc3_txt("Teorema de Gauss (divergencia)", "Gauss' (divergence) theorem"), F,
                sides, labels, res$difference, res$tolerance, isTRUE(res$within_tolerance), "nested",
-               res, steps, format(region))
+               res, steps, format(region), geometry = region)
 }

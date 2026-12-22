@@ -96,6 +96,7 @@ vc_riemann <- function(f, region, n = 10L, method = "midpoint", control = NULL, 
   r$reference <- exact
   r$n <- n
   r$region <- region
+  r$rule <- method
   r
 }
 

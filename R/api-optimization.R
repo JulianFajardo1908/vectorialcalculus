@@ -257,10 +257,12 @@ vc_lagrange <- function(f, g, at, assume_c2 = NULL, control = NULL, ...) {
                                     paste(format(signif(res$eigenvalues, 6)), collapse = ", ")) else NULL,
              paste0(.vc3_txt("Clasificaci\u00f3n: ", "Classification: "), res$classification,
                     if (!is.null(res$reason) && nzchar(res$reason)) paste0(" (", res$reason, ")")))
-  .vc3_value_result("lagrange", .vc3_txt("Multiplicadores de Lagrange", "Lagrange multipliers"), x, value,
+  r <- .vc3_value_result("lagrange", .vc3_txt("Multiplicadores de Lagrange", "Lagrange multipliers"), x, value,
                     isTRUE(res$feasible) && isTRUE(res$stationary_evidence), "engine", res, steps,
                     status = res$classification, region_text = paste0(.vc3_txt("en ", "at "), .vc3_format_point(
                       stats::setNames(a, x$vars))))
+  r$constraint <- G
+  r
 }
 
 #' @rdname vc_optimization

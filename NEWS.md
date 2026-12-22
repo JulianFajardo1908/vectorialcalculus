@@ -1,5 +1,20 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Stage 6: graphics
+
+* `plot()` for scalar fields (curve, surface, contour or heat map), vector
+  fields (arrows or cones), curves, surfaces, Taylor polynomials, regions
+  and solids. It returns a plotly object that stays editable.
+* `plot()` on results draws the operation with the version 2.0 plots
+  (Newton, Riemann sums, critical points, concavity, Lagrange, related
+  rates, limits, secants, accumulation, integrals in every coordinate
+  system, line integrals, Gauss, solids of revolution) and the object with
+  the evaluation points otherwise. `steps = TRUE` animates the operations
+  that have a sequence.
+* Layers `vc_add_point()`, `vc_add_vector()`, `vc_add_curve()`,
+  `vc_add_surface()` and `vc_add_field()`, the look `vc_theme()`, and
+  `autoplot()` methods for static ggplot2 figures.
+
 ## Stage 5: surfaces, potentials and export
 
 * `vc_graph_surface()` (graph over any plane region, upward normal),
