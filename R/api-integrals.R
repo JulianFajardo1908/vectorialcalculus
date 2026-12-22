@@ -224,9 +224,11 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method
              paste0(.vc3_txt("Superficie: ", "Surface: "), .vc3_surface_text(S)),
              "dS = |s_u \u00d7 s_v| du dv",
              paste0(label, " = ", format(signif(res$estimate, 7))))
-  .vc3_value_result("integral", label, x, res$estimate, isTRUE(res$integral$tolerance_met),
-                    "nested", res, steps, error = res$integral$error_estimate,
-                    region_text = .vc3_surface_text(S))
+  r <- .vc3_value_result("integral", label, x, res$estimate, isTRUE(res$integral$tolerance_met),
+                         "nested", res, steps, error = res$integral$error_estimate,
+                         region_text = .vc3_surface_text(S))
+  r$surface <- S
+  r
 }
 
 .vc3_surface_text <- function(S) {
@@ -261,9 +263,11 @@ vc_flux <- function(field, surface, orientation = c("forward", "reverse"), contr
   steps <- c(F$history %||% .vc3_define_step(F),
              paste0(.vc3_txt("Superficie: ", "Surface: "), .vc3_surface_text(surface)),
              normal, paste0(label, " = ", format(signif(res$estimate, 7))))
-  .vc3_value_result("flux", label, F, res$estimate, isTRUE(res$integral$tolerance_met), "nested",
+  r <- .vc3_value_result("flux", label, F, res$estimate, isTRUE(res$integral$tolerance_met), "nested",
                     res, steps, error = res$integral$error_estimate,
                     region_text = .vc3_surface_text(surface))
+  r$surface <- surface
+  r
 }
 
 # ---- line integrals ------------------------------------------------------------
@@ -323,9 +327,11 @@ vc_line_integral <- function(field, along, control = NULL, ...) {
                                              paste(format(signif(vapply(results, `[[`, numeric(1), "estimate"), 6)),
                                                    collapse = " + ")),
              paste0(label, " = \u222b ", integrand, " dt = ", format(signif(value, 7))))
-  .vc3_value_result("line_integral", label, F, value, ok, "adaptive",
-                    if (length(results) == 1L) results[[1]] else list(pieces = results, note = NULL),
-                    steps, error = err, region_text = C$label)
+  r <- .vc3_value_result("line_integral", label, F, value, ok, "adaptive",
+                         if (length(results) == 1L) results[[1]] else list(pieces = results, note = NULL),
+                         steps, error = err, region_text = C$label)
+  r$curve <- C
+  r
 }
 
 .vc3_rule_text_curve <- function(C) {

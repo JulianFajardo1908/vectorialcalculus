@@ -35,9 +35,12 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
   vc_potential (segment line integrals), vc_streamline (RK4, returned as a
   spline curve), vc_osculating, vc_latex and vc_as_json (no dependency).
   Derived surfaces use fixed-step central differences for s_u, s_v.
-- Pending: stage 6 (plot() returning editable plotly, vc_add_*
-  layers, steps = TRUE), stage 7 (1.0.5 aliases, README, vignettes, CRAN).
-  The single human review stays pending until the graphics stage.
+- Stage 6: plot() methods (plotly, editable) for every object, region,
+  solid and result; results dispatch on the 2.0 engine result type to the
+  2.0 plots, steps = TRUE animates; vc_add_* layers, vc_theme, autoplot.
+  The 2.0 riemann2d palette warning (RColorBrewer, < 3 levels) remains.
+- Pending: stage 7 (1.0.5 aliases, README, vignettes, CRAN).
+  The single human review (all plots included) stays pending until the end.
 
 ## Phase IV J: Gauss divergence theorem
 
