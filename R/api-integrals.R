@@ -23,6 +23,8 @@
 #' @param region A region ([vc_regions]) or a [vc_surface()].
 #' @param along A [vc_curve()] with a finite `t_range`.
 #' @param surface A [vc_surface()].
+#' @param method For a one-variable integral, `"adaptive"` (default),
+#'   `"simpson"` or `"trapezoid"`. Several methods return a comparison table.
 #' @param orientation `"forward"` (normal \eqn{s_u \times s_v}) or `"reverse"`.
 #' @inheritParams vc_differential
 #' @return A [vc_result].
@@ -45,7 +47,7 @@ NULL
 
 #' @rdname vc_integrals
 #' @export
-vc_integral <- function(x, region = NULL, control = NULL, ...) UseMethod("vc_integral")
+vc_integral <- function(x, region = NULL, control = NULL, method = NULL, ...) UseMethod("vc_integral")
 
 #' @export
 vc_integral.function <- function(x, ...) vc_integral(.vc3_as_field(x), ...)
@@ -79,7 +81,7 @@ vc_integral.vc_vector_field <- function(x, ...) {
 }
 
 #' @export
-vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, ...) {
+vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method = NULL, ...) {
   ctl <- .vc3_control(control)
   if (is.null(region)) {
     d <- x$domain
@@ -106,13 +108,21 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, ...) {
   }
   .vc3_check_region_domain(x, region)
   f <- function(v) x$fn(stats::setNames(v, x$vars))
+  if (!is.null(method)) {
+    if (region$kind != "interval") {
+      .vc3_stop("'method' solo se usa en integrales de una variable.",
+                "'method' is only used for one-variable integrals.")
+    }
+    method <- match.arg(method, c("adaptive", "simpson", "trapezoid"), several.ok = TRUE)
+    if (length(method) > 1L) return(.vc3_integral_compare(x, region, method, ctl))
+  }
   q <- .vc3_quad_args(ctl)
   n <- ctl$n
   nn <- function(default) if (is.null(n)) default else n
   R <- region
   res <- switch(R$kind,
-    interval = .vc2_integrate(function(z) f(z), R$xlim, method = "adaptive",
-                              abs_tol = q$abs_tol, rel_tol = q$rel_tol),
+    interval = .vc2_integrate(function(z) f(z), R$xlim, method = method %||% "adaptive",
+                              n = nn(32L), abs_tol = q$abs_tol, rel_tol = q$rel_tol),
     rectangle = .vc2_double_integrate(f, R$xlim, function(z) R$ylim[1], function(z) R$ylim[2],
                                       order = "yx", n_outer = nn(16L), n_inner = nn(16L),
                                       abs_tol = q$abs_tol, rel_tol = q$rel_tol),
@@ -152,9 +162,22 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, ...) {
              paste0(.vc3_txt("Regi\u00f3n: ", "Region: "), format(R)),
              if (!is.null(jac)) paste0(.vc3_txt("Cambio de variables: ", "Change of variables: "), jac),
              paste0(label, " = ", format(signif(res$estimate, 7))))
-  method <- if (R$kind == "interval") "adaptive" else "nested"
+  method <- if (R$kind == "interval") (method %||% "adaptive") else "nested"
   .vc3_value_result("integral", label, x, res$estimate, isTRUE(res$tolerance_met), method, res,
                     steps, error = res$error_estimate, region_text = format(R))
+}
+
+.vc3_integral_compare <- function(x, R, methods, ctl) {
+  q <- .vc3_quad_args(ctl)
+  res <- .vc2_integral_compare(function(z) x$fn(stats::setNames(z, x$vars)), R$xlim, methods = methods,
+                               n = ctl$n %||% 32L, abs_tol = q$abs_tol, rel_tol = q$rel_tol)
+  tab <- res$table
+  label <- paste0("\u222b ", x$symbol, " d", x$vars[1])
+  steps <- c(x$history %||% .vc3_define_step(x), paste0(.vc3_txt("Regi\u00f3n: ", "Region: "), format(R)),
+             paste0(.vc3_txt("Se comparan los m\u00e9todos: ", "Compare the methods: "),
+                    paste(methods, collapse = ", ")))
+  .vc3_value_result("integral", label, x, tab, TRUE, "engine", res, steps, table = tab,
+                    region_text = format(R))
 }
 
 .vc3_solid_integral <- function(f, R, nn, q) {

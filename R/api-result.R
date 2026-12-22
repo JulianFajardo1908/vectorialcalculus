@@ -36,11 +36,14 @@ NULL
 
 # A result with no evaluation points (integrals, theorems, arc length).
 .vc3_value_result <- function(op, label, object, value, reliable, method, raw, steps,
-                              error = NULL, region_text = NULL, extra_class = NULL) {
+                              error = NULL, region_text = NULL, extra_class = NULL,
+                              table = NULL, status = NULL) {
   r <- .vc3_result(op, label, object, NULL, list(value), isTRUE(reliable), method,
                    list(raw), steps, TRUE)
   r$error <- error
   r$region_text <- region_text
+  r$table <- table
+  r$status <- status
   if (!is.null(extra_class)) class(r) <- c(class(r)[1], extra_class, class(r)[-1])
   r
 }
@@ -62,7 +65,10 @@ NULL
     adaptive = .vc3_txt("cuadratura adaptativa (motor 2.0)", "adaptive quadrature (2.0 engine)"),
     composed = .vc3_txt("integral de l\u00ednea sobre la frontera e integral doble del rotacional (motor 2.0)",
                         "line integral on the boundary and double integral of the curl (2.0 engine)"),
+    engine = .vc3_txt("motor num\u00e9rico de la 2.0", "2.0 numerical engine"),
     evaluation = .vc3_txt("evaluaci\u00f3n directa", "direct evaluation"),
+    simpson = .vc3_txt("regla de Simpson (motor 2.0)", "Simpson's rule (2.0 engine)"),
+    trapezoid = .vc3_txt("regla del trapecio (motor 2.0)", "trapezoidal rule (2.0 engine)"),
     nested = .vc3_txt("regla de Simpson anidada con refinamiento (motor 2.0)",
                       "nested Simpson rule with refinement (2.0 engine)"),
     central = .vc3_txt("diferencias finitas centrales (motor 2.0)", "central finite differences (2.0 engine)"),
@@ -84,7 +90,15 @@ print.vc_result <- function(x, ...) {
   if (is.null(x$points)) {
     cat(x$label, "\n", sep = "")
     if (!is.null(x$region_text)) cat("  ", x$region_text, "\n", sep = "")
-    cat("  ", .vc3_txt("valor:  ", "value:  "), .vc3_format_value(x$value), "\n", sep = "")
+    if (!is.null(x$value) && !is.data.frame(x$value)) {
+      cat("  ", .vc3_txt("valor:  ", "value:  "), .vc3_format_value(x$value), "\n", sep = "")
+    }
+    if (!is.null(x$status)) cat("  ", .vc3_txt("estado: ", "status: "), x$status, "\n", sep = "")
+    if (!is.null(x$table)) {
+      out <- utils::capture.output(print(utils::head(x$table, 12L), row.names = FALSE, digits = 7))
+      cat(paste0("  ", out), sep = "\n")
+      if (nrow(x$table) > 12L) cat("  ... ", nrow(x$table) - 12L, .vc3_txt(" filas m\u00e1s", " more rows"), "\n", sep = "")
+    }
     if (!is.null(x$error)) cat("  ", .vc3_txt("error estimado: ", "estimated error: "),
                                format(signif(x$error, 3)), "\n", sep = "")
   } else if (x$single) {
@@ -193,6 +207,7 @@ vc_value.vc_result <- function(x, ...) {
 #' @export
 as.data.frame.vc_result <- function(x, row.names = NULL, optional = FALSE, ...) {
   if (is.null(x$points)) {
+    if (!is.null(x$table)) return(x$table)
     v <- x$value
     out <- as.data.frame(as.list(if (length(v) == 1L) c(value = unname(v)) else v))
     out$reliable <- all(x$reliable)

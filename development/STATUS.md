@@ -19,10 +19,20 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
   curves/fields, vc_integral over all regions and surfaces, vc_line_integral,
   vc_flux, vc_green (composed: boundary line integral + curl double
   integral), vc_stokes and vc_gauss (2.0 theorem engines; Gauss on boxes only).
-- Pending: stage 4 (plot()
-  returning editable plotly, vc_add_* layers, steps = TRUE), stage 5
-  (1.0.5 aliases, README, vignettes, CRAN). The single human review stays
-  pending until stage 4.
+- Stage 4: teaching operations of calculus 1 and 2 on the same objects:
+  vc_limit, vc_secant, vc_taylor (any order in one variable when exact,
+  coefficients shown as fractions), vc_tangent_plane, vc_linearize,
+  vc_newton (equations and square systems), vc_critical_points (interval or
+  box), vc_concavity, vc_lagrange (reduced Hessian redone with exact
+  Hessians when f and g are expressions), vc_related_rates, vc_riemann (1D
+  and 2D, refinement tables), vc_accumulate (accumulation field or check of
+  the fundamental theorem) and vc_integral(method =) to compare rules.
+  Smoothness hypotheses: assume_c2 / assume_differentiable = NULL means TRUE
+  for single-expression fields and FALSE otherwise.
+- Pending: stage 5 (surfaces of revolution/graphs, potentials,
+  vc_latex/vc_as_json), stage 6 (plot() returning editable plotly, vc_add_*
+  layers, steps = TRUE), stage 7 (1.0.5 aliases, README, vignettes, CRAN).
+  The single human review stays pending until the graphics stage.
 
 ## Phase IV J: Gauss divergence theorem
 

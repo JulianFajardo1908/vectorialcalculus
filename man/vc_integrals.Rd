@@ -7,7 +7,7 @@
 \alias{vc_line_integral}
 \title{Integrals over regions, curves and surfaces}
 \usage{
-vc_integral(x, region = NULL, control = NULL, ...)
+vc_integral(x, region = NULL, control = NULL, method = NULL, ...)
 
 vc_flux(
   field,
@@ -25,6 +25,9 @@ vc_line_integral(field, along, control = NULL, ...)
 \item{region}{A region (\link{vc_regions}) or a \code{\link[=vc_surface]{vc_surface()}}.}
 
 \item{control}{Numerical settings from \code{\link[=vc_control]{vc_control()}}.}
+
+\item{method}{For a one-variable integral, \code{"adaptive"} (default),
+\code{"simpson"} or \code{"trapezoid"}. Several methods return a comparison table.}
 
 \item{...}{Unused.}
 

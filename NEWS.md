@@ -1,5 +1,20 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Stage 4: teaching operations
+
+* `vc_limit()`, `vc_secant()` (one step or a shrinking sequence),
+  `vc_taylor()` (a new scalar field; any order in one variable when the
+  derivatives are exact, with coefficients written as fractions),
+  `vc_tangent_plane()` and `vc_linearize()` (differential against the actual
+  change).
+* `vc_newton()` for equations and square systems, with the iteration table.
+* `vc_critical_points()` on an interval or a box, `vc_concavity()`,
+  `vc_lagrange()` and `vc_related_rates()`. Second derivative tests need the
+  C2 hypothesis: `assume_c2 = NULL` takes it for single-expression fields.
+* `vc_riemann()` in one and two variables, with refinement tables for
+  several `n`; `vc_accumulate()` builds the accumulation function A(x) (integral of f from a to x) or checks
+  the fundamental theorem; `vc_integral(method = )` compares quadrature rules.
+
 ## Stage 3: curves, integrals and theorems
 
 * Curves: `vc_arc_length()`, `vc_curvature()`, `vc_torsion()` and

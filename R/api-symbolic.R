@@ -59,6 +59,20 @@
       if (num(a) && a == 0) return(b)
       if (num(b) && b == 0) return(a)
       if (num(a) && num(b)) return(a + b)
+      if (num(b) && b < 0) return(call("-", a, -b))
+      if (is.call(b) && identical(b[[1]], as.name("*")) && num(b[[2]]) && b[[2]] < 0) {
+        b[[2]] <- -b[[2]]
+        return(call("-", a, if (b[[2]] == 1) b[[3]] else b))
+      }
+      if (is.call(b) && identical(b[[1]], as.name("/")) && num(b[[2]]) && b[[2]] < 0) {
+        b[[2]] <- -b[[2]]
+        return(call("-", a, b))
+      }
+      if (is.call(b) && identical(b[[1]], as.name("*")) && is.call(b[[2]]) &&
+          identical(b[[2]][[1]], as.name("/")) && num(b[[2]][[2]]) && b[[2]][[2]] < 0) {
+        b[[2]][[2]] <- -b[[2]][[2]]
+        return(call("-", a, b))
+      }
     }
     if (op == "-") {
       if (num(b) && b == 0) return(a)
