@@ -63,3 +63,22 @@ test_that("curve and vector calculus animations", {
   expect_match(info_at(cu, 5), "angle turned = 6.28")                 # one full turn at curl/2 = 1
   expect_equal(nframes(plot(vc_curl(vc_vector_field(\(x, y, z) c(-y, x, 0)), at = c(0, 0, 0)), steps = 4)), 4L)
 })
+
+test_that("every animation carries its moving traces in the frames", {
+  local_lang("en")
+  chk <- function(p) {
+    b <- plotly::plotly_build(p)$x
+    expect_gt(length(b$frames), 1L)
+    tr <- unlist(b$frames[[1]]$traces)
+    expect_gt(length(tr), 0L)
+    expect_true(all(tr < length(b$data)))                              # the animated traces exist
+    expect_equal(length(b$frames[[1]]$data), length(tr))
+  }
+  chk(plot(vc_vector_field(\(x, y) c(y, -sin(x))), steps = 4))
+  chk(plot(vc_vector_field(\(x, y, z) c(-y, x, 0.3)), steps = 3))
+  chk(plot(vc_curve(\(t) c(cos(t), sin(t)), c(0, pi)), steps = 3))
+  chk(plot(vc_taylor(\(x) exp(x), at = 0, order = 3), steps = TRUE))
+  chk(plot(vc_critical_points(\(x) x^3 - 3 * x, vc_interval(-2, 2)), steps = 4))
+  chk(plot(vc_riemann(\(x) x^2, vc_interval(0, 1), n = 4), steps = 3))
+  chk(plot(vc_newton(\(x) x^2 - 2, at = 3), steps = 3))
+})

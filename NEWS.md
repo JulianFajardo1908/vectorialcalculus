@@ -2,6 +2,8 @@
 
 ## Step-by-step animations
 
+* Fixed: animations without a corner info box (particles, moving point on a curve) lost their moving traces, so Play did nothing. Animations over contour plots now redraw fully so the level curves stay visible.
+
 * `steps` in `plot()` takes `TRUE` or the number of steps (`steps = 20`), and
   `speed` sets the pace (2 = twice as fast). This works for every animation,
   including the existing ones (Newton, Riemann sums, secants, accumulation,

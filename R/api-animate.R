@@ -43,8 +43,10 @@
   n0 <- length(b$x$data)
   all <- lapply(seq_along(labels), traces_for)
   info <- vapply(all, function(f) as.character(f[["info"]] %||% NA_character_), character(1))
-  all <- lapply(all, function(f) unname(f[names(f) != "info" | is.null(names(f))]))
-  if (is.null(names(all[[1]]))) all <- lapply(all, unname)
+  all <- lapply(all, function(f) {
+    nm <- names(f)
+    unname(if (is.null(nm)) f else f[nm != "info"])
+  })
   b$x$data <- c(b$x$data, lapply(all[[1]], .vc3_arr))
   b <- .vc3_animate(b, all, labels, n0 + seq_along(all[[1]]) - 1L, prefix, redraw = redraw, ms = ms)
   if (any(!is.na(info))) {

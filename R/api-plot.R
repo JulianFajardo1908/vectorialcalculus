@@ -602,6 +602,10 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, speed = 1, ...) {
 # Turn a built plotly object into an animation: 'frames' is a list of lists of
 # traces that replace the traces at positions 'traces' (0-based).
 .vc3_animate <- function(b, frames, labels, traces, prefix, redraw = FALSE, ms = 900) {
+  # A full redraw keeps contour and heat-map layers visible during playback
+  # (plotly's fast path only redraws scatter traces).
+  if (!redraw) redraw <- any(vapply(b$x$data, function(tr) !(tr$type %||% "scatter") %in% c("scatter", "scattergl"),
+                                    logical(1)))
   arr <- function(tr) {
     for (k in intersect(c("x", "y", "z", "text", "i", "j", "k", "facecolor"), names(tr))) tr[[k]] <- I(tr[[k]])
     tr
