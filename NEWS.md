@@ -1,5 +1,15 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Solids in any order of integration
+
+* New `vc_solid_limits(order, x, y, z)` describes a solid by the limits of a
+  triple integral in any of the six orders. The order is written as the
+  differentials appear in the integral, innermost first (`"dz dy dx"` or
+  `"zyx"`). Inner limits may depend on the outer variables, matched by
+  argument name. `vc_integral()`, `vc_measure()`, `vc_contains()` and
+  `plot()` accept it; the same solid written in two orders gives the same
+  value and the same picture.
+
 ## Step-by-step animations
 
 * Fixed: animations without a corner info box (particles, moving point on a curve) lost their moving traces, so Play did nothing. Animations over contour plots now redraw fully so the level curves stay visible.

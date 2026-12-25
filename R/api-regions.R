@@ -291,6 +291,10 @@ vc_solid_spherical <- function(theta = c(0, 2 * pi), phi = c(0, pi), rho_inner =
       b <- .vc3_region_center(R$base)
       c(b, (R$bottom(b[1], b[2]) + R$top(b[1], b[2])) / 2)
     },
+    solid_limits = {
+      b <- .vc3_region_center(R$base)
+      .vc3_order_xyz(R, b[1], b[2], (R$in_lo(b[1], b[2]) + R$in_hi(b[1], b[2])) / 2)
+    },
     solid_cylindrical = {
       t <- mean(R$base$theta); r <- (R$base$r_inner(t) + R$base$r_outer(t)) / 2
       c(r * cos(t), r * sin(t), (R$bottom(r, t) + R$top(r, t)) / 2)
@@ -375,6 +379,10 @@ vc_contains.default <- function(region, at, ...) {
     region_y = .vc3_between(p[2], R$ylim[1], R$ylim[2]) &&
       .vc3_between(p[1], R$left(p[2]), R$right(p[2])),
     region_polar = .vc3_inside_polar(R, p[1], p[2]),
+    solid_limits = {
+      q <- .vc3_order_omi(R, p)
+      .vc3_inside(R$base, q[1:2]) && .vc3_between(q[3], R$in_lo(q[1], q[2]), R$in_hi(q[1], q[2]))
+    },
     solid = .vc3_inside(R$base, p[1:2]) &&
       .vc3_between(p[3], R$bottom(p[1], p[2]), R$top(p[1], p[2])),
     solid_cylindrical = {
@@ -442,6 +450,9 @@ vc_measure.vc_region <- function(region, ...) {
     region_y = one_d(function(y) R$right(y) - R$left(y), R$ylim),
     region_polar = one_d(function(t) (R$r_outer(t)^2 - R$r_inner(t)^2) / 2, R$theta),
     solid = .vc3_solid_volume(R),
+    solid_limits = .vc3_engine_value(.vc2_double_integrate(
+      function(v) R$in_hi(v[1], v[2]) - R$in_lo(v[1], v[2]), R$outer_lim, R$mid_lo, R$mid_hi,
+      order = "yx")),
     solid_cylindrical = .vc3_engine_value(.vc2_cylindrical_integrate(
       function(v) 1, R$base$theta, R$base$r_inner, R$base$r_outer,
       function(v) R$bottom(v[2], v[1]), function(v) R$top(v[2], v[1]))),
@@ -573,6 +584,7 @@ format.vc_region <- function(x, plain = FALSE, ...) {
                           x$text$r_inner, le, "r", le, x$text$r_outer),
     solid = paste0("(x, y) ", if (es) "en " else "in ", format(x$base, plain = TRUE), ", ",
                    x$text$bottom, le, "z", le, x$text$top),
+    solid_limits = if (plain) paste0(.vc3_order_text(x), " (", .vc3_order_dv(x), ")") else .vc3_order_text(x),
     solid_cylindrical = paste0(format(x$base, plain = TRUE), ", ",
                                x$text$bottom, le, "z", le, x$text$top),
     solid_spherical = paste0(.vc3_num(x$theta[1]), le, "\u03b8", le, .vc3_num(x$theta[2]), ", ",
@@ -587,6 +599,7 @@ format.vc_region <- function(x, plain = FALSE, ...) {
     region_y = c("regi\u00f3n tipo II", "type II region"),
     region_polar = c("regi\u00f3n polar", "polar region"),
     solid = c("s\u00f3lido", "solid"),
+    solid_limits = c(paste0("s\u00f3lido (", .vc3_order_dv(x), ")"), paste0("solid (", .vc3_order_dv(x), ")")),
     solid_cylindrical = c("s\u00f3lido en cil\u00edndricas", "cylindrical solid"),
     solid_spherical = c("s\u00f3lido en esf\u00e9ricas", "spherical solid"))
   paste0(if (es) name[1] else name[2], " ", txt)

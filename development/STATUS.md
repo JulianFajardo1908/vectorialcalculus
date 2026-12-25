@@ -1543,3 +1543,5 @@ that single review instead of requesting per-block reviews. Automated tests,
 geometry assertions, build/check and compatibility checks continue separately.
 No human QA is considered completed by this scheduling preference. This does
 not authorize Phase IV or change existing scope/platform limitations.
+
+- 2026-12-25: `vc_solid_limits()` (R/api-solid-order.R) adds solids in the six orders of integration, at Julian's request; letters read innermost first, as in the integral.

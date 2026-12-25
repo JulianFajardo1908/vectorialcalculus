@@ -448,6 +448,15 @@ plot.vc_region <- function(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opa
     R <- list(kind = "solid", base = base, bottom = local({ z <- R$zlim[1]; function(x, y) z }),
               top = local({ z <- R$zlim[2]; function(x, y) z }))
   }
+  if (R$kind == "solid_limits") {
+    S <- list(kind = "solid", base = R$base, bottom = R$in_lo, top = R$in_hi)
+    idx <- match(rev(R$order), c("x", "y", "z"))
+    return(lapply(.vc3_solid_faces(S, n), function(G) {
+      out <- G
+      out[c("x", "y", "z")[idx]] <- G[c("x", "y", "z")]
+      out
+    }))
+  }
   if (R$kind == "solid") {
     B <- R$base
     xy <- if (B$kind == "region_polar") function(u, v) {

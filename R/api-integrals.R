@@ -140,6 +140,10 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method
                                    n_outer = nn(8L), n_middle = nn(8L), n_inner = nn(8L),
                                    abs_tol = q$abs_tol, rel_tol = q$rel_tol),
     solid = .vc3_solid_integral(f, R, nn, q),
+    solid_limits = .vc2_triple_integrate(f, R$outer_lim, R$mid_lo, R$mid_hi,
+      function(v) R$in_lo(v[1], v[2]), function(v) R$in_hi(v[1], v[2]),
+      order = paste(R$order, collapse = ""), n_outer = nn(8L), n_middle = nn(8L), n_inner = nn(8L),
+      abs_tol = q$abs_tol, rel_tol = q$rel_tol),
     solid_cylindrical = .vc2_cylindrical_integrate(
       f, R$base$theta, R$base$r_inner, R$base$r_outer,
       function(v) R$bottom(v[2], v[1]), function(v) R$top(v[2], v[1]),
@@ -161,6 +165,8 @@ vc_integral.vc_scalar_field <- function(x, region = NULL, control = NULL, method
   steps <- c(x$history %||% .vc3_define_step(x),
              paste0(.vc3_txt("Regi\u00f3n: ", "Region: "), format(R)),
              if (!is.null(jac)) paste0(.vc3_txt("Cambio de variables: ", "Change of variables: "), jac),
+             if (R$kind == "solid_limits") paste0(.vc3_txt("Orden de integraci\u00f3n: ", "Order of integration: "),
+                                                  .vc3_order_iterated(R, x$symbol)),
              paste0(label, " = ", format(signif(res$estimate, 7))))
   method <- if (R$kind == "interval") (method %||% "adaptive") else "nested"
   r <- .vc3_value_result("integral", label, x, res$estimate, isTRUE(res$tolerance_met), method, res,
