@@ -145,6 +145,12 @@ NULL
       .vc3_stop("El punto %s est\u00e1 fuera del dominio de %s.",
                 "The point %s is outside the domain of %s.", .vc3_format_point(p), x$symbol)
     }
+    f0 <- tryCatch(suppressWarnings(as.double(x$fn(p))), error = function(e) NA_real_)
+    if (!length(f0) || any(!is.finite(f0))) {
+      .vc3_stop("%s no est\u00e1 definida (no da un valor finito) en %s; la derivada no existe all\u00ed.",
+                "%s is not defined (not finite) at %s; the derivative does not exist there.",
+                x$symbol, .vc3_format_point(p))
+    }
     r <- pointwise(p)
     v <- r$value
     if (any(!is.finite(v))) {

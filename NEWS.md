@@ -1,5 +1,79 @@
 # vectorialcalculus (development version, towards 3.0.0)
 
+## Solids in any order of integration
+
+* New `vc_solid_limits(order, x, y, z)` describes a solid by the limits of a
+  triple integral in any of the six orders. The order is written as the
+  differentials appear in the integral, innermost first (`"dz dy dx"` or
+  `"zyx"`). Inner limits may depend on the outer variables, matched by
+  argument name. `vc_integral()`, `vc_measure()`, `vc_contains()` and
+  `plot()` accept it; the same solid written in two orders gives the same
+  value and the same picture.
+* `plot(solid, steps = TRUE)` and `plot(vc_integral(f, solid), steps = TRUE)`
+  sweep the sections of a Cartesian solid in its order of integration,
+  showing the columns of the innermost integral, the section area (or
+  section integral) and the total accumulated so far, as in Fubini's theorem.
+
+## Step-by-step animations
+
+* Fixed: animations without a corner info box (particles, moving point on a curve) lost their moving traces, so Play did nothing. Animations over contour plots now redraw fully so the level curves stay visible.
+
+* `steps` in `plot()` takes `TRUE` or the number of steps (`steps = 20`), and
+  `speed` sets the pace (2 = twice as fast). This works for every animation,
+  including the existing ones (Newton, Riemann sums, secants, accumulation,
+  revolution).
+* New animations: Taylor polynomials of growing order, limits (probes from
+  both sides), a tangent line sliding along the curve (critical points,
+  concavity, derivatives), arc length (finer and finer polygonal lines),
+  work along a curve (W(t) accumulating), Frenet frame and osculating circle
+  moving along the curve, a particle along any curve or streamline, and
+  particles carried by a vector field in 2D and 3D.
+* Vector calculus connections: the gradient field is drawn over the level
+  curves it crosses at right angles; the divergence at a point shows a ring
+  of particles whose area grows like e^(div t) (source) or shrinks (sink);
+  the curl at a point shows a paddle wheel turning at curl/2.
+* Each step shows its numbers (sum, slope, work, curvature, ...) in a box in
+  the corner of the plot.
+
+## Plot review
+
+* Every `plot()` gets the same finish: title on the left with the caveat as
+  a grey subtitle (no longer overlapping the legend), legend at the side
+  with each entry once, equal axes that fill the panel, and 3D boxes that
+  are not stretched into needles.
+* New pictures for triple integrals in any coordinates (the solid), work
+  along a curve (the field drawn on the curve) and Gauss' theorem (the box
+  with its outward normals and face fluxes). Volumes of revolution show
+  `V = ...` in the title.
+* Point labels have a white background; the gradient arrow stays in view;
+  solids are drawn with their edges; double Riemann prisms are colored by
+  sign (the 2.0 plot mapped them to a random palette and warned).
+* The default window for one-variable fields is [-3, 3].
+* `plot(vc_riemann(...), steps = TRUE)` animates the refinement: the number
+  of rectangles (or prisms) grows and the sum is shown next to the integral.
+* Streamlines are drawn over their field (arrows in 2D, cones in 3D).
+* Newton (one variable), limits, concavity and critical points of one
+  variable have new single-panel pictures: tangents that go down to the
+  axis (animated with `steps = TRUE`), the curve with the hole at the limit
+  and the probes from each side, the curve colored by concavity with the
+  inflection points, and labelled maxima and minima.
+* Derivatives stop with a clear error where the function is not defined
+  (for example `log(x)` at `-1`); missing `at` in `vc_newton()` and
+  `vc_lagrange()` gives a clear error.
+
+## Stage 7: migration and documentation
+
+* The 47 names of version 1.0.5 (`gradient_scalar()`, `arc_length3d()`,
+  `integrate_double_xy()`, ...) work again as deprecated wrappers around the
+  3.0 API; each warns with its replacement (see `?vc_deprecated`). They
+  return 3.0 objects and results and ignore the old styling arguments.
+* New README and three vignettes that follow the courses: differential
+  calculus, integral calculus, and multivariable and vector calculus.
+* `vc_critical_points()` on single-expression fields of several variables
+  now solves the exact gradient with Newton's method (2.0 solver) and
+  classifies with the exact Hessian: faster and without rounding noise.
+* The README of version 2.0 is kept in `development/README-2.0.md`.
+
 ## Stage 6: graphics
 
 * `plot()` for scalar fields (curve, surface, contour or heat map), vector

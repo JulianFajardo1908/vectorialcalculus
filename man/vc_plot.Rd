@@ -21,15 +21,42 @@
   ...
 )
 
-\method{plot}{vc_vector_field}(x, y = NULL, region = NULL, n = NULL, color = .vc3_pal[["main"]], ...)
+\method{plot}{vc_vector_field}(
+  x,
+  y = NULL,
+  region = NULL,
+  n = NULL,
+  color = .vc3_pal[["main"]],
+  steps = FALSE,
+  speed = 1,
+  ...
+)
 
-\method{plot}{vc_curve}(x, y = NULL, region = NULL, n = 301L, color = .vc3_pal[["main"]], ...)
+\method{plot}{vc_curve}(
+  x,
+  y = NULL,
+  region = NULL,
+  n = 301L,
+  color = .vc3_pal[["main"]],
+  steps = FALSE,
+  speed = 1,
+  ...
+)
 
 \method{plot}{vc_surface}(x, y = NULL, n = 40L, color = NULL, opacity = 0.85, ...)
 
-\method{plot}{vc_region}(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opacity = 0.35, ...)
+\method{plot}{vc_region}(
+  x,
+  y = NULL,
+  n = 30L,
+  color = .vc3_pal[["good"]],
+  opacity = 0.35,
+  steps = FALSE,
+  speed = 1,
+  ...
+)
 
-\method{plot}{vc_result}(x, y = NULL, steps = FALSE, ...)
+\method{plot}{vc_result}(x, y = NULL, steps = FALSE, speed = 1, ...)
 }
 \arguments{
 \item{x}{The object, region or result to plot.}
@@ -50,7 +77,19 @@
 
 \item{...}{Passed to the 2.0 plot used for results (titles, colors, ...).}
 
-\item{steps}{Animate the steps when the operation has them.}
+\item{steps}{\code{TRUE} to animate step by step, or the number of steps of
+the animation (for example \code{steps = 20}). Animated: results of Newton,
+Riemann sums, secants, accumulation, revolution, limits, critical points
+and concavity (a sliding tangent), derivatives in one variable, arc
+length (polygonal lines), work along a curve, Frenet frames and
+osculating circles, divergence (a ring of particles) and curl (a paddle
+wheel) at a point; Taylor polynomials (growing order); curves (a moving
+point); vector fields (particles carried by the flow); Cartesian solids
+and triple integrals over them (sections swept in the order of
+integration, as in Fubini's theorem).}
+
+\item{speed}{Speed of the animation: 1 is about 0.8 seconds per step, 2 is
+twice as fast.}
 }
 \value{
 A plotly object.
@@ -68,11 +107,21 @@ with \code{htmlwidgets::saveWidget()}.
 the origin).
 \item Vector fields: arrows in the plane, cones in space.
 \item Curves, surfaces and regions: their geometry (solids by their faces).
-\item Results: the picture of the operation, using the plots of version 2.0
-(Newton iterations, Riemann rectangles, critical points, integration
-regions, theorems, ...). With \code{steps = TRUE} the operations that have a
+\item Results: the picture of the operation (Newton iterations, Riemann
+rectangles, critical points, integration regions, theorems, ...). Triple
+integrals, work along a curve and Gauss' theorem have their own pictures;
+the others reuse the version 2.0 drawings. Every plot gets the same finish:
+title on the left with any caveat as a grey subtitle, legend at the side
+with each entry once, equal axes that fill the panel and 3D boxes whose
+proportions are compressed when one axis is much longer than the others.
+With \code{steps = TRUE} the operations that have a
 sequence (Newton, Riemann sums, secants, accumulation, stationary point
-search, solids of revolution) are animated step by step.
+search, solids of revolution) are animated step by step. For Riemann
+sums the animation refines the partition (n = 1, 2, 4, ..., 64 in one
+variable, up to 16 x 16 in two) and shows the sum next to the integral;
+a Riemann result computed with several \code{n} animates those values.
+\item Streamlines (\code{\link[=vc_streamline]{vc_streamline()}}, in 2D or 3D) are drawn over their field;
+add more with \code{vc_add_curve()}.
 }
 }
 \examples{

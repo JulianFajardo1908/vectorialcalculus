@@ -38,8 +38,37 @@ objects that chain with `|>` (design: the "Propuesta de API" document).
 - Stage 6: plot() methods (plotly, editable) for every object, region,
   solid and result; results dispatch on the 2.0 engine result type to the
   2.0 plots, steps = TRUE animates; vc_add_* layers, vc_theme, autoplot.
-  The 2.0 riemann2d palette warning (RColorBrewer, < 3 levels) remains.
-- Pending: stage 7 (1.0.5 aliases, README, vignettes, CRAN).
+  The 2.0 riemann2d palette warning was fixed in the plot review below.
+- Stage 7: 47 deprecated 1.0.5 wrappers (R/api-legacy.R), new README
+  (2.0 README archived in development/README-2.0.md), vignettes
+  differential-calculus, integral-calculus, vector-calculus; exact Newton
+  path for vc_critical_points on expressions.
+- Plot review (2026-12-22, automated): 55 example plots rendered headless and
+  inspected. Fixes, graphics only (no engine math touched): common finish
+  (.vc3_finish) with left title and grey caveat subtitle, side legend
+  without duplicates, constrain = "domain" on equal axes, compressed 3D
+  aspect when one axis dominates; own pictures for triple/cylindrical/
+  spherical integrals (the solid), work along a curve (field arrows) and
+  Gauss (box + outward normals); readable point labels; gradient arrow kept
+  in view; region solids with edges; the 2.0 riemann2d prism colors fixed
+  (facecolor instead of a palette mapping, which also removes the
+  RColorBrewer warning). Default 1D window now [-3, 3]. Newton 1D, limit, concavity and 1D critical points
+  redrawn as single panels (no 2.0 two-panel layout). Derivatives now stop
+  where the function itself is not finite (exact derivatives ignored that).
+  Gallery: https://claude.ai/artifact/8y2FFdqVLZHPzP7uQxMSM1 (human visual
+  review still pending).
+- Animations (2026-12-22, Julian's request): steps = TRUE or a number of
+  steps, speed; new animations in R/api-animate.R (Taylor, limit, sliding
+  tangent, arc length, work, Frenet/osculating, particles 2D/3D, gradient
+  over level curves, divergence ring, curl paddle wheel). Graphics only;
+  particle paths use a fixed-step RK4 for display. Second batch proposed and
+  not chosen yet: Fubini slices, rotating directional derivative, Lagrange
+  level curves, tangent plane zoom, Green/Stokes boundary circulation.
+- Pending before CRAN (needs the maintainer): version number (3.0.0),
+  the one consolidated human review (plots included), R CMD check on
+  Windows/macOS and R 4.1, the fate of the 2.0.0 CRAN submission, and
+  whether AGENTS.md, development/ and project-review/ move to an archive
+  branch as the design proposes.
   The single human review (all plots included) stays pending until the end.
 
 ## Phase IV J: Gauss divergence theorem
@@ -1514,3 +1543,5 @@ that single review instead of requesting per-block reviews. Automated tests,
 geometry assertions, build/check and compatibility checks continue separately.
 No human QA is considered completed by this scheduling preference. This does
 not authorize Phase IV or change existing scope/platform limitations.
+
+- 2026-12-25: `vc_solid_limits()` (R/api-solid-order.R) adds solids in the six orders of integration, at Julian's request; letters read innermost first, as in the integral.

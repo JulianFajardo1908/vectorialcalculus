@@ -61,6 +61,9 @@ NULL
 #' @rdname vc_optimization
 #' @export
 vc_newton <- function(x, at, control = NULL, ...) {
+  if (missing(at)) {
+    .vc3_stop("Falta 'at': el punto inicial de Newton.", "Missing 'at': the starting point for Newton.")
+  }
   x <- .vc3_as_field(x)
   ctl <- .vc3_control(control)
   tol <- ctl$tol %||% 1e-8
@@ -140,13 +143,21 @@ vc_critical_points <- function(f, region, assume_c2 = NULL, control = NULL, ...)
   grids <- lapply(lims, function(l) l[1] + (seq_len(k) - 0.5) / k * diff(l))
   starts <- as.matrix(expand.grid(grids))
   colnames(starts) <- x$vars
-  res <- suppressWarnings(.vc2_stationary_points(function(v) x$fn(stats::setNames(v, x$vars)), starts,
-                                                 assume_c2 = c2, h = ctl$h, warn = FALSE))
-  P <- res$points
-  tab <- if (length(P)) cbind(as.data.frame(matrix(P, ncol = x$n, dimnames = list(NULL, x$vars))),
-                              res$table[, c("value", "classification")]) else
-    data.frame(matrix(numeric(), 0, x$n, dimnames = list(NULL, x$vars)), value = numeric(),
-               classification = character())
+  exact <- .vc3_exact_stationary(x, starts, c2)
+  if (!is.null(exact)) {
+    res <- exact$raw
+    tab <- exact$table
+    method <- "symbolic"
+  } else {
+    res <- suppressWarnings(.vc2_stationary_points(function(v) x$fn(stats::setNames(v, x$vars)), starts,
+                                                   assume_c2 = c2, h = ctl$h, warn = FALSE))
+    P <- res$points
+    tab <- if (length(P)) cbind(as.data.frame(matrix(P, ncol = x$n, dimnames = list(NULL, x$vars))),
+                                res$table[, c("value", "classification")]) else
+      data.frame(matrix(numeric(), 0, x$n, dimnames = list(NULL, x$vars)), value = numeric(),
+                 classification = character())
+    method <- "engine"
+  }
   if (nrow(tab)) tab <- tab[vc_contains(region, as.matrix(tab[x$vars])), , drop = FALSE]
   rownames(tab) <- NULL
   steps <- c(.vc3_define_step(x),
@@ -154,11 +165,52 @@ vc_critical_points <- function(f, region, assume_c2 = NULL, control = NULL, ...)
                     .vc3_txt("desde ", "from "), nrow(starts), .vc3_txt(" puntos iniciales en ", " starting points in "),
                     format(region)),
              .vc3_assume_step(c2),
+             if (method == "symbolic") .vc3_txt("Newton sobre el gradiente exacto desde cada punto inicial",
+                                                "Newton's method on the exact gradient from each starting point"),
              .vc3_txt("Se clasifica con los valores propios de la hessiana",
                       "Classify with the eigenvalues of the Hessian"),
              paste0(.vc3_txt("Candidatos: ", "Candidates: "), nrow(tab)))
   .vc3_value_result("critical_points", paste0(.vc3_txt("Puntos cr\u00edticos de ", "Critical points of "), x$symbol),
-                    x, tab, TRUE, "engine", res, steps, table = tab, region_text = format(region))
+                    x, tab, TRUE, method, res, steps, table = tab, region_text = format(region))
+}
+
+# For a single-expression field: solve grad f = 0 with the 2.0 Newton system
+# solver using the exact gradient and Hessian, then classify with the exact
+# Hessian (only under the C2 hypothesis). NULL when it does not apply.
+.vc3_exact_stationary <- function(x, starts, c2) {
+  if (is.null(x$exact)) return(NULL)
+  G <- .vc3_sym_stack(lapply(seq_len(x$n), function(j) .vc3_sym_d(x$exact, j)))
+  if (is.null(G)) return(NULL)
+  H <- .vc3_sym_stack(lapply(seq_len(x$n), function(j) .vc3_sym_d(G, j)))
+  if (is.null(H)) return(NULL)
+  gf <- .vc3_sym_fn(G); hf <- .vc3_sym_fn(H); n <- x$n
+  runs <- lapply(seq_len(nrow(starts)), function(i) {
+    tryCatch(suppressWarnings(.vc2_newton_system(function(v) gf(v), starts[i, ],
+                                                 jacobian = function(v) matrix(hf(v), n, n),
+                                                 f_tol = 1e-12, x_tol = 1e-12)),
+             error = function(e) NULL)
+  })
+  ok <- vapply(runs, function(r) !is.null(r) && isTRUE(r$converged), logical(1))
+  P <- do.call(rbind, lapply(runs[ok], function(r) as.double(r$estimate)))
+  if (is.null(P)) P <- matrix(numeric(), 0, n)
+  keep <- matrix(numeric(), 0, n)
+  for (i in seq_len(nrow(P))) {
+    if (!nrow(keep) || all(apply(keep, 1, function(q) max(abs(q - P[i, ])) > 1e-6 * max(1, abs(q))))) {
+      keep <- rbind(keep, P[i, ])
+    }
+  }
+  keep[abs(keep) < 1e-12] <- 0
+  cls <- vapply(seq_len(nrow(keep)), function(i) {
+    if (!c2) return("inconclusive")
+    e <- eigen(matrix(hf(keep[i, ]), n, n), symmetric = TRUE, only.values = TRUE)$values
+    tol <- 1e-9 * max(1, abs(e))
+    if (all(e > tol)) "minimum" else if (all(e < -tol)) "maximum" else
+      if (any(e > tol) && any(e < -tol)) "saddle" else "inconclusive"
+  }, character(1))
+  tab <- data.frame(matrix(keep, ncol = n, dimnames = list(NULL, x$vars)),
+                    value = vapply(seq_len(nrow(keep)), function(i) x$fn(stats::setNames(keep[i, ], x$vars)), numeric(1)),
+                    classification = cls)
+  list(table = tab, raw = list(type = "exact_stationary_points", runs = runs, starts = starts))
 }
 
 #' @rdname vc_optimization
@@ -233,6 +285,9 @@ vc_concavity <- function(f, region, control = NULL, ...) {
 #' @rdname vc_optimization
 #' @export
 vc_lagrange <- function(f, g, at, assume_c2 = NULL, control = NULL, ...) {
+  if (missing(at)) {
+    .vc3_stop("Falta 'at': el punto candidato que se va a evaluar.", "Missing 'at': the candidate point to assess.")
+  }
   x <- .vc3_as_field(f)
   .vc3_require(x, "vc_scalar_field", "vc_lagrange()")
   G <- .vc3_constraint_fn(g, x$vars)

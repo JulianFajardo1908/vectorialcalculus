@@ -1,0 +1,90 @@
+---
+title: "Multivariable and vector calculus"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Multivariable and vector calculus}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r}
+library(vectorialcalculus)
+```
+
+## Scalar fields: gradient, Hessian, extrema
+
+```{r}
+f <- vc_scalar_field(\(x, y) x^2 * y - y^3 / 3)
+f |> vc_gradient()
+f |> vc_gradient(at = c(1, 1))
+f |> vc_hessian(at = c(1, 1))
+vc_directional(f, u = c(1, 1), at = c(1, 1))
+vc_critical_points(\(x, y) x^2 - y^2, vc_rectangle(c(-1, 1), c(-1, 1)))
+vc_lagrange(\(x, y) x * y, \(x, y) x + y - 2, at = c(1, 1))
+```
+
+## Multiple integrals
+
+The region decides the integral and its Jacobian.
+
+```{r}
+g <- vc_scalar_field(\(x, y) x * y)
+g |> vc_integral(vc_region_x(c(0, 1), 0, \(x) x))
+vc_integral(\(x, y) 1, vc_region_polar(c(0, 2 * pi), 0, 1))
+vc_integral(\(x, y, z) z, vc_solid_spherical(rho_outer = 1, phi = c(0, pi / 2)))
+```
+
+## Curves
+
+```{r}
+helix <- vc_curve(\(t) c(cos(t), sin(t), t), t_range = c(0, 2 * pi))
+helix |> vc_derivative() |> vc_norm() |> vc_integral()
+vc_arc_length(helix)
+vc_curvature(helix, at = 0)
+vc_torsion(helix, at = 0)
+vc_frenet(helix, at = 0)
+vc_osculating(helix, at = 0)
+```
+
+## Vector fields
+
+```{r}
+F <- vc_vector_field(\(x, y, z) c(y * z, x * z, x * y))
+vc_divergence(F)
+vc_curl(F, at = c(1, 2, 3))
+vc_is_conservative(F)
+phi <- vc_potential(F)
+vc_evaluate(phi, c(1, 2, 3))
+```
+
+## Line and surface integrals
+
+```{r}
+circle <- vc_curve(\(t) c(cos(t), sin(t)), c(0, 2 * pi))
+vc_vector_field(\(x, y) c(-y, x)) |> vc_line_integral(along = circle)
+paraboloid <- vc_graph_surface(\(x, y) x^2 + y^2, vc_region_polar(c(0, 2 * pi), 0, 1))
+vc_flux(vc_vector_field(\(x, y, z) c(0, 0, 1)), paraboloid)
+```
+
+## The theorems
+
+Each theorem computes both sides and their difference.
+
+```{r}
+vc_green(vc_vector_field(\(x, y) c(-y, x)), vc_region_polar(c(0, 2 * pi), 0, 1))
+vc_gauss(vc_vector_field(\(x, y, z) c(x, y, z)), vc_cuboid(c(0, 1), c(0, 1), c(0, 1)))
+```
+
+## Plots
+
+```{r, eval = FALSE}
+plot(f, type = "contour") |> vc_add_vector(c(1, 1), c(2, 0), name = "gradient")
+plot(helix) |> vc_add_curve(vc_osculating(helix, at = 0)$circle)
+plot(vc_vector_field(\(x, y) c(-y, x)))
+plot(paraboloid)
+plot(vc_solid_cylindrical(vc_region_polar(c(0, 2 * pi), 0, 1), 0, \(r, t) 1 - r))
+```
