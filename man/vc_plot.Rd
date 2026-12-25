@@ -45,7 +45,16 @@
 
 \method{plot}{vc_surface}(x, y = NULL, n = 40L, color = NULL, opacity = 0.85, ...)
 
-\method{plot}{vc_region}(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opacity = 0.35, ...)
+\method{plot}{vc_region}(
+  x,
+  y = NULL,
+  n = 30L,
+  color = .vc3_pal[["good"]],
+  opacity = 0.35,
+  steps = FALSE,
+  speed = 1,
+  ...
+)
 
 \method{plot}{vc_result}(x, y = NULL, steps = FALSE, speed = 1, ...)
 }
@@ -75,7 +84,9 @@ and concavity (a sliding tangent), derivatives in one variable, arc
 length (polygonal lines), work along a curve, Frenet frames and
 osculating circles, divergence (a ring of particles) and curl (a paddle
 wheel) at a point; Taylor polynomials (growing order); curves (a moving
-point); vector fields (particles carried by the flow).}
+point); vector fields (particles carried by the flow); Cartesian solids
+and triple integrals over them (sections swept in the order of
+integration, as in Fubini's theorem).}
 
 \item{speed}{Speed of the animation: 1 is about 0.8 seconds per step, 2 is
 twice as fast.}

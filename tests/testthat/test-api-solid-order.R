@@ -47,3 +47,23 @@ test_that("the same solid in two orders gives the same picture", {
   b <- plotly::plotly_build(plot(vc_integral(\(x, y, z) 1, T2)))$x
   expect_gt(length(b$data), 1L)
 })
+
+test_that("solids and triple integrals animate by slices in the chosen order", {
+  skip_if_not_installed("plotly")
+  local_lang("en")
+  T2 <- vc_solid_limits("dx dz dy", y = c(0, 1), z = c(0, \(y) 1 - y), x = c(0, \(y, z) 1 - y - z))
+  b <- plot(T2, steps = 6)$x
+  expect_length(b$frames, 6L)
+  last <- b$frames[[6]]$layout[[1]]
+  expect_match(last, "y = 1", fixed = TRUE)
+  expect_match(last, "volume so far = 0.1667", fixed = TRUE)
+  tr <- unlist(b$frames[[1]]$traces)
+  expect_true(all(tr < length(b$data)))
+  i <- plot(vc_integral(\(x, y, z) x, T2), steps = 5)$x
+  expect_length(i$frames, 5L)
+  expect_match(i$frames[[5]]$layout[[1]], "so far = 0.0416", fixed = TRUE)
+  s <- plot(vc_solid(vc_region_y(c(0, 1), 0, \(y) y), 0, 1), steps = 4)$x
+  expect_match(s$frames[[4]]$layout[[1]], "volume so far = 0.5", fixed = TRUE)
+  expect_error(plot(vc_rectangle(c(0, 1), c(0, 1)), steps = 3), "for solids")
+  expect_error(plot(vc_solid_spherical(rho_outer = 1), steps = 3), "Cartesian solid")
+})

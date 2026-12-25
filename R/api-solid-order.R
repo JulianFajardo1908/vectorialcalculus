@@ -142,3 +142,111 @@ vc_solid_limits <- function(order = "dz dy dx", x, y, z) {
   paste0("\u222b", lim(R$text$outer), " \u222b", lim(R$text$mid), " \u222b", lim(R$text$inner), " ",
          symbol, " ", .vc3_order_dv(R))
 }
+
+# ---- slicing animation ----------------------------------------------------------
+
+# Iterated description (outer, middle, inner) of a Cartesian solid, or NULL.
+.vc3_as_limits <- function(R) {
+  if (R$kind == "solid_limits") return(R)
+  cst <- function(v) { force(v); function(...) v }
+  mk <- function(order, olim, mlo, mhi, ilo, ihi) {
+    list(kind = "solid_limits", order = order, outer_lim = olim, mid_lo = mlo, mid_hi = mhi,
+         in_lo = ilo, in_hi = ihi)
+  }
+  if (R$kind == "cuboid") {
+    if (any(!is.finite(c(R$xlim, R$ylim, R$zlim)))) return(NULL)
+    return(mk(c("z", "y", "x"), R$xlim, cst(R$ylim[1]), cst(R$ylim[2]), cst(R$zlim[1]), cst(R$zlim[2])))
+  }
+  if (R$kind != "solid") return(NULL)
+  B <- R$base; lo <- R$bottom; hi <- R$top
+  switch(B$kind,
+    rectangle = mk(c("z", "y", "x"), B$xlim, cst(B$ylim[1]), cst(B$ylim[2]), lo, hi),
+    region_x = mk(c("z", "y", "x"), B$xlim, B$lower, B$upper, lo, hi),
+    region_y = mk(c("z", "x", "y"), B$ylim, B$left, B$right,
+                  function(o, m) lo(m, o), function(o, m) hi(m, o)),
+    NULL)
+}
+
+.vc3_simpson <- function(y, h) {
+  n <- length(y)
+  h / 3 * (y[1] + y[n] + 4 * sum(y[seq(2, n - 1, 2)]) + 2 * sum(y[seq(3, n - 2, 2)]))
+}
+
+# The outer variable sweeps its interval: each frame shows the section at that
+# value, the columns of the innermost integral and the volume (or integral)
+# accumulated so far, as in Fubini's theorem.
+.vc3_anim_slices <- function(R, k, ms, f = NULL, value = NULL, symbol = "f") {
+  L <- .vc3_as_limits(R)
+  if (is.null(L)) {
+    .vc3_stop("La animaci\u00f3n por cortes necesita un s\u00f3lido cartesiano (vc_solid_limits(), vc_solid() o vc_cuboid()).",
+              "The slicing animation needs a Cartesian solid (vc_solid_limits(), vc_solid() or vc_cuboid()).")
+  }
+  o <- L$order
+  xyz <- function(a, b, c) { M <- list(a, b, c); M[match(c("x", "y", "z"), rev(o))] }
+  fs <- if (is.null(f)) NULL else .vc3_safe(f)
+  # Section integral G(s) = int int f d(inner) d(middle) by Simpson's rule.
+  nm <- 40L
+  section <- function(s) {
+    a <- L$mid_lo(s); b <- L$mid_hi(s)
+    if (b - a <= 0) return(0)
+    ms_ <- seq(a, b, length.out = nm + 1L)
+    inner <- vapply(ms_, function(m) {
+      lo <- L$in_lo(s, m); hi <- L$in_hi(s, m)
+      if (is.null(fs)) return(hi - lo)
+      if (hi - lo <= 0) return(0)
+      is <- seq(lo, hi, length.out = nm + 1L)
+      .vc3_simpson(vapply(is, function(t) {
+        v <- fs(unlist(xyz(s, m, t))); if (length(v) == 1L && is.finite(v)) v else 0
+      }, numeric(1)), (hi - lo) / nm)
+    }, numeric(1))
+    .vc3_simpson(inner, (b - a) / nm)
+  }
+  nfr <- .vc3_nsteps(k, 20L)
+  olim <- L$outer_lim
+  sg <- seq(olim[1], olim[2], length.out = 2L * (if (is.null(fs)) 60L else 30L) + 1L)
+  G <- vapply(sg, section, numeric(1))
+  acc <- c(0, cumsum((G[-1] + G[-length(G)]) / 2 * diff(sg)))
+  ss <- seq(olim[1], olim[2], length.out = nfr)
+  Gs <- vapply(ss, section, numeric(1))
+  Acc <- stats::approx(sg, acc, ss)$y
+  vol <- is.null(fs)
+  p <- .vc3_draw_region(R, opacity = 0.12, color = "#8a94a6")
+  dv <- paste0("d", o, collapse = " ")
+  title <- if (vol) .vc3_txt(paste0("Volumen por cortes (", dv, ")"), paste0("Volume by slices (", dv, ")")) else
+    paste0("\u222d ", symbol, " ", dv, .vc3_txt(" por cortes", " by slices"))
+  tot <- value %||% acc[length(acc)]
+  p <- plotly::layout(p, title = paste0(title, .vc3_caveat(
+    sprintf("Cada corte %s = constante se integra en %s y %s; luego se suman los cortes.", o[3], o[2], o[1]),
+    sprintf("Each section %s = constant is integrated in %s and %s; then the sections are added up.", o[3], o[2], o[1]))))
+  sec_lab <- if (vol) .vc3_txt("\u00e1rea del corte", "section area") else .vc3_txt("integral del corte", "section integral")
+  acc_lab <- if (vol) .vc3_txt("volumen acumulado", "volume so far") else .vc3_txt("acumulado", "so far")
+  traces_for <- function(i) {
+    s <- ss[i]
+    a <- L$mid_lo(s); b <- L$mid_hi(s)
+    u <- seq(0, 1, length.out = 25L)
+    mm <- a + u * (b - a)
+    lo <- vapply(mm, function(m) L$in_lo(s, m), numeric(1))
+    hi <- vapply(mm, function(m) L$in_hi(s, m), numeric(1))
+    Mm <- matrix(mm, 25L, 25L, byrow = TRUE)
+    Ii <- outer(u, seq_len(25L), function(t, j) lo[j] + t * (hi[j] - lo[j]))
+    Ss <- matrix(s, 25L, 25L)
+    P <- xyz(Ss, Mm, Ii)
+    surf <- list(x = P[[1]], y = P[[2]], z = P[[3]], type = "surface", showscale = FALSE, opacity = 0.9,
+                 colorscale = list(c(0, .vc3_pal[["accent"]]), c(1, .vc3_pal[["accent"]])),
+                 surfacecolor = matrix(0, 25L, 25L), name = .vc3_txt("corte", "section"), hoverinfo = "skip")
+    ring <- xyz(rep(s, 51L), c(mm, rev(mm), mm[1]), c(lo, rev(hi), lo[1]))
+    edge <- list(x = ring[[1]], y = ring[[2]], z = ring[[3]], type = "scatter3d", mode = "lines",
+                 line = list(color = .vc3_pal[["accent"]], width = 6), showlegend = FALSE, hoverinfo = "skip")
+    j <- round(seq(3, 23, length.out = 6))
+    cm <- unlist(lapply(j, function(q) c(mm[q], mm[q], NA)))
+    ci <- unlist(lapply(j, function(q) c(lo[q], hi[q], NA)))
+    col <- xyz(ifelse(is.na(cm), NA, s), cm, ci)
+    cols <- list(x = col[[1]], y = col[[2]], z = col[[3]], type = "scatter3d", mode = "lines",
+                 name = sprintf(.vc3_txt("columnas en %s", "columns in %s"), o[1]),
+                 line = list(color = .vc3_pal[["main"]], width = 5), hoverinfo = "skip")
+    list(surf, edge, cols,
+         info = sprintf("%s = %.3g<br>%s = %.4g<br>%s = %.4g<br>%s = %.6g", o[3], s, sec_lab, Gs[i],
+                        acc_lab, Acc[i], .vc3_txt("total", "total"), tot))
+  }
+  .vc3_anim(p, traces_for, make.unique(vapply(ss, function(v) if (abs(v) < 1e-12) "0" else trimws(formatC(v, digits = 3, format = "g")), character(1))), paste0(o[3], " = "), ms, redraw = TRUE)
+}

@@ -9,6 +9,10 @@
   argument name. `vc_integral()`, `vc_measure()`, `vc_contains()` and
   `plot()` accept it; the same solid written in two orders gives the same
   value and the same picture.
+* `plot(solid, steps = TRUE)` and `plot(vc_integral(f, solid), steps = TRUE)`
+  sweep the sections of a Cartesian solid in its order of integration,
+  showing the columns of the innermost integral, the section area (or
+  section integral) and the total accumulated so far, as in Fubini's theorem.
 
 ## Step-by-step animations
 

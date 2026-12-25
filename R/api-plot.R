@@ -39,7 +39,9 @@
 #'   length (polygonal lines), work along a curve, Frenet frames and
 #'   osculating circles, divergence (a ring of particles) and curl (a paddle
 #'   wheel) at a point; Taylor polynomials (growing order); curves (a moving
-#'   point); vector fields (particles carried by the flow).
+#'   point); vector fields (particles carried by the flow); Cartesian solids
+#'   and triple integrals over them (sections swept in the order of
+#'   integration, as in Fubini's theorem).
 #' @param speed Speed of the animation: 1 is about 0.8 seconds per step, 2 is
 #'   twice as fast.
 #' @param color Main color.
@@ -406,7 +408,15 @@ plot.vc_surface <- function(x, y = NULL, n = 40L, color = NULL, opacity = 0.85, 
 
 #' @rdname vc_plot
 #' @export
-plot.vc_region <- function(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opacity = 0.35, ...) {
+plot.vc_region <- function(x, y = NULL, n = 30L, color = .vc3_pal[["good"]], opacity = 0.35,
+                           steps = FALSE, speed = 1, ...) {
+  k <- .vc3_steps_arg(steps)
+  if (!is.null(k)) {
+    if (x$dim != 3L) {
+      .vc3_stop("La animaci\u00f3n por cortes es para s\u00f3lidos.", "The slicing animation is for solids.")
+    }
+    return(.vc3_finish(.vc3_anim_slices(x, k, .vc3_speed_ms(speed))))
+  }
   .vc3_finish(.vc3_draw_region(x, n = n, color = color, opacity = opacity))
 }
 
@@ -585,6 +595,11 @@ plot.vc_result <- function(x, y = NULL, steps = FALSE, speed = 1, ...) {
   if (type %in% c("triple_integral", "cylindrical_integral", "spherical_integral") ||
       (identical(x$operation, "integral") && inherits(x$domain, "vc_region") && x$domain$dim == 3L)) {
     if (!inherits(x$domain, "vc_region")) return(NULL)
+    if (!is.null(steps) && !is.null(.vc3_as_limits(x$domain)) && inherits(x$object, "vc_scalar_field")) {
+      obj <- x$object
+      return(.vc3_anim_slices(x$domain, steps, ms, f = function(v) obj$fn(stats::setNames(v, obj$vars)),
+                              value = as.double(x$value), symbol = obj$symbol))
+    }
     p <- .vc3_draw_region(x$domain, opacity = 0.45)
     return(plotly::layout(p, title = paste0(x$label, " \u2248 ", .vc3_num(x$value))))
   }
